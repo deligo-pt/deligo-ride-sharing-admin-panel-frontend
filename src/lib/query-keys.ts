@@ -31,10 +31,14 @@ export const qk = {
     registrations: () => ["dashboard", "registrations"] as const,
     alerts: () => ["dashboard", "alerts"] as const,
   },
-  customers: { ...moduleKeys("customers"), suspensionCheck: (id: string) => ["customers", "suspension-check", id] as const },
+  customers: {
+    ...moduleKeys("customers"),
+    suspensionCheck: (id: string) => ["customers", "suspension-check", id] as const,
+  },
   drivers: {
     ...moduleKeys("drivers"),
-    earnings: (id: string, from: string, to: string) => ["drivers", "earnings", id, from, to] as const,
+    earnings: (id: string, from: string, to: string) =>
+      ["drivers", "earnings", id, from, to] as const,
     eligibility: (id: string) => ["drivers", "eligibility", id] as const,
     suspensionCheck: (id: string) => ["drivers", "suspension-check", id] as const,
   },
@@ -72,7 +76,8 @@ export const qk = {
     ...moduleKeys("commission"),
     rules: () => ["commission", "rules"] as const,
     summary: (range: DateRange) => ["commission", "summary", range] as const,
-    rides: <P extends object>(id: string, params: P) => ["commission", "rides", id, params] as const,
+    rides: <P extends object>(id: string, params: P) =>
+      ["commission", "rides", id, params] as const,
   },
   payouts: moduleKeys("payouts"),
   promotions: {
@@ -86,7 +91,10 @@ export const qk = {
     incident: (id: string) => ["support", "incident", id] as const,
   },
   notifications: moduleKeys("notifications"),
-  reports: { all: ["reports"] as const, report: (type: ReportType, params: object) => ["reports", type, params] as const },
+  reports: {
+    all: ["reports"] as const,
+    report: (type: ReportType, params: object) => ["reports", type, params] as const,
+  },
   documents: { ...moduleKeys("documents"), summary: () => ["documents", "summary"] as const },
   invoices: { ...moduleKeys("invoices"), tax: () => ["invoices", "tax"] as const },
   admins: { ...moduleKeys("admins"), roles: () => ["admins", "roles"] as const },

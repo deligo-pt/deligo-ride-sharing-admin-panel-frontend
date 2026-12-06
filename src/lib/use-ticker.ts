@@ -30,7 +30,12 @@ function createTicker(intervalMs: number) {
     };
   };
 
-  return () => useSyncExternalStore(subscribe, () => now, () => 0);
+  return () =>
+    useSyncExternalStore(
+      subscribe,
+      () => now,
+      () => 0,
+    );
 }
 
 /** Current time in ms, refreshed every second. */

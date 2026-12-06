@@ -3,7 +3,16 @@ import type { Page } from "@/types/common";
 import { ROLE_IDS, ROLE_PERMISSIONS, type RoleId } from "@/config/roles";
 import { ServiceError } from "@/lib/service-error";
 import { inSet, matchesQuery, normalize, paginate, sortRows } from "@/mock/query";
-import { actor, audit, authorize, backend, clone, nowIso, requireReason, type Backend } from "./_shared";
+import {
+  actor,
+  audit,
+  authorize,
+  backend,
+  clone,
+  nowIso,
+  requireReason,
+  type Backend,
+} from "./_shared";
 
 /** Admin users & roles — requirements §20. Changes need `admins.manage_admins`; only a Super Admin grants Super Admin. */
 
@@ -16,8 +25,18 @@ export async function listAdmins(params: AdminListParams): Promise<Page<AdminUse
   authorize("admins", "view");
   const rows = db.admins
     .all()
-    .filter((a) => inSet(a.roleId, params.roleId) && inSet(a.status, params.status) && matchesQuery(params.q, a.name, a.email, a.id));
-  const sorted = sortRows(rows, params.sort, { name: (a) => a.name, lastLoginAt: (a) => a.lastLoginAt, invitedAt: (a) => a.invitedAt }, "name:asc");
+    .filter(
+      (a) =>
+        inSet(a.roleId, params.roleId) &&
+        inSet(a.status, params.status) &&
+        matchesQuery(params.q, a.name, a.email, a.id),
+    );
+  const sorted = sortRows(
+    rows,
+    params.sort,
+    { name: (a) => a.name, lastLoginAt: (a) => a.lastLoginAt, invitedAt: (a) => a.invitedAt },
+    "name:asc",
+  );
   return paginate(sorted, params.page, params.pageSize);
 }
 
@@ -42,8 +61,10 @@ export async function inviteAdmin(input: AdminInput): Promise<AdminUser> {
   const name = input.name.trim();
   const email = input.email.trim().toLowerCase();
   if (name.length < 3) throw new ServiceError("VALIDATION", "Name is required", "name");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ServiceError("VALIDATION", "E-mail is not valid", "email");
-  if (b.db.admins.all().some((a) => normalize(a.email) === normalize(email))) throw new ServiceError("CONFLICT", "An admin with this e-mail exists", "email");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    throw new ServiceError("VALIDATION", "E-mail is not valid", "email");
+  if (b.db.admins.all().some((a) => normalize(a.email) === normalize(email)))
+    throw new ServiceError("CONFLICT", "An admin with this e-mail exists", "email");
   assertCanGrant(b, input.roleId);
   const admin = b.db.admins.insert({
     id: `ADM-${String(b.seq.admin.take() + 1).padStart(3, "0")}`,
@@ -54,12 +75,21 @@ export async function inviteAdmin(input: AdminInput): Promise<AdminUser> {
     invitedAt: nowIso(),
     mfaEnabled: false,
   });
-  audit(b, { action: "admin.invite", resourceType: "admin", resourceId: admin.id, after: { email, roleId: input.roleId } });
+  audit(b, {
+    action: "admin.invite",
+    resourceType: "admin",
+    resourceId: admin.id,
+    after: { email, roleId: input.roleId },
+  });
   return clone(admin);
 }
 
 /** // API: PATCH /admin/admins/:id/role (❌) */
-export async function changeAdminRole(id: string, roleId: RoleId, reason: string): Promise<AdminUser> {
+export async function changeAdminRole(
+  id: string,
+  roleId: RoleId,
+  reason: string,
+): Promise<AdminUser> {
   const b = await backend();
   authorize("admins", "manage_admins");
   const text = requireReason(reason);
@@ -68,12 +98,23 @@ export async function changeAdminRole(id: string, roleId: RoleId, reason: string
   if (current.roleId === roleId) throw new ServiceError("CONFLICT", "Admin already has this role");
   assertCanGrant(b, roleId);
   const next = b.db.admins.update(id, { roleId });
-  audit(b, { action: "admin.role_change", resourceType: "admin", resourceId: id, before: { roleId: current.roleId }, after: { roleId }, reason: text });
+  audit(b, {
+    action: "admin.role_change",
+    resourceType: "admin",
+    resourceId: id,
+    before: { roleId: current.roleId },
+    after: { roleId },
+    reason: text,
+  });
   return clone(next);
 }
 
 /** Disable or re-enable an account. // API: PATCH /admin/admins/:id/status (❌) */
-export async function setAdminStatus(id: string, status: Extract<AdminStatus, "ACTIVE" | "DISABLED">, reason: string): Promise<AdminUser> {
+export async function setAdminStatus(
+  id: string,
+  status: Extract<AdminStatus, "ACTIVE" | "DISABLED">,
+  reason: string,
+): Promise<AdminUser> {
   const b = await backend();
   authorize("admins", "manage_admins");
   const text = requireReason(reason);
@@ -81,7 +122,14 @@ export async function setAdminStatus(id: string, status: Extract<AdminStatus, "A
   if (id === actor().id) throw new ServiceError("FORBIDDEN", "You cannot disable your own account");
   if (current.status === status) throw new ServiceError("CONFLICT", `Admin is already ${status}`);
   const next = b.db.admins.update(id, { status });
-  audit(b, { action: status === "DISABLED" ? "admin.disable" : "admin.enable", resourceType: "admin", resourceId: id, before: { status: current.status }, after: { status }, reason: text });
+  audit(b, {
+    action: status === "DISABLED" ? "admin.disable" : "admin.enable",
+    resourceType: "admin",
+    resourceId: id,
+    before: { status: current.status },
+    after: { status },
+    reason: text,
+  });
   return clone(next);
 }
 
@@ -92,7 +140,14 @@ export async function resetAdminMfa(id: string, reason: string): Promise<AdminUs
   const text = requireReason(reason);
   b.db.admins.require(id);
   const next = b.db.admins.update(id, { mfaEnabled: false });
-  audit(b, { action: "admin.reset_mfa", resourceType: "admin", resourceId: id, before: { mfaEnabled: true }, after: { mfaEnabled: false }, reason: text });
+  audit(b, {
+    action: "admin.reset_mfa",
+    resourceType: "admin",
+    resourceId: id,
+    before: { mfaEnabled: true },
+    after: { mfaEnabled: false },
+    reason: text,
+  });
   return clone(next);
 }
 
@@ -109,4 +164,20 @@ export async function listRoles(): Promise<Role[]> {
     adminCount: db.admins.all().filter((a) => a.roleId === id && a.status !== "DISABLED").length,
     permissions: ROLE_PERMISSIONS[id],
   }));
+}
+
+// ── Real invitations (api_plan.md A4, api mode only) ────────────────────
+export type { InviteAdminInput } from "@/lib/api/actions/admins";
+
+/**
+ * POST /auth/admin/create: e-mails a 24-hour link to choose a password.
+ * CONFLICT `email` (exists), FORBIDDEN `superOnly`, NETWORK `emailFailed`,
+ * VALIDATION with the field.
+ */
+export async function inviteAdminByEmail(
+  input: import("@/lib/api/actions/admins").InviteAdminInput,
+): Promise<{ email: string }> {
+  const { inviteAdminAction } = await import("@/lib/api/actions/admins");
+  const { unwrap } = await import("@/lib/api/action-result");
+  return unwrap(await inviteAdminAction(input));
 }

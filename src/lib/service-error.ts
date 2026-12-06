@@ -9,7 +9,8 @@ export type ServiceErrorCode =
   | "VALIDATION" // bad input; `field` names the form field
   | "CONFLICT" // action not allowed in the record's current state
   | "FORBIDDEN"
-  | "UNAUTHORIZED"; // no session (signed out, expired, or signed out in another tab)
+  | "UNAUTHORIZED" // no session (signed out, expired, or signed out in another tab)
+  | "RATE_LIMITED"; // too many attempts; `details.retryAfter` = seconds to wait
 
 export class ServiceError extends Error {
   readonly code: ServiceErrorCode;

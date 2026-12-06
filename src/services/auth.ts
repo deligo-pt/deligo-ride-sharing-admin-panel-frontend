@@ -13,6 +13,12 @@ import { meetsPasswordRules } from "@/lib/password";
 import { ServiceError } from "@/lib/service-error";
 import { normalize } from "@/mock/query";
 import { ANONYMOUS, actor, audit, nowIso, publicBackend, type Backend } from "./_shared";
+import { isApiAuth } from "@/lib/api/config";
+import { unwrap } from "@/lib/api/action-result";
+
+// Real sign-in (api_plan.md A3): server actions, loaded only in api mode so
+// the Node check scripts never import `next/headers`.
+const actions = () => import("@/lib/api/actions/auth");
 
 /**
  * Admin authentication — requirements §3. Demo rules (ride_plan.md P6): any
@@ -109,6 +115,17 @@ function challengeView(c: Challenge, admin: AdminUser): OtpChallenge {
  * // API: POST /admin/auth/login (❌ — backend has mock headers only)
  */
 export async function signIn(input: SignInInput): Promise<SignInResult> {
+  if (isApiAuth()) {
+    const { signInAction } = await actions();
+    const session = unwrap(
+      await signInAction({
+        email: input.email,
+        password: input.password,
+        rememberMe: input.rememberMe ?? false,
+      }),
+    );
+    return { status: "SIGNED_IN", session };
+  }
   const b = await publicBackend();
   const email = input.email.trim();
   if (!email) throw new ServiceError("VALIDATION", "E-mail is required", "email");
@@ -225,6 +242,11 @@ export async function resendOtp(challengeId: string): Promise<OtpChallenge> {
  * // API: POST /admin/auth/logout (❌)
  */
 export function signOut(cause: "user" | "idle"): Promise<void> {
+  // Real sign-in: the API ends the session and our cookies are cleared.
+  if (isApiAuth())
+    return actions().then(async ({ signOutAction }) => {
+      unwrap(await signOutAction());
+    });
   const by = actor();
   return publicBackend().then((b) => {
     if (by.id === ANONYMOUS.id) return;
@@ -335,4 +357,13 @@ export async function listDemoAccounts(): Promise<DemoAccount[]> {
     status: a.status,
     mfaEnabled: a.mfaEnabled,
   }));
+}
+
+// ── Admin invitation (api_plan.md A4, api mode only) ────────────────────
+const adminActions = () => import("@/lib/api/actions/admins");
+
+/** The invitation link's page: VALIDATION `invalidLink` or `password`. */
+export async function setInvitePassword(token: string, password: string): Promise<void> {
+  const { setInvitePasswordAction } = await adminActions();
+  unwrap(await setInvitePasswordAction({ token, password }));
 }

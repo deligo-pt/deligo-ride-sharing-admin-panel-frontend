@@ -90,12 +90,32 @@ export function ResetPasswordForm({ token }: { token: string }) {
           time: format.dateTime(link.data.expiresAt),
         })}
       />
-      <NewPasswordForm token={token} />
+      <NewPasswordForm
+        save={(password) => resetPassword(token, password)}
+        done="/login?reset=done"
+        doneToast={t("auth.login.notices.reset")}
+      />
     </>
   );
 }
 
-function NewPasswordForm({ token }: { token: string }) {
+/**
+ * New password + confirm with the live rules. Shared by the reset link and
+ * the admin invitation link (set-password). `save` errors: VALIDATION
+ * `password`, or `expired` / `invalidLink` (the link no longer works).
+ */
+export function NewPasswordForm({
+  save,
+  done,
+  doneToast,
+  linkProblem,
+}: {
+  save: (password: string) => Promise<void>;
+  done: string;
+  doneToast: string;
+  /** The message when the link is refused; defaults to the reset link's. */
+  linkProblem?: string;
+}) {
   const t = useTranslations();
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
@@ -124,17 +144,18 @@ function NewPasswordForm({ token }: { token: string }) {
   const rules = passwordRules(password);
 
   const mutation = useServiceMutation({
-    mutationFn: (v: Values) => resetPassword(token, v.password),
+    mutationFn: (v: Values) => save(v.password),
     invalidate: [],
     onSuccess: () => {
-      toast.success(t("auth.login.notices.reset"));
-      router.replace("/login?reset=done");
+      toast.success(doneToast);
+      router.replace(done);
     },
     onError: (error) => {
       if (isServiceError(error)) {
         if (error.field === "password")
           return setError("password", { message: t("auth.reset.weak") });
-        if (error.field === "expired") return setProblem(t("auth.reset.expired"));
+        if (error.field === "expired" || error.field === "invalidLink")
+          return setProblem(linkProblem ?? t("auth.reset.expired"));
       }
       setProblem(t(`feedback.errors.${isServiceError(error) ? error.code : "UNKNOWN"}`));
     },

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ROLE_IDS, type RoleId } from "@/config/roles";
 import { useSession } from "@/components/session/session-provider";
 import { initials } from "@/lib/utils";
+import { isApiAuth } from "@/lib/api/config";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,8 @@ export function UserMenu() {
   const t = useTranslations();
   const { session, setRole, signOut } = useSession();
   const { name: adminName, email, role: shownRole } = session;
+  // Real sign-in: only a Super Admin may preview other roles (api_plan.md A3).
+  const canPreview = !isApiAuth() || session.accountRole === "SUPER_ADMIN";
 
   return (
     <DropdownMenu>
@@ -57,31 +60,33 @@ export function UserMenu() {
           <span className="text-caption font-normal">{email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <ShieldCheck />
-            <span className="flex flex-col">
-              <span>{t("shell.previewAsRole")}</span>
-              <span className="text-caption">{t(`roles.${shownRole}`)}</span>
-            </span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-60">
-            <DropdownMenuRadioGroup
-              value={shownRole}
-              onValueChange={(value) => {
-                setRole(value as RoleId);
-                toast.success(t("shell.nowPreviewing", { role: t(`roles.${value as RoleId}`) }));
-              }}
-            >
-              {ROLE_IDS.map((id) => (
-                <DropdownMenuRadioItem key={id} value={id}>
-                  {t(`roles.${id}`)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        <DropdownMenuSeparator />
+        {canPreview && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <ShieldCheck />
+              <span className="flex flex-col">
+                <span>{t("shell.previewAsRole")}</span>
+                <span className="text-caption">{t(`roles.${shownRole}`)}</span>
+              </span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="w-60">
+              <DropdownMenuRadioGroup
+                value={shownRole}
+                onValueChange={(value) => {
+                  setRole(value as RoleId);
+                  toast.success(t("shell.nowPreviewing", { role: t(`roles.${value as RoleId}`) }));
+                }}
+              >
+                {ROLE_IDS.map((id) => (
+                  <DropdownMenuRadioItem key={id} value={id}>
+                    {t(`roles.${id}`)}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
+        {canPreview && <DropdownMenuSeparator />}
         <DropdownMenuItem onSelect={signOut}>
           <LogOut />
           {t("shell.logout")}

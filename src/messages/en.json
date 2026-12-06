@@ -89,7 +89,9 @@
       "documents": "{count} driver documents awaiting review",
       "surge": "Surge {multiplier} active in {zone}",
       "payouts": "Weekly payout batch ready to approve"
-    }
+    },
+    "sampleData": "Sample data",
+    "sampleDataHint": "You're signed in with your real account. The panel's screens still show sample data until they're connected to the API."
   },
   "roles": {
     "SUPER_ADMIN": "Super Admin",
@@ -109,7 +111,8 @@
       "live": "Live ride monitoring and SOS alerts",
       "verify": "TVDE driver and vehicle verification",
       "finance": "Fares, settlements and weekly payouts",
-      "footer": "Prototype with sample data — no real accounts, rides or payments."
+      "footer": "Prototype with sample data — no real accounts, rides or payments.",
+      "footerApi": "Sign-in uses your real DeliGo staff account; the panel's screens still show sample data."
     },
     "password": {
       "show": "Show password",
@@ -129,14 +132,19 @@
         "email": "Enter a valid e-mail address.",
         "credentials": "The e-mail or password is incorrect.",
         "invited": "This account isn't active yet. Use the link in your invitation e-mail, or choose a password with “Forgot password?”.",
-        "disabled": "This account is disabled. Contact a Super Admin."
+        "disabled": "This account is disabled. Contact a Super Admin.",
+        "wrongApp": "This account can't sign in to the admin panel. Use the DeliGo app or the fleet panel instead.",
+        "invitedApi": "This account isn't active yet. Use the link in your invitation e-mail to choose a password.",
+        "rateLimited": "Too many sign-in attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
       },
       "notices": {
         "expired": "Your session ended. Sign in again to continue where you left off.",
         "reset": "Password changed. Sign in with your new password.",
         "otpExpired": "The code expired. Sign in again to get a new one.",
-        "otpLocked": "Too many wrong codes. Sign in again to get a new one."
-      }
+        "otpLocked": "Too many wrong codes. Sign in again to get a new one.",
+        "invited": "Password set. You can sign in now."
+      },
+      "remember": "Keep me signed in for 30 days"
     },
     "otp": {
       "title": "Check your e-mail",
@@ -205,6 +213,12 @@
       "expiredIdle": "You were signed out after {minutes, plural, one {# minute} other {# minutes}} without activity. Sign in again to continue where you left off.",
       "expiredEnded": "You were signed out in another tab, or the session is no longer valid. Sign in again to continue.",
       "signInAgain": "Sign in again"
+    },
+    "invite": {
+      "metaTitle": "Set your password",
+      "title": "Set your password",
+      "subtitle": "You were invited to the DeliGo admin panel. Choose a password to activate your account.",
+      "invalid": "This invitation link is invalid or has expired. Ask an admin for a new invitation."
     }
   },
   "placeholder": {
@@ -1990,7 +2004,24 @@
   "promotions": {},
   "notifications": {},
   "reports": {},
-  "admins": {},
+  "admins": {
+    "inviteTitle": "Invite an admin",
+    "inviteBody": "We'll e-mail a link to choose a password. It's valid for 24 hours.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "E-mail",
+    "role": "Access",
+    "roleADMIN": "Admin",
+    "roleSUPER_ADMIN": "Super Admin",
+    "submit": "Send invitation",
+    "sending": "Sending…",
+    "sent": "Invitation sent to {email}.",
+    "emailTaken": "An account already uses this e-mail.",
+    "superOnly": "Only a Super Admin can invite another Super Admin.",
+    "emailFailed": "The invitation e-mail could not be sent. Try again later.",
+    "required": "Required.",
+    "emailInvalid": "Enter a valid e-mail address."
+  },
   "audit": {},
   "settings": {},
   "data": {
@@ -2031,7 +2062,8 @@
       "CONFLICT": "This action isn't possible in the record's current state.",
       "FORBIDDEN": "You don't have permission to do this.",
       "UNKNOWN": "Unexpected error.",
-      "UNAUTHORIZED": "Your session has ended. Sign in again."
+      "UNAUTHORIZED": "Your session has ended. Sign in again.",
+      "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again."
     },
     "noAccessTitle": "No access",
     "noAccessBody": "Your role doesn't allow you to open this page. Ask a Super Admin if you need access.",
@@ -2269,5 +2301,58 @@
       "VEHICLE_REGISTRATION": "Vehicle registration (DUA)",
       "COMPANY_CERTIFICATE": "Company certificate"
     }
+  },
+  "reviews": {
+    "title": {
+      "TVDE_OPERATOR": "Fleet operators waiting for approval",
+      "DRIVER": "Drivers waiting for approval"
+    },
+    "body": {
+      "TVDE_OPERATOR": "Live from DeliGo: operators who sent their registration. Approve to open their account, or reject with a reason they can fix. The list below is still sample data.",
+      "DRIVER": "Live from DeliGo: drivers who sent their documents. Approve to open their account, or reject with a reason they can fix. The list below is still sample data."
+    },
+    "refresh": "Refresh",
+    "loadFailed": "Couldn't load the applications. Try again.",
+    "empty": "Nothing to review right now.",
+    "sent": "sent {date}",
+    "status": {
+      "PENDING_VERIFICATION": "Waiting for review",
+      "SUBMITTED": "Waiting for review"
+    },
+    "field": {
+      "legalName": "Legal company name",
+      "tradingName": "Commercial name",
+      "nif": "NIPC / NIF",
+      "imt": "TVDE operator licence (IMT)",
+      "email": "E-mail",
+      "phone": "Phone",
+      "name": "Name"
+    },
+    "documents": "Documents sent",
+    "filesHint": "The files can't be opened here yet: the file storage doesn't serve them.",
+    "doc": {
+      "COMPANY_REGISTRATION_CERTIFICATE": "Company certificate",
+      "IMT_LICENCE_CERTIFICATE": "IMT licence",
+      "PROOF_OF_REGISTERED_ADDRESS": "Proof of address",
+      "REPRESENTATIVE_ID_FRONT": "ID (front)",
+      "REPRESENTATIVE_ID_BACK": "ID (back)",
+      "IBAN_PROOF": "IBAN proof",
+      "PHOTO": "Photo"
+    },
+    "approve": "Approve onboarding",
+    "reject": "Reject",
+    "cancel": "Cancel",
+    "working": "Saving…",
+    "approveTitle": "Approve this application?",
+    "approveBody": "{name} gets access to the DeliGo panel at their next sign-in.",
+    "approved": "{name} approved",
+    "rejectTitle": "Reject this application?",
+    "rejectBody": "{name} sees your reason and can correct the registration and send it again.",
+    "rejected": "{name} rejected",
+    "reason": "Reason",
+    "reasonHint": "5–500 characters. The applicant sees this.",
+    "conflict": "This account is suspended or deactivated. Unblock it first.",
+    "gone": "This application is no longer waiting for review.",
+    "failed": "That didn't work. Try again."
   }
 }

@@ -9,6 +9,12 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 export default async function LoginPage({ searchParams }: PageProps<"/[locale]/login">) {
   const query = await searchParams;
   const notice: LoginNotice | null =
-    first(query.reason) === "expired" ? "expired" : first(query.reset) === "done" ? "reset" : null;
+    first(query.reason) === "expired"
+      ? "expired"
+      : first(query.reset) === "done"
+        ? "reset"
+        : first(query.invite) === "done"
+          ? "invited"
+          : null;
   return <LoginFlow next={safeNextPath(first(query.next))} notice={notice} />;
 }

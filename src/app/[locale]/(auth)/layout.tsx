@@ -1,3 +1,4 @@
+import { isApiAuth } from "@/lib/api/config";
 import { BadgeCheck, Radar, WalletCards } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
@@ -35,7 +36,9 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
             ))}
           </ul>
         </div>
-        <p className="text-caption relative mt-10 text-white/60">{t("footer")}</p>
+        <p className="text-caption relative mt-10 text-white/60">
+          {t(isApiAuth() ? "footerApi" : "footer")}
+        </p>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -52,7 +55,9 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
         >
           <div className="w-full max-w-md">{children}</div>
         </main>
-        <p className="text-caption px-4 pb-6 text-center lg:hidden">{t("footer")}</p>
+        <p className="text-caption px-4 pb-6 text-center lg:hidden">
+          {t(isApiAuth() ? "footerApi" : "footer")}
+        </p>
       </div>
     </div>
   );

@@ -22,9 +22,13 @@ import { writeSessionCookie } from "@/lib/session";
 import { DEMO_OTP, resendOtp, signIn, verifyOtp } from "@/services/auth";
 import { AuthHeading } from "./auth-heading";
 import { DemoAccounts } from "./demo-accounts";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { isApiAuth } from "@/lib/api/config";
+import { useSecondTick } from "@/lib/use-ticker";
 
 /** Banner on the first step: from the URL (expired session, password changed) or from the OTP step. */
-export type LoginNotice = "expired" | "reset" | "otpExpired" | "otpLocked";
+export type LoginNotice = "expired" | "reset" | "invited" | "otpExpired" | "otpLocked";
 
 const DEMO_PASSWORD = "demo-password";
 
@@ -93,8 +97,12 @@ function CredentialsStep({
   onOtp: (challenge: OtpChallenge, email: string) => void;
 }) {
   const t = useTranslations();
+  const api = isApiAuth();
   const submitRef = useRef<HTMLButtonElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  /** Real sign-in: "too many attempts" until this time (Retry-After). */
+  const [limitedUntil, setLimitedUntil] = useState<number | null>(null);
+  const [remember, setRemember] = useState(false);
 
   const schema = useMemo(() => {
     const required = t("auth.login.errors.required");
@@ -113,12 +121,19 @@ function CredentialsStep({
   });
 
   const mutation = useServiceMutation({
-    mutationFn: (v: Values) => signIn(v),
+    mutationFn: (v: Values) => signIn({ ...v, rememberMe: remember }),
     invalidate: [],
     onSuccess: (result, v) =>
       result.status === "SIGNED_IN" ? onSignedIn(result.session) : onOtp(result.challenge, v.email),
     onError: (error) => {
+      if (api) setValue("password", "");
+      if (isServiceError(error) && error.code === "RATE_LIMITED") {
+        setProblem(null);
+        return setLimitedUntil(Date.now() + Number(error.details?.retryAfter ?? 900) * 1000);
+      }
       const field = isServiceError(error) ? error.field : undefined;
+      if (field === "wrongApp") return setProblem(t("auth.login.errors.wrongApp"));
+      if (api && field === "invited") return setProblem(t("auth.login.errors.invitedApi"));
       if (field === "credentials" || field === "invited" || field === "disabled") {
         return setProblem(t(`auth.login.errors.${field}`));
       }
@@ -141,17 +156,19 @@ function CredentialsStep({
       <form
         onSubmit={handleSubmit((v) => {
           setProblem(null);
+          setLimitedUntil(null);
           mutation.mutate(v);
         })}
         className="flex flex-col gap-4"
         noValidate
       >
         {notice && !problem && (
-          <InlineAlert tone={notice === "reset" ? "success" : "info"}>
+          <InlineAlert tone={notice === "reset" || notice === "invited" ? "success" : "info"}>
             {t(`auth.login.notices.${notice}`)}
           </InlineAlert>
         )}
         {problem && <InlineAlert tone="danger">{problem}</InlineAlert>}
+        {limitedUntil && <RateLimited until={limitedUntil} />}
         <FormField label={t("auth.login.email")} error={formState.errors.email?.message}>
           {(p) => (
             <Input
@@ -177,18 +194,46 @@ function CredentialsStep({
             />
           )}
         </FormField>
-        <Link
-          href="/forgot-password"
-          className="text-dense -mt-1 self-end font-medium text-primary hover:underline"
-        >
-          {t("auth.login.forgot")}
-        </Link>
+        {api ? (
+          // No forgot-password endpoint yet (api_plan.md D8): the link is hidden.
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="remember"
+              checked={remember}
+              onCheckedChange={(v) => setRemember(v === true)}
+              disabled={pending}
+            />
+            <Label htmlFor="remember" className="text-dense font-normal">
+              {t("auth.login.remember")}
+            </Label>
+          </div>
+        ) : (
+          <Link
+            href="/forgot-password"
+            className="text-dense -mt-1 self-end font-medium text-primary hover:underline"
+          >
+            {t("auth.login.forgot")}
+          </Link>
+        )}
         <Button ref={submitRef} type="submit" size="lg" className="h-10" disabled={pending}>
           {pending ? t("auth.login.submitting") : t("auth.login.submit")}
         </Button>
       </form>
-      <DemoAccounts onPick={pick} />
+      {!api && <DemoAccounts onPick={pick} />}
     </>
+  );
+}
+
+/** Real sign-in: the API's rate limit, counting down the minutes. */
+function RateLimited({ until }: { until: number }) {
+  const t = useTranslations("auth.login.errors");
+  const now = useSecondTick();
+  const left = now ? until - now : 60_000;
+  if (left <= 0) return null;
+  return (
+    <InlineAlert tone="danger">
+      {t("rateLimited", { minutes: Math.max(1, Math.ceil(left / 60_000)) })}
+    </InlineAlert>
   );
 }
 

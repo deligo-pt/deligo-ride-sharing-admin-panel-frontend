@@ -22,6 +22,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     title: { default: t("title"), template: `%s · ${t("title")}` },
     description: t("description"),
     robots: { index: false, follow: false },
+    // With `translate="no"` below: Chrome's Translate is the "removeChild …
+    // not a child of this node" crash after a page change (6 Dec 2026).
+    other: { google: "notranslate" },
   };
 }
 
@@ -39,7 +42,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     // suppressHydrationWarning: next-themes sets the class before React hydrates.
-    <html lang={locale} className={`${inter.variable} h-full`} suppressHydrationWarning>
+    // translate="no": the app has its own PT/EN. Browser machine translation
+    // rewraps text nodes in <font> tags, and the next page change then makes
+    // React remove nodes that are no longer where it put them — a crash
+    // ("Failed to execute 'removeChild' on 'Node'").
+    <html
+      lang={locale}
+      translate="no"
+      className={`${inter.variable} h-full`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col">
         {/* Inherits locale, messages and time zone from i18n/request.ts. */}
         <NextIntlClientProvider>

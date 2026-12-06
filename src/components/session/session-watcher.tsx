@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useSession } from "./session-provider";
+import { isApiAuth } from "@/lib/api/config";
 
 /** Shared by every tab, so activity in one keeps the others signed in. */
 const LAST_ACTIVE_KEY = "deligo-ride-admin:last-active";
@@ -98,8 +99,15 @@ export function SessionWatcher() {
         setSessionStatus("expired", "idle");
         // The audit call captures who first; the cookie goes at once, so
         // "Sign in again" can never race a still-valid cookie in the proxy.
-        void signOutService("idle").catch(() => undefined);
-        clearSessionCookie();
+        // Real sign-in: the cookie goes after the API call (see SessionProvider).
+        if (isApiAuth()) {
+          void signOutService("idle")
+            .catch(() => undefined)
+            .finally(clearSessionCookie);
+        } else {
+          void signOutService("idle").catch(() => undefined);
+          clearSessionCookie();
+        }
       } else if (left <= warnMs) {
         warning.current = true;
         setSecondsLeft(Math.ceil(left / 1000));

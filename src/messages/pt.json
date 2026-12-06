@@ -89,7 +89,9 @@
       "documents": "{count} documentos de motoristas por rever",
       "surge": "Tarifa dinâmica {multiplier} ativa em {zone}",
       "payouts": "Lote semanal de pagamentos pronto para aprovar"
-    }
+    },
+    "sampleData": "Dados de exemplo",
+    "sampleDataHint": "Tem sessão iniciada com a sua conta real. Os ecrãs do painel ainda mostram dados de exemplo até serem ligados à API."
   },
   "roles": {
     "SUPER_ADMIN": "Super Administrador",
@@ -109,7 +111,8 @@
       "live": "Viagens em tempo real e alertas SOS",
       "verify": "Verificação TVDE de motoristas e veículos",
       "finance": "Tarifas, acertos e pagamentos semanais",
-      "footer": "Protótipo com dados de exemplo — sem contas, viagens ou pagamentos reais."
+      "footer": "Protótipo com dados de exemplo — sem contas, viagens ou pagamentos reais.",
+      "footerApi": "O início de sessão usa a sua conta real de colaborador DeliGo; os ecrãs do painel ainda mostram dados de exemplo."
     },
     "password": {
       "show": "Mostrar palavra-passe",
@@ -129,14 +132,19 @@
         "email": "Introduza um endereço de e-mail válido.",
         "credentials": "O e-mail ou a palavra-passe estão incorretos.",
         "invited": "Esta conta ainda não está ativa. Use a ligação do e-mail de convite ou defina uma palavra-passe em “Esqueceu-se da palavra-passe?”.",
-        "disabled": "Esta conta está desativada. Contacte um Super Administrador."
+        "disabled": "Esta conta está desativada. Contacte um Super Administrador.",
+        "wrongApp": "Esta conta não pode entrar no painel de administração. Use a app DeliGo ou o painel de frota.",
+        "invitedApi": "Esta conta ainda não está ativa. Use a ligação do e-mail de convite para escolher uma palavra-passe.",
+        "rateLimited": "Demasiadas tentativas de início de sessão. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}."
       },
       "notices": {
         "expired": "A sua sessão terminou. Inicie sessão novamente para continuar onde estava.",
         "reset": "Palavra-passe alterada. Inicie sessão com a nova palavra-passe.",
         "otpExpired": "O código expirou. Inicie sessão novamente para receber um novo.",
-        "otpLocked": "Demasiados códigos errados. Inicie sessão novamente para receber um novo."
-      }
+        "otpLocked": "Demasiados códigos errados. Inicie sessão novamente para receber um novo.",
+        "invited": "Palavra-passe definida. Já pode iniciar sessão."
+      },
+      "remember": "Manter sessão iniciada durante 30 dias"
     },
     "otp": {
       "title": "Verifique o seu e-mail",
@@ -205,6 +213,12 @@
       "expiredIdle": "A sessão foi terminada após {minutes, plural, one {# minuto} other {# minutos}} sem atividade. Inicie sessão novamente para continuar onde estava.",
       "expiredEnded": "A sessão foi terminada noutro separador ou já não é válida. Inicie sessão novamente para continuar.",
       "signInAgain": "Iniciar sessão novamente"
+    },
+    "invite": {
+      "metaTitle": "Defina a sua palavra-passe",
+      "title": "Defina a sua palavra-passe",
+      "subtitle": "Foi convidado para o painel de administração DeliGo. Escolha uma palavra-passe para ativar a sua conta.",
+      "invalid": "Esta ligação de convite é inválida ou expirou. Peça um novo convite a um administrador."
     }
   },
   "placeholder": {
@@ -1990,7 +2004,24 @@
   "promotions": {},
   "notifications": {},
   "reports": {},
-  "admins": {},
+  "admins": {
+    "inviteTitle": "Convidar um administrador",
+    "inviteBody": "Enviaremos por e-mail uma ligação para escolher a palavra-passe. É válida durante 24 horas.",
+    "firstName": "Nome próprio",
+    "lastName": "Apelido",
+    "email": "E-mail",
+    "role": "Acesso",
+    "roleADMIN": "Administrador",
+    "roleSUPER_ADMIN": "Super Administrador",
+    "submit": "Enviar convite",
+    "sending": "A enviar…",
+    "sent": "Convite enviado para {email}.",
+    "emailTaken": "Já existe uma conta com este e-mail.",
+    "superOnly": "Só um Super Administrador pode convidar outro Super Administrador.",
+    "emailFailed": "Não foi possível enviar o e-mail de convite. Tente mais tarde.",
+    "required": "Obrigatório.",
+    "emailInvalid": "Introduza um endereço de e-mail válido."
+  },
   "audit": {},
   "settings": {},
   "data": {
@@ -2031,7 +2062,8 @@
       "CONFLICT": "Esta ação não é possível no estado atual do registo.",
       "FORBIDDEN": "Não tem permissão para fazer isto.",
       "UNKNOWN": "Erro inesperado.",
-      "UNAUTHORIZED": "A sua sessão terminou. Inicie sessão novamente."
+      "UNAUTHORIZED": "A sua sessão terminou. Inicie sessão novamente.",
+      "RATE_LIMITED": "Demasiadas tentativas. Aguarde alguns minutos e tente novamente."
     },
     "noAccessTitle": "Sem acesso",
     "noAccessBody": "A sua função não permite abrir esta página. Peça acesso a um Super Administrador se precisar.",
@@ -2269,5 +2301,58 @@
       "VEHICLE_REGISTRATION": "Documento Único Automóvel (DUA)",
       "COMPANY_CERTIFICATE": "Certidão da empresa"
     }
+  },
+  "reviews": {
+    "title": {
+      "TVDE_OPERATOR": "Operadores de frota a aguardar aprovação",
+      "DRIVER": "Motoristas a aguardar aprovação"
+    },
+    "body": {
+      "TVDE_OPERATOR": "Em direto da DeliGo: operadores que enviaram o registo. Aprove para abrir a conta, ou rejeite com um motivo que possam corrigir. A lista abaixo continua a ser de exemplo.",
+      "DRIVER": "Em direto da DeliGo: motoristas que enviaram os documentos. Aprove para abrir a conta, ou rejeite com um motivo que possam corrigir. A lista abaixo continua a ser de exemplo."
+    },
+    "refresh": "Atualizar",
+    "loadFailed": "Não foi possível carregar as candidaturas. Tente novamente.",
+    "empty": "Nada para rever de momento.",
+    "sent": "enviada {date}",
+    "status": {
+      "PENDING_VERIFICATION": "A aguardar revisão",
+      "SUBMITTED": "A aguardar revisão"
+    },
+    "field": {
+      "legalName": "Denominação social",
+      "tradingName": "Nome comercial",
+      "nif": "NIPC / NIF",
+      "imt": "Licença de operador TVDE (IMT)",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "name": "Nome"
+    },
+    "documents": "Documentos enviados",
+    "filesHint": "Ainda não é possível abrir os ficheiros aqui: o armazenamento não os disponibiliza.",
+    "doc": {
+      "COMPANY_REGISTRATION_CERTIFICATE": "Certidão permanente",
+      "IMT_LICENCE_CERTIFICATE": "Licença IMT",
+      "PROOF_OF_REGISTERED_ADDRESS": "Comprovativo de morada",
+      "REPRESENTATIVE_ID_FRONT": "Documento de identificação (frente)",
+      "REPRESENTATIVE_ID_BACK": "Documento de identificação (verso)",
+      "IBAN_PROOF": "Comprovativo de IBAN",
+      "PHOTO": "Fotografia"
+    },
+    "approve": "Aprovar registo",
+    "reject": "Rejeitar",
+    "cancel": "Cancelar",
+    "working": "A guardar…",
+    "approveTitle": "Aprovar esta candidatura?",
+    "approveBody": "{name} terá acesso ao painel DeliGo no próximo início de sessão.",
+    "approved": "{name} aprovado",
+    "rejectTitle": "Rejeitar esta candidatura?",
+    "rejectBody": "{name} vê o seu motivo e pode corrigir o registo e enviá-lo de novo.",
+    "rejected": "{name} rejeitado",
+    "reason": "Motivo",
+    "reasonHint": "5–500 caracteres. O candidato vê este texto.",
+    "conflict": "Esta conta está suspensa ou desativada. Desbloqueie-a primeiro.",
+    "gone": "Esta candidatura já não está a aguardar revisão.",
+    "failed": "Não funcionou. Tente novamente."
   }
 }

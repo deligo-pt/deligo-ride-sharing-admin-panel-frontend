@@ -22,7 +22,8 @@ export type Session = SessionData;
 /** Pages reachable without a session. Signed-in admins are sent from these to the dashboard. */
 export const GUEST_PATHS = ["/login", "/forgot-password"] as const;
 /** Reachable with or without a session (an e-mailed link may be opened while signed in). */
-export const OPEN_PATHS = ["/reset-password"] as const;
+/** `/set-password`: the admin invitation link (api_plan.md A4). */
+export const OPEN_PATHS = ["/reset-password", "/set-password"] as const;
 
 const matches = (path: string, list: readonly string[]) =>
   list.some((p) => path === p || path.startsWith(`${p}/`));
@@ -69,6 +70,7 @@ export function parseSession(value: string | undefined | null): Session | null {
       role: s.role as RoleId,
       mfa: s.mfa,
       signedInAt: s.signedInAt,
+      ...(ROLE_IDS.includes(s.accountRole as RoleId) && { accountRole: s.accountRole as RoleId }),
     };
   } catch {
     return null;

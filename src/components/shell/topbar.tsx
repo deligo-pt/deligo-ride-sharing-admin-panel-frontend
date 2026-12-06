@@ -3,6 +3,7 @@ import { CommandPalette } from "./command-palette";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileNav } from "./mobile-nav";
 import { NotificationsBell } from "./notifications-bell";
+import { SampleDataBadge } from "./sample-data-badge";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 
@@ -12,6 +13,7 @@ export function Topbar() {
       <MobileNav />
       <Breadcrumbs />
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <SampleDataBadge />
         <CommandPalette />
         <LanguageSwitcher />
         <ThemeToggle />

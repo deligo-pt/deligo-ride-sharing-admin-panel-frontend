@@ -3,7 +3,7 @@ import "./globals.css";
 // Only reached by URLs the proxy doesn't localise (e.g. a missing file).
 export default function GlobalNotFound() {
   return (
-    <html lang="pt">
+    <html lang="pt" translate="no">
       <body className="grid min-h-svh place-items-center p-8 text-center">
         <div className="flex flex-col items-center gap-3">
           <p className="text-page-title">404</p>

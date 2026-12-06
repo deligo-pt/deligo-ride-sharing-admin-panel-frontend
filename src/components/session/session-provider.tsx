@@ -9,6 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { clearSessionCookie, writeSessionCookie, type Session } from "@/lib/session";
 import { signOut as signOutService } from "@/services/auth";
 import { setSessionStatus } from "@/stores/session-status";
+import { isApiAuth } from "@/lib/api/config";
 
 type SessionValue = {
   session: Session;
@@ -62,13 +63,27 @@ export function SessionProvider({
 
   const signOut = useCallback(() => {
     setSessionStatus("signingOut");
-    // Sent before the cookie goes (it knows who signs out); a failed call
-    // (simulated outage) never keeps an admin signed in.
+    const leave = () => {
+      clearSessionCookie();
+      queryClient.clear();
+      toast.success(t("signedOut"));
+      router.replace("/login");
+    };
+    // Real sign-in: wait for the API logout before the display cookie goes —
+    // without it the proxy redirects the server action's POST to /login, and
+    // a navigation racing it could replay a rotated refresh token. A failed
+    // call never keeps anyone signed in (the action clears our cookies).
+    if (isApiAuth()) {
+      void signOutService("user")
+        .catch(() => undefined)
+        .finally(leave);
+      return;
+    }
+    // Demo: sent before the cookie goes (it knows who signs out); a failed
+    // call (simulated outage) never keeps an admin signed in.
     void signOutService("user").catch(() => undefined);
-    clearSessionCookie();
-    toast.success(t("signedOut"));
-    router.replace("/login");
-  }, [router, t]);
+    leave();
+  }, [router, t, queryClient]);
 
   const value = useMemo(() => ({ session, setRole, signOut }), [session, setRole, signOut]);
   return <SessionContext value={value}>{children}</SessionContext>;

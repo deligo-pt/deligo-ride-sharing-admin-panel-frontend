@@ -2,7 +2,7 @@ import type { RoleId } from "@/config/roles";
 import type { AdminStatus } from "./admin";
 import type { ISODate } from "./common";
 
-export type SignInInput = { email: string; password: string };
+export type SignInInput = { email: string; password: string; rememberMe?: boolean };
 
 /** Accounts with two-factor get an OTP step; the others are signed in straight away. */
 export type SignInResult =
@@ -26,6 +26,11 @@ export type SessionData = {
   role: RoleId;
   mfa: boolean;
   signedInAt: ISODate;
+  /**
+   * Real sign-in only (api_plan.md A3): the role the API gave this account.
+   * `role` may differ while a Super Admin previews another role.
+   */
+  accountRole?: RoleId;
 };
 
 /** Demo only: the accounts listed on the login page (one per role + two error cases). */
