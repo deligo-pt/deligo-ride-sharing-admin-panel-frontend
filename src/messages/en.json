@@ -44,7 +44,9 @@
       "live": "Live monitoring",
       "customers": "Customers",
       "drivers": "Drivers",
+      "driverRequests": "Driver requests",
       "fleet": "Fleet managers",
+      "fleetRequests": "Fleet manager requests",
       "vehicles": "Vehicles",
       "documents": "Documents",
       "rides": "Rides",
@@ -91,7 +93,7 @@
       "payouts": "Weekly payout batch ready to approve"
     },
     "sampleData": "Sample data",
-    "sampleDataHint": "You're signed in with your real account. The panel's screens still show sample data until they're connected to the API."
+    "sampleDataHint": "This page still shows sample data — it isn't connected to the API yet. Customers, drivers, fleet managers, vehicles and documents are live."
   },
   "roles": {
     "SUPER_ADMIN": "Super Admin",
@@ -473,253 +475,7 @@
       "noRideAccess": "Your role can't open ride details."
     }
   },
-  "customers": {
-    "subtitle": "Customer accounts, ride history and support.",
-    "searchPlaceholder": "Name, email, phone, NIF or ID",
-    "columns": {
-      "customer": "Customer",
-      "id": "ID",
-      "email": "Email",
-      "phone": "Phone",
-      "registered": "Registered",
-      "status": "Status",
-      "verification": "Verification",
-      "rides": "Rides",
-      "spent": "Total spent",
-      "lastRide": "Last ride"
-    },
-    "filters": {
-      "status": "Status",
-      "verification": "Verification",
-      "registered": "Registered"
-    },
-    "actions": {
-      "view": "View profile",
-      "suspend": "Suspend",
-      "reactivate": "Reactivate",
-      "addNote": "Add note"
-    },
-    "suspendTitle": "Suspend {name}?",
-    "suspendBody": "They can’t book rides until reactivated. Not possible during a ride or while they have an unpaid balance.",
-    "reactivateTitle": "Reactivate {name}?",
-    "reactivateBody": "They can book rides again.",
-    "suspended": "{name} suspended",
-    "reactivated": "{name} reactivated",
-    "noteAdded": "Note added",
-    "tabs": {
-      "overview": "Profile",
-      "rides": "Rides",
-      "payments": "Payments & invoices",
-      "notes": "Notes",
-      "activity": "Activity",
-      "support": "Complaints & support"
-    },
-    "sections": {
-      "contact": "Contact",
-      "account": "Account",
-      "usage": "Usage",
-      "payments": "Payments",
-      "invoices": "Invoices"
-    },
-    "fields": {
-      "nif": "NIF",
-      "language": "Language",
-      "registered": "Registered",
-      "verification": "Verification",
-      "rides": "Completed rides",
-      "spent": "Total spent",
-      "lastRide": "Last ride"
-    },
-    "notePlaceholder": "Internal note — only admins see it",
-    "noNotes": "No notes yet.",
-    "noRides": "No rides yet.",
-    "noPayments": "No payments yet.",
-    "notFound": "Customer not found",
-    "backToList": "Back to customers",
-    "rideColumns": {
-      "ride": "Ride",
-      "date": "Date",
-      "route": "Route",
-      "fare": "Fare",
-      "status": "Status"
-    },
-    "paymentColumns": {
-      "payment": "Payment",
-      "date": "Date",
-      "method": "Method",
-      "amount": "Amount",
-      "status": "Status"
-    },
-    "activityActions": {
-      "customer_suspend": "Suspended the account",
-      "customer_reactivate": "Reactivated the account",
-      "customer_add_note": "Added a note",
-      "customer_export": "Exported customers"
-    },
-    "exportFile": "customers",
-    "noInvoices": "No invoices yet.",
-    "noTickets": "No complaints or support requests.",
-    "invoiceColumns": {
-      "number": "Invoice",
-      "date": "Issued",
-      "ride": "Ride",
-      "vat": "VAT",
-      "total": "Total",
-      "status": "Status"
-    },
-    "ticketColumns": {
-      "ticket": "Request",
-      "category": "Category",
-      "date": "Opened",
-      "priority": "Priority",
-      "status": "Status"
-    },
-    "blocked": {
-      "activeRide": "Can't be suspended while ride {ride} is in progress. Try again when it ends.",
-      "unpaidBalance": "{count, plural, one {Can't be suspended: 1 payment of {amount} failed and is still unpaid.} other {Can't be suspended: # payments failed and {amount} is still unpaid.}}"
-    },
-    "unpaidNotice": "Unpaid balance of {amount} from failed payments. The account can't be suspended until it is settled.",
-    "unpaidBadge": "Unpaid"
-  },
   "drivers": {
-    "subtitle": "Driver accounts, documents and eligibility to drive.",
-    "searchPlaceholder": "Name, e-mail, phone, ID, licence or TVDE number",
-    "exportFile": "drivers",
-    "columns": {
-      "driver": "Driver",
-      "id": "ID",
-      "contact": "Contact",
-      "verification": "Verification",
-      "licence": "Driving licence",
-      "tvde": "TVDE certificate",
-      "fleetVehicle": "Fleet and vehicle",
-      "presence": "Status now",
-      "rides": "Rides (done / cancelled)",
-      "rating": "Rating",
-      "account": "Account"
-    },
-    "filters": {
-      "verification": "Verification",
-      "account": "Account",
-      "presence": "Online",
-      "fleet": "Fleet",
-      "expiring": "Expiring soon"
-    },
-    "independent": "Independent",
-    "noVehicle": "No vehicle",
-    "online": "Online",
-    "offline": "Offline",
-    "noRide": "No ride now",
-    "export": {
-      "email": "E-mail",
-      "phone": "Phone",
-      "licenceExpiry": "Licence expires",
-      "tvdeExpiry": "TVDE expires",
-      "fleet": "Fleet",
-      "vehicle": "Plate",
-      "completed": "Completed rides",
-      "cancelled": "Cancelled rides"
-    },
-    "actions": {
-      "view": "View profile",
-      "reviewDocuments": "Review documents",
-      "checkEligibility": "Check eligibility",
-      "suspend": "Suspend",
-      "reactivate": "Reactivate",
-      "more": "More actions",
-      "approve": "Mark eligible",
-      "reject": "Reject application",
-      "resubmit": "Ask for new documents",
-      "changeFleet": "Change fleet",
-      "suspended": "{name} suspended",
-      "reactivated": "{name} reactivated",
-      "approved": "{name} is now eligible to drive",
-      "rejected": "{name}'s application was rejected",
-      "resubmissionRequested": "{name} was asked to send new documents",
-      "fleetChanged": "Fleet updated for {name}",
-      "suspendTitle": "Suspend {name}?",
-      "suspendBody": "They go offline and can't receive rides until reactivated. Not possible during a ride.",
-      "reactivateTitle": "Reactivate {name}?",
-      "reactivateBody": "They can go online and receive rides again.",
-      "blockedActiveRide": "Can't be suspended while ride {ride} is in progress. Try again when it ends.",
-      "approveTitle": "Mark {name} as eligible?",
-      "approveBody": "Every mandatory document is valid. The driver will be able to go online and receive rides.",
-      "rejectTitle": "Reject {name}'s application?",
-      "rejectBody": "The driver is told the application was rejected and why. They can apply again with new documents.",
-      "resubmitTitle": "Ask {name} for new documents",
-      "resubmitBody": "The documents you pick are marked as rejected, the driver sees your reason and the verification goes back to “missing documents”.",
-      "resubmitWhich": "Which documents?",
-      "resubmitPick": "Pick at least one document.",
-      "noDocuments": "This driver has not sent any documents yet.",
-      "fleetTitle": "Change {name}'s fleet",
-      "fleetBody": "The driver's vehicle moves to the new fleet too. Only approved, active fleets are offered.",
-      "fleetSave": "Save",
-      "fleetUnchanged": "Pick a different fleet to continue.",
-      "fleetLabel": "Fleet",
-      "independent": "Independent (no fleet)"
-    },
-    "eligibility": {
-      "title": "Eligibility to drive",
-      "description": "Mandatory documents. All must be approved and valid.",
-      "eligible": "Eligible",
-      "unmet": "{count, plural, one {# requirement unmet} other {# requirements unmet}}",
-      "refused": "A mandatory document is not valid yet, so the driver can't be marked eligible.",
-      "blockedTitle": "Can't be marked eligible yet. Still needed:"
-    },
-    "documents": {
-      "requestNew": "Ask for new documents"
-    },
-    "notFound": "Driver not found",
-    "backToList": "Back to drivers",
-    "tabs": {
-      "profile": "Profile",
-      "documents": "Documents",
-      "rides": "Rides and performance",
-      "earnings": "Earnings and payouts",
-      "fleet": "Fleet and vehicle",
-      "support": "Complaints and incidents",
-      "history": "History"
-    },
-    "sections": {
-      "contact": "Contact",
-      "account": "Account",
-      "credentials": "Credentials",
-      "notes": "Internal notes"
-    },
-    "fields": {
-      "email": "E-mail",
-      "phone": "Phone",
-      "nif": "NIF",
-      "joined": "Joined",
-      "verification": "Verification",
-      "account": "Account",
-      "presence": "Presence",
-      "currentRide": "Current ride",
-      "rating": "Rating",
-      "licence": "Driving licence",
-      "tvde": "TVDE certificate",
-      "vehicle": "Vehicle",
-      "fleet": "Fleet"
-    },
-    "noteAdded": "Note added",
-    "notePlaceholder": "Internal note — only admins see it",
-    "addNote": "Add note",
-    "noNotes": "No notes yet.",
-    "performance": {
-      "completed": "Completed rides",
-      "cancelled": "Cancelled rides",
-      "cancellationRate": "Cancellation rate",
-      "rating": "Rating"
-    },
-    "rideColumns": {
-      "ride": "Ride",
-      "date": "Date",
-      "route": "Route",
-      "customer": "Customer",
-      "fare": "Fare",
-      "status": "Status"
-    },
-    "noRides": "No rides yet.",
     "earnings": {
       "title": "Earnings",
       "period": "Period",
@@ -742,400 +498,6 @@
       "emptyTitle": "No completed rides",
       "emptyBody": "There are no earnings in this period.",
       "payoutsTitle": "Payouts"
-    },
-    "fleet": {
-      "fleetTitle": "Fleet",
-      "independent": "Independent driver",
-      "fleetBody": "Fleet {id}. Rides are settled with the fleet.",
-      "independentBody": "Not part of a fleet. Earnings are paid straight to the driver.",
-      "change": "Change fleet",
-      "vehicleTitle": "Vehicle",
-      "noVehicleTitle": "No vehicle",
-      "noVehicleBody": "No vehicle is assigned to this driver.",
-      "plate": "Plate",
-      "model": "Vehicle",
-      "category": "Category",
-      "approval": "Approval",
-      "insurance": "Insurance expires",
-      "inspection": "Inspection (IPO) expires"
-    },
-    "support": {
-      "ticketsTitle": "Complaints and support requests",
-      "incidentsTitle": "Safety incidents",
-      "noTickets": "No complaints about this driver.",
-      "noIncidents": "No safety incidents.",
-      "incidentColumns": {
-        "incident": "Incident",
-        "ride": "Ride",
-        "raised": "Raised",
-        "by": "Raised by",
-        "status": "Status"
-      },
-      "initiator": {
-        "CUSTOMER": "Customer",
-        "DRIVER": "Driver"
-      }
-    },
-    "history": {
-      "statusTitle": "Status changes",
-      "statusEmpty": "No status changes yet.",
-      "auditTitle": "Admin actions",
-      "auditEmpty": "No admin actions yet."
-    },
-    "activityActions": {
-      "driver_approve": "Marked as eligible",
-      "driver_reject": "Rejected the application",
-      "driver_suspend": "Suspended the account",
-      "driver_reactivate": "Reactivated the account",
-      "driver_request_resubmission": "Asked for new documents",
-      "driver_assign_fleet": "Changed the fleet",
-      "driver_add_note": "Added a note",
-      "driver_export": "Exported drivers"
-    }
-  },
-  "fleet": {
-    "subtitle": "Fleet companies, their onboarding, drivers, vehicles and settlements.",
-    "searchPlaceholder": "Company, contact, e-mail, phone, NIF or ID",
-    "exportFile": "fleet-managers",
-    "columns": {
-      "id": "ID",
-      "company": "Company",
-      "contact": "Contact",
-      "verification": "Onboarding",
-      "drivers": "Drivers",
-      "vehicles": "Vehicles",
-      "rides": "Completed rides",
-      "balance": "Settlement balance",
-      "account": "Account"
-    },
-    "filters": {
-      "verification": "Onboarding",
-      "account": "Account"
-    },
-    "export": {
-      "contactName": "Contact person",
-      "email": "E-mail",
-      "phone": "Phone",
-      "nif": "NIF",
-      "balance": "Settlement balance (€)"
-    },
-    "actions": {
-      "view": "View fleet",
-      "reviewDocuments": "Review documents",
-      "suspend": "Suspend",
-      "reactivate": "Reactivate",
-      "more": "More actions",
-      "approve": "Approve onboarding",
-      "reject": "Reject onboarding",
-      "suspended": "{name} suspended",
-      "reactivated": "{name} reactivated",
-      "approved": "{name} is approved and can operate",
-      "rejected": "{name}'s onboarding was rejected",
-      "suspendTitle": "Suspend {name}?",
-      "suspendBody": "The fleet's drivers go offline and can't receive rides until the fleet is reactivated. Not possible while one of them is on a ride.",
-      "reactivateTitle": "Reactivate {name}?",
-      "reactivateBody": "The fleet and its drivers can operate again.",
-      "blockedActiveRides": "{count, plural, one {Can't be suspended: 1 driver of this fleet is on a ride.} other {Can't be suspended: # drivers of this fleet are on rides.}} Try again when they end.",
-      "approveTitle": "Approve {name}?",
-      "approveBody": "All company documents are valid. The fleet can add drivers and vehicles and receive settlements.",
-      "rejectTitle": "Reject {name}'s onboarding?",
-      "rejectBody": "The company is told the onboarding was rejected and why. They can apply again with new documents.",
-      "onboardingRefused": "A company document is not valid yet, so the onboarding can't be approved."
-    },
-    "notFound": "Fleet manager not found",
-    "backToList": "Back to fleet managers",
-    "tabs": {
-      "company": "Company and contact",
-      "documents": "Documents",
-      "drivers": "Drivers",
-      "vehicles": "Vehicles",
-      "performance": "Performance",
-      "settlements": "Statements and settlements",
-      "activity": "Activity"
-    },
-    "sections": {
-      "company": "Company",
-      "contact": "Contact",
-      "account": "Account"
-    },
-    "fields": {
-      "companyName": "Company name",
-      "nif": "NIF (NIPC)",
-      "address": "Address",
-      "registered": "Registered",
-      "contactName": "Contact person",
-      "email": "E-mail",
-      "phone": "Phone",
-      "verification": "Onboarding",
-      "account": "Account",
-      "drivers": "Drivers",
-      "vehicles": "Vehicles",
-      "rides": "Completed rides",
-      "balance": "Settlement balance"
-    },
-    "driverColumns": {
-      "driver": "Driver",
-      "verification": "Verification",
-      "vehicle": "Vehicle",
-      "presence": "Status now",
-      "rides": "Completed rides",
-      "rating": "Rating",
-      "account": "Account"
-    },
-    "noDrivers": "This fleet has no drivers yet.",
-    "vehicleColumns": {
-      "vehicle": "Vehicle",
-      "category": "Category",
-      "approval": "Approval",
-      "operational": "Operation",
-      "insurance": "Insurance expires",
-      "inspection": "Inspection (IPO) expires"
-    },
-    "noVehicles": "This fleet has no vehicles yet.",
-    "onboarding": {
-      "title": "Onboarding documents",
-      "description": "Company documents required to operate. All must be approved and valid.",
-      "ready": "Ready",
-      "unmet": "{count, plural, one {# requirement unmet} other {# requirements unmet}}",
-      "blockedTitle": "Onboarding can't be approved yet. Still needed:"
-    },
-    "performance": {
-      "title": "Operational performance",
-      "period": "Period",
-      "periods": {
-        "7d": "Last 7 days",
-        "30d": "Last 30 days",
-        "90d": "Last 90 days"
-      },
-      "rides": "Finished rides",
-      "ridesHint": "{completed} completed · {cancelled} cancelled",
-      "completionRate": "Completion rate",
-      "completionHint": "Completed ÷ finished rides",
-      "gross": "Gross",
-      "grossHint": "Fares before VAT",
-      "commission": "Commission",
-      "commissionHint": "{net} stays with the fleet",
-      "chartTitle": "Fares per day",
-      "chartDescription": "Gross, and net of commission",
-      "chartLabel": "Gross and net fares per day for this period",
-      "emptyTitle": "No finished rides",
-      "emptyBody": "This fleet had no completed rides in the period.",
-      "driversTitle": "Drivers",
-      "driversTotal": "Total",
-      "driversApproved": "Approved and active",
-      "driversOnline": "Online now",
-      "driversRating": "Average rating",
-      "vehiclesTitle": "Vehicles",
-      "vehiclesTotal": "Total",
-      "vehiclesApproved": "Approved",
-      "vehiclesPending": "Waiting for approval",
-      "vehiclesExpiring": "Insurance or inspection ending in 30 days"
-    },
-    "settlements": {
-      "statementsTitle": "Weekly statements",
-      "payoutsTitle": "Bank transfers",
-      "empty": "No statements yet.",
-      "columns": {
-        "statement": "Statement",
-        "period": "Period",
-        "rides": "Rides",
-        "gross": "Gross",
-        "commission": "Commission",
-        "deductions": "Deductions",
-        "net": "Net",
-        "status": "Status"
-      }
-    },
-    "activity": {
-      "statusTitle": "Status changes",
-      "statusEmpty": "No status changes yet.",
-      "auditTitle": "Admin actions",
-      "auditEmpty": "No admin actions yet."
-    },
-    "activityActions": {
-      "fleet_approve": "Approved the onboarding",
-      "fleet_reject": "Rejected the onboarding",
-      "fleet_suspend": "Suspended the account",
-      "fleet_reactivate": "Reactivated the account",
-      "fleet_export": "Exported fleet managers"
-    }
-  },
-  "vehicles": {
-    "subtitle": "Registered vehicles, their documents, approval and who drives them.",
-    "add": "Add vehicle",
-    "searchPlaceholder": "Plate, make, model, ID or policy number",
-    "exportFile": "vehicles",
-    "views": {
-      "all": "All vehicles",
-      "expirations": "Upcoming expirations"
-    },
-    "columns": {
-      "id": "ID",
-      "vehicle": "Vehicle",
-      "category": "Category",
-      "driver": "Driver",
-      "fleet": "Fleet",
-      "insurance": "Insurance expires",
-      "inspection": "Inspection (IPO) expires",
-      "approval": "Approval",
-      "operational": "Operation"
-    },
-    "unassigned": "No driver",
-    "independent": "Independent",
-    "export": {
-      "vehicle": "Make and model",
-      "insuranceExpiry": "Insurance expires",
-      "inspectionExpiry": "Inspection expires"
-    },
-    "filters": {
-      "window": "Window",
-      "windowDays": "Next {days} days",
-      "approval": "Approval",
-      "operational": "Operation",
-      "category": "Category",
-      "fleet": "Fleet",
-      "expiring": "Expiring soon"
-    },
-    "noExpirations": "No insurance or inspection ends in the next {days} days.",
-    "actions": {
-      "view": "View vehicle",
-      "reviewDocuments": "Review documents",
-      "edit": "Edit",
-      "more": "More actions",
-      "approve": "Approve vehicle",
-      "reject": "Reject vehicle",
-      "free": "Free the driver",
-      "assign": "Assign a driver",
-      "approvalRefused": "A vehicle document is not valid yet, so the vehicle can't be approved.",
-      "approved": "Vehicle {plate} approved and active",
-      "rejected": "Vehicle {plate} rejected",
-      "assigned": "Driver assigned to {plate}",
-      "freed": "{plate} has no driver now",
-      "status": {
-        "ACTIVE": {
-          "title": "Mark {plate} as active?",
-          "body": "The vehicle can be used for rides again. Only approved vehicles with valid insurance can be active.",
-          "action": "Mark active",
-          "done": "{plate} is active"
-        },
-        "INACTIVE": {
-          "title": "Mark {plate} as inactive?",
-          "body": "The vehicle stops being used for rides until it is activated again. Not possible during a ride.",
-          "action": "Mark inactive",
-          "done": "{plate} is inactive"
-        },
-        "SUSPENDED": {
-          "title": "Suspend {plate}?",
-          "body": "The vehicle can't be used for rides until it is reactivated. Not possible during a ride.",
-          "action": "Suspend",
-          "done": "{plate} suspended"
-        }
-      },
-      "blockedNotApproved": "Only approved vehicles can be active. Approve it first.",
-      "blockedInsurance": "The insurance has expired. Update it before activating the vehicle.",
-      "blockedActiveRide": "Can't be changed while ride {ride} is in progress. Try again when it ends.",
-      "approveTitle": "Approve {plate}?",
-      "approveBody": "All documents are valid. The vehicle becomes active and can be assigned to a driver.",
-      "rejectTitle": "Reject {plate}?",
-      "rejectBody": "The owner is told the vehicle was rejected and why.",
-      "assignTitle": "Assign a driver to {plate}",
-      "assignBody": "Only approved, active drivers without a vehicle in the same fleet can be picked.",
-      "blockedNotReady": "Only approved, active vehicles can be assigned to a driver.",
-      "blockedNoDrivers": "No driver is available: every approved, active driver in this fleet already has a vehicle.",
-      "pickDriver": "Pick a driver.",
-      "driverLabel": "Driver",
-      "driverPlaceholder": "Choose a driver",
-      "freeTitle": "Free {plate}?",
-      "freeBody": "{name} will no longer be assigned to this vehicle. Not possible during a ride."
-    },
-    "notFound": "Vehicle not found",
-    "backToList": "Back to vehicles",
-    "tabs": {
-      "info": "Info",
-      "documents": "Documents",
-      "assignments": "Assignment history"
-    },
-    "sections": {
-      "vehicle": "Vehicle",
-      "compliance": "Insurance and inspection",
-      "status": "Status and assignment"
-    },
-    "fields": {
-      "model": "Make and model",
-      "approval": "Approval",
-      "operational": "Operation",
-      "driver": "Driver",
-      "fleet": "Fleet",
-      "registered": "Registered"
-    },
-    "approvalDocs": {
-      "title": "Required documents",
-      "description": "Insurance, inspection and registration. All must be approved and valid.",
-      "ready": "Ready",
-      "unmet": "{count, plural, one {# requirement unmet} other {# requirements unmet}}",
-      "blockedTitle": "Can't be approved yet. Still needed:"
-    },
-    "assignments": {
-      "driversTitle": "Drivers who have used this vehicle",
-      "driversEmptyTitle": "No rides yet",
-      "driversEmptyBody": "No driver has done a ride with this vehicle.",
-      "columns": {
-        "driver": "Driver",
-        "rides": "Rides",
-        "first": "First ride",
-        "last": "Last ride"
-      },
-      "current": "Assigned now",
-      "statusTitle": "Approvals and status changes",
-      "statusEmpty": "No changes yet.",
-      "auditTitle": "Admin actions",
-      "auditEmpty": "No admin actions yet."
-    },
-    "activityActions": {
-      "vehicle_create": "Added the vehicle",
-      "vehicle_update": "Edited the vehicle",
-      "vehicle_approve": "Approved the vehicle",
-      "vehicle_reject": "Rejected the vehicle",
-      "vehicle_set_status": "Changed the operational status",
-      "vehicle_assign_driver": "Changed the assigned driver",
-      "vehicle_export": "Exported vehicles"
-    },
-    "form": {
-      "title": "Add vehicle",
-      "subtitle": "New vehicles stay pending review until their documents are approved.",
-      "sections": {
-        "vehicle": "Vehicle",
-        "assignment": "Assignment",
-        "compliance": "Insurance & inspection"
-      },
-      "plate": "Plate",
-      "make": "Make",
-      "model": "Model",
-      "year": "Year",
-      "colour": "Colour",
-      "category": "Ride category",
-      "type": "Body type",
-      "seats": "Seats",
-      "electric": "Electric vehicle",
-      "fleet": "Fleet (optional)",
-      "independent": "Independent",
-      "insurer": "Insurer",
-      "policyNo": "Policy number",
-      "insuranceExpires": "Insurance expires",
-      "inspectionExpires": "Inspection (IPO) expires",
-      "submit": "Add vehicle",
-      "created": "Vehicle {plate} added — pending review",
-      "errors": {
-        "required": "Required",
-        "plate": "Use the format AA-12-BB",
-        "year": "Between {min} and {max}",
-        "seats": "1 to 8",
-        "plateTaken": "Another vehicle already has this plate"
-      },
-      "editTitle": "Edit {plate}",
-      "editSubtitle": "Change the vehicle's details. The driver is assigned from the vehicle page and the fleet follows the driver.",
-      "save": "Save changes",
-      "updated": "Vehicle {plate} updated"
     }
   },
   "documents": {
@@ -2241,6 +1603,76 @@
       "SCHEDULED": "Scheduled",
       "ENDED": "Ended",
       "WITHDRAWN": "Withdrawn"
+    },
+    "registration": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "UNKNOWN": "Unknown"
+    },
+    "kyc": {
+      "NOT_SUBMITTED": "Not submitted",
+      "PENDING_DOCS": "Missing documents",
+      "UNDER_REVIEW": "Under review",
+      "APPROVED": "KYC approved",
+      "REJECTED": "KYC rejected",
+      "SUSPENDED": "Suspended",
+      "UNKNOWN": "Unknown"
+    },
+    "userAccount": {
+      "PENDING_VERIFICATION": "Pending verification",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "DEACTIVATED": "Deactivated",
+      "UNKNOWN": "Unknown"
+    },
+    "vehicleStatus": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "Pending review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "SUSPENDED": "Suspended",
+      "DEACTIVATED": "Deactivated",
+      "UNKNOWN": "Unknown"
+    },
+    "operator": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "SUSPENDED": "Suspended",
+      "DEACTIVATED": "Deactivated",
+      "UNKNOWN": "Unknown"
+    },
+    "documentState": {
+      "VERIFIED": "Verified",
+      "PENDING": "Waiting for review",
+      "MISSING": "Missing",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
+      "EXPIRY_MISSING": "Expiry date missing",
+      "RECONCILIATION_REQUIRED": "Needs reconciliation",
+      "UNKNOWN": "Unknown"
+    },
+    "documentRecord": {
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "RESUBMISSION_REQUIRED": "Resubmission required",
+      "EXPIRED": "Expired",
+      "SUPERSEDED": "Replaced",
+      "UNKNOWN": "Unknown"
+    },
+    "operatorDocument": {
+      "PENDING": "Waiting for review",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
+      "SUPERSEDED": "Replaced",
+      "UNKNOWN": "Unknown"
     }
   },
   "enums": {
@@ -2302,57 +1734,624 @@
       "COMPANY_CERTIFICATE": "Company certificate"
     }
   },
-  "reviews": {
-    "title": {
-      "TVDE_OPERATOR": "Fleet operators waiting for approval",
-      "DRIVER": "Drivers waiting for approval"
+  "review": {
+    "docType": {
+      "DRIVING_LICENCE": "Driving licence",
+      "IDENTITY_DOCUMENT": "Identity document",
+      "DRIVER_SELFIE": "Selfie",
+      "PROOF_OF_ADDRESS": "Proof of address",
+      "TAX_ID": "Tax ID (NIF)",
+      "UNKNOWN": "Other document"
     },
-    "body": {
-      "TVDE_OPERATOR": "Live from DeliGo: operators who sent their registration. Approve to open their account, or reject with a reason they can fix. The list below is still sample data.",
-      "DRIVER": "Live from DeliGo: drivers who sent their documents. Approve to open their account, or reject with a reason they can fix. The list below is still sample data."
+    "fileRole": {
+      "FRONT": "Front",
+      "BACK": "Back",
+      "SINGLE": "File",
+      "SELFIE": "Selfie"
     },
-    "refresh": "Refresh",
-    "loadFailed": "Couldn't load the applications. Try again.",
-    "empty": "Nothing to review right now.",
-    "sent": "sent {date}",
-    "status": {
-      "PENDING_VERIFICATION": "Waiting for review",
-      "SUBMITTED": "Waiting for review"
+    "reason": {
+      "label": "Reason",
+      "hint": "5–500 characters. The applicant sees this.",
+      "count": "{count}/500",
+      "tooShort": "Write at least 5 characters.",
+      "tooLong": "Keep it under 500 characters.",
+      "note": "Internal note (optional)",
+      "noteHint": "Only admins see this. Up to 500 characters."
     },
-    "field": {
-      "legalName": "Legal company name",
-      "tradingName": "Commercial name",
-      "nif": "NIPC / NIF",
-      "imt": "TVDE operator licence (IMT)",
-      "email": "E-mail",
-      "phone": "Phone",
-      "name": "Name"
+    "actions": {
+      "cancel": "Cancel",
+      "working": "Saving…",
+      "confirm": "Confirm",
+      "reject": "Reject",
+      "approve": "Approve"
     },
-    "documents": "Documents sent",
-    "filesHint": "The files can't be opened here yet: the file storage doesn't serve them.",
-    "doc": {
-      "COMPANY_REGISTRATION_CERTIFICATE": "Company certificate",
-      "IMT_LICENCE_CERTIFICATE": "IMT licence",
-      "PROOF_OF_REGISTERED_ADDRESS": "Proof of address",
-      "REPRESENTATIVE_ID_FRONT": "ID (front)",
-      "REPRESENTATIVE_ID_BACK": "ID (back)",
-      "IBAN_PROOF": "IBAN proof",
-      "PHOTO": "Photo"
+    "file": {
+      "open": "Open file",
+      "title": "{name}",
+      "loading": "Getting a secure link…",
+      "download": "Download PDF",
+      "newTab": "Open in a new tab",
+      "pdfHint": "PDF files download instead of opening here.",
+      "expired": "The secure link has expired.",
+      "openAgain": "Open again",
+      "expiresIn": "Link valid for about {seconds} s",
+      "imageAlt": "{name}",
+      "imageFailed": "The image didn't load. The link may have expired.",
+      "privacy": "Private file. Don't share or save this link."
     },
-    "approve": "Approve onboarding",
-    "reject": "Reject",
-    "cancel": "Cancel",
-    "working": "Saving…",
-    "approveTitle": "Approve this application?",
-    "approveBody": "{name} gets access to the DeliGo panel at their next sign-in.",
-    "approved": "{name} approved",
-    "rejectTitle": "Reject this application?",
-    "rejectBody": "{name} sees your reason and can correct the registration and send it again.",
-    "rejected": "{name} rejected",
-    "reason": "Reason",
-    "reasonHint": "5–500 characters. The applicant sees this.",
-    "conflict": "This account is suspended or deactivated. Unblock it first.",
-    "gone": "This application is no longer waiting for review.",
-    "failed": "That didn't work. Try again."
+    "error": {
+      "conflict": "This changed in the meantime or isn't allowed now. Reload and check.",
+      "incomplete": "Not ready yet:",
+      "validation": "Check the highlighted fields.",
+      "legacy": "This is an older file. Opening the stored copy instead.",
+      "notFound": "Not found. It may have been removed.",
+      "storage": "Private files are unavailable right now. Try again later.",
+      "rateLimited": "Too many files opened. Wait a minute and try again.",
+      "forbidden": "You don't have permission to do this.",
+      "failed": "That didn't work. Try again."
+    },
+    "operator": {
+      "title": "Fleet managers waiting for approval",
+      "body": "Live from DeliGo, oldest first.",
+      "refresh": "Refresh",
+      "loadFailed": "Couldn't load the applications.",
+      "retry": "Try again",
+      "empty": "Nothing to review right now.",
+      "col": {
+        "company": "Company",
+        "contact": "Contact",
+        "nif": "NIPC / NIF",
+        "licence": "IMT licence",
+        "submitted": "Submitted",
+        "status": "Status"
+      },
+      "review": "Review",
+      "noExpiry": "Expiry not recorded",
+      "expires": "Expires {date}",
+      "page": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next",
+      "panel": {
+        "company": "Company",
+        "contact": "Contact person",
+        "account": "Account",
+        "documents": "Documents",
+        "photo": "Photo",
+        "noDocuments": "No documents sent.",
+        "version": "v{version}",
+        "docExpires": "expires {date}",
+        "filesHint": "If a file doesn't open, the file storage isn't serving it yet.",
+        "apiGap": "The API doesn't give admins this operator's address, bank details or signature.",
+        "submittedAt": "Submitted {date}"
+      },
+      "field": {
+        "legalName": "Legal company name",
+        "tradingName": "Commercial name",
+        "nif": "NIPC / NIF",
+        "imt": "TVDE operator licence (IMT)",
+        "email": "E-mail",
+        "phone": "Phone",
+        "name": "Name",
+        "contactEmail": "Company e-mail",
+        "contactPhone": "Company phone",
+        "accountStatus": "Account status",
+        "operatorStatus": "Application status"
+      },
+      "licence": {
+        "title": "IMT licence expiry",
+        "hint": "Check the date on the IMT licence certificate. A past date blocks dispatch for every driver of this operator.",
+        "label": "Expiry date",
+        "save": "Save date",
+        "saved": "Licence expiry saved",
+        "current": "Recorded: {date}",
+        "none": "Not recorded yet",
+        "past": "This date is in the past: dispatch will be blocked for all of this operator's drivers."
+      },
+      "doc": {
+        "COMPANY_REGISTRATION_CERTIFICATE": "Company certificate",
+        "IMT_LICENCE_CERTIFICATE": "IMT licence certificate",
+        "PROOF_OF_REGISTERED_ADDRESS": "Proof of registered address",
+        "REPRESENTATIVE_ID_FRONT": "Representative ID (front)",
+        "REPRESENTATIVE_ID_BACK": "Representative ID (back)",
+        "IBAN_PROOF": "IBAN proof",
+        "PHOTO": "Photo"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve {name}?",
+      "approveBody": "The operator becomes Approved, the account Active, and their current documents Verified. They reach the fleet dashboard at their next sign-in.",
+      "approveWarning": "No IMT licence expiry is recorded yet.",
+      "rejectTitle": "Reject {name}?",
+      "rejectBody": "The operator sees your reason, can fix the registration and send it again. Their submitted documents become Rejected.",
+      "approved": "{name} approved",
+      "rejected": "{name} rejected"
+    },
+    "registrations": {
+      "title": "Driver registrations",
+      "body": "Live from DeliGo, oldest first.",
+      "refresh": "Refresh",
+      "loadFailed": "Couldn't load the registrations.",
+      "retry": "Try again",
+      "tab": {
+        "SUBMITTED": "Submitted",
+        "DRAFT": "Drafts",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled"
+      },
+      "method": {
+        "label": "How they joined",
+        "ALL": "All",
+        "SELF": "Signed up themselves",
+        "OPERATOR_INVITED": "Invited by an operator"
+      },
+      "col": {
+        "driver": "Driver",
+        "method": "Joined",
+        "submitted": "Submitted",
+        "updated": "Last change",
+        "kyc": "KYC"
+      },
+      "empty": {
+        "SUBMITTED": "No registrations waiting for review.",
+        "DRAFT": "No drafts.",
+        "COMPLETED": "No completed registrations.",
+        "CANCELLED": "No cancelled registrations."
+      },
+      "review": "Review",
+      "open": "Open",
+      "notSent": "Not sent yet",
+      "page": "Page {page} of {pages} · {total} in total",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "registration": {
+      "back": "Back to driver requests",
+      "notFound": "This registration was not found.",
+      "subtitle": "Registration {id}",
+      "identityLocked": "Identity locked",
+      "identityLockedHint": "Identity fields can no longer be changed (KYC was approved).",
+      "steps": {
+        "label": "Review steps",
+        "documents": "Check documents",
+        "complete": "Complete registration",
+        "kyc": "Decide KYC",
+        "done": "Done",
+        "now": "Now",
+        "later": "Later",
+        "docsCount": "{verified} of 5 verified"
+      },
+      "outOfOrder": "KYC was approved before this registration was completed. Check the documents, then complete the registration.",
+      "notSubmitted": "This registration hasn't been submitted yet. The driver is still filling it in, so there is nothing to decide.",
+      "cancelled": "This registration was cancelled.",
+      "completedAt": "Completed {date}",
+      "submittedAt": "Submitted {date}",
+      "createdAt": "Started {date}",
+      "personal": {
+        "title": "Personal details",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "E-mail",
+        "phone": "Phone",
+        "dateOfBirth": "Date of birth",
+        "nationality": "Nationality",
+        "nif": "NIF",
+        "imt": "IMT driver registration no.",
+        "photo": "Profile photo",
+        "accountStatus": "Account",
+        "method": "How they joined"
+      },
+      "address": {
+        "title": "Address",
+        "street": "Street",
+        "building": "Number",
+        "line2": "Address line 2",
+        "postalCode": "Postal code",
+        "city": "City",
+        "municipality": "Municipality",
+        "district": "District",
+        "country": "Country"
+      },
+      "checklist": {
+        "title": "Checklist",
+        "personal": "Personal details complete",
+        "address": "Address complete",
+        "documents": "All documents verified",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "missing": {
+        "title": "Still needed before completing",
+        "ready": "Everything is in place: the registration can be completed.",
+        "document": "{name}: {state}",
+        "kyc": "The document set is rejected or suspended.",
+        "field": "{message}"
+      },
+      "documents": {
+        "title": "Documents",
+        "hint": "The newest version of each document comes first. Open a file to check it.",
+        "noVersions": "Nothing uploaded yet.",
+        "version": "Version {version}",
+        "current": "Current",
+        "number": "Number",
+        "issued": "Issued",
+        "expires": "Expires",
+        "submitted": "Submitted",
+        "reviewed": "Reviewed",
+        "reason": "Rejection reason",
+        "reconcile": "Needs reconciliation",
+        "olderVersions": "{count, plural, one {# older version} other {# older versions}}",
+        "loadFailed": "Couldn't load the document versions.",
+        "expired": "Expired",
+        "file": "{role}"
+      }
+    },
+    "decide": {
+      "doc": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "reconcile": "Reconcile",
+        "approveTitle": "Approve {name}?",
+        "approveBody": "Version {version} becomes the verified {name}. This does not approve KYC. The driver is notified.",
+        "rejectTitle": "Reject {name}?",
+        "rejectBody": "The driver sees your reason and has to upload it again. This reopens the registration.",
+        "approved": "{name} approved.",
+        "rejected": "{name} rejected.",
+        "unchanged": "{name} was already in that state.",
+        "reconcileTitle": "Reconcile {name}",
+        "reconcileBody": "This older document was flagged. Check the file, correct the details if needed, and clear the flag.",
+        "number": "Document number",
+        "issued": "Issued",
+        "expires": "Expires",
+        "note": "Note (optional)",
+        "save": "Clear the flag",
+        "reconciled": "{name} reconciled."
+      },
+      "complete": {
+        "title": "Complete registration",
+        "body": "Marks the registration as complete. It does not approve KYC and sends no notification.",
+        "button": "Complete registration",
+        "notReady": "Available once everything in \"Still needed\" is done.",
+        "confirmTitle": "Complete this registration?",
+        "confirmBody": "{name}'s registration will be marked complete. KYC is decided in the next step.",
+        "done": "Registration completed.",
+        "unchanged": "This registration was already complete.",
+        "notSubmitted": "Only a submitted registration can be completed."
+      },
+      "kyc": {
+        "title": "KYC decision",
+        "waiting": "Complete the registration first.",
+        "approve": "Approve KYC",
+        "reject": "Reject KYC",
+        "approveTitle": "Approve KYC for {name}?",
+        "approveBody": "Their identity is locked after this. Approval alone does not make them eligible for rides.",
+        "rejectTitle": "Reject KYC for {name}?",
+        "rejectBody": "The driver sees your reason and the registration reopens for them.",
+        "approved": "KYC approved for {name}.",
+        "rejected": "KYC rejected for {name}.",
+        "isApproved": "KYC is approved. To stop this driver, block the account instead of rejecting.",
+        "isRejected": "KYC is rejected. The driver has to resubmit before it can be approved."
+      },
+      "noPermission": "Your role can view registrations but not decide them."
+    },
+    "pending": {
+      "title": "Driver documents waiting for review",
+      "body": "Live from DeliGo, oldest first, across all drivers. Open a file to check it; approving or rejecting happens on the driver's registration, in order.",
+      "refresh": "Refresh",
+      "loadFailed": "Couldn't load the documents.",
+      "retry": "Try again",
+      "empty": "No documents waiting for review.",
+      "col": {
+        "driver": "Driver",
+        "document": "Document",
+        "submitted": "Submitted",
+        "expires": "Expires",
+        "registration": "Registration",
+        "files": "Files"
+      },
+      "version": "Version {version}",
+      "unknownDriver": "Driver without a registration",
+      "noExpiry": "—",
+      "expired": "Expired",
+      "open": "Go to registration",
+      "noRegistration": "No registration yet",
+      "page": "Page {page} of {pages} · {total} in total",
+      "prev": "Previous",
+      "next": "Next",
+      "navCount": "{count} waiting"
+    },
+    "block": {
+      "block": "Block",
+      "unblock": "Unblock",
+      "blockTitle": "Block {name}?",
+      "blockBody": "They are signed out everywhere right away and can't use the app until unblocked. A driver is also taken offline.",
+      "unblockTitle": "Unblock {name}?",
+      "unblockBody": "Their account goes back to the state it had before the block.",
+      "blocked": "{name} is blocked.",
+      "unblocked": "{name} is unblocked.",
+      "note": "Note from DeliGo: {note}",
+      "isBlocked": "Blocked"
+    },
+    "requests": {
+      "driversBody": "Drivers who sent their registration. Check the documents, complete the registration, then decide KYC — in that order.",
+      "fleetBody": "TVDE operators who sent their registration. Check the company and documents, record the IMT licence expiry, then approve or reject."
+    }
+  },
+  "people": {
+    "drivers": {
+      "title": "Drivers",
+      "body": "Every driver account, live from DeliGo. Registrations waiting for review are on Driver requests.",
+      "search": "Search name, e-mail, phone, licence or plate",
+      "status": "Account",
+      "kyc": "KYC",
+      "online": "Online",
+      "any": "All",
+      "onlineYes": "Online",
+      "onlineNo": "Offline",
+      "refresh": "Refresh",
+      "loadFailed": "Couldn't load the drivers.",
+      "retry": "Try again",
+      "empty": "No drivers yet.",
+      "noMatch": "No driver matches these filters.",
+      "clear": "Clear filters",
+      "count": "{shown} of {total} drivers",
+      "col": {
+        "driver": "Driver",
+        "account": "Account",
+        "kyc": "KYC",
+        "online": "Now",
+        "rating": "Rating",
+        "rides": "Rides",
+        "vehicle": "Vehicle",
+        "licence": "Licence",
+        "registration": "Registration"
+      },
+      "noRating": "New",
+      "noVehicle": "No vehicle",
+      "noLicence": "—",
+      "openRegistration": "Open registration",
+      "noRegistration": "No registration",
+      "page": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "driver": {
+      "back": "Back to drivers",
+      "notFound": "This driver was not found.",
+      "notFoundBody": "They may have been removed, or the link is wrong.",
+      "loadFailed": "Couldn't load this driver.",
+      "account": {
+        "title": "Account",
+        "email": "E-mail",
+        "phone": "Phone",
+        "userId": "User ID",
+        "status": "Account status",
+        "kyc": "KYC"
+      },
+      "driving": {
+        "title": "Driving",
+        "online": "Right now",
+        "rating": "Rating",
+        "rides": "Rides",
+        "licence": "Driving licence number",
+        "ratingValue": "{rating} out of 5"
+      },
+      "vehicle": {
+        "title": "Vehicle",
+        "none": "No vehicle linked yet.",
+        "make": "Make and model",
+        "plate": "Plate",
+        "type": "Type",
+        "class": "Class",
+        "approval": "Approval"
+      },
+      "registration": {
+        "title": "Registration",
+        "none": "This driver has not started a registration yet.",
+        "status": "Status",
+        "method": "How they joined",
+        "submitted": "Submitted",
+        "completed": "Completed",
+        "open": "Open registration",
+        "review": "Review registration",
+        "notSent": "Not sent yet"
+      },
+      "documents": {
+        "title": "Documents",
+        "body": "The state of each document. Open the registration to check and decide.",
+        "none": "No documents yet."
+      },
+      "personal": {
+        "title": "Personal details",
+        "none": "Personal details come with the registration."
+      },
+      "address": {
+        "title": "Address"
+      }
+    },
+    "customers": {
+      "title": "Customers",
+      "body": "Every rider account, live from DeliGo.",
+      "search": "Search name, e-mail, phone or address",
+      "status": "Account",
+      "any": "All",
+      "refresh": "Refresh",
+      "loadFailed": "Couldn't load the customers.",
+      "retry": "Try again",
+      "empty": "No customers yet.",
+      "noMatch": "No customer matches these filters.",
+      "clear": "Clear filters",
+      "count": "{shown} of {total} customers",
+      "col": {
+        "customer": "Customer",
+        "account": "Account",
+        "rating": "Rating",
+        "rides": "Rides",
+        "address": "Home address"
+      },
+      "noRating": "New",
+      "noAddress": "—",
+      "page": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "customer": {
+      "back": "Back to customers",
+      "notFound": "This customer was not found.",
+      "notFoundBody": "They may have been removed, or the link is wrong.",
+      "loadFailed": "Couldn't load this customer.",
+      "account": {
+        "title": "Account",
+        "email": "E-mail",
+        "phone": "Phone",
+        "status": "Account status",
+        "userId": "User ID"
+      },
+      "riding": {
+        "title": "As a rider",
+        "rating": "Rating",
+        "ratingValue": "{rating} out of 5",
+        "rides": "Rides",
+        "address": "Home address"
+      },
+      "viewOnly": "View only: the API lets admins block drivers and fleet managers, not customers. Changing a customer's account status is planned for later."
+    },
+    "fleet": {
+      "title": "Fleet managers",
+      "body": "TVDE operators and fleet manager accounts, live from DeliGo. Applications waiting for approval are on Fleet manager requests.",
+      "search": "Search e-mail, name or company",
+      "role": "Role",
+      "status": "Account",
+      "any": "All",
+      "roles": {
+        "TVDE_OPERATOR": "TVDE operator",
+        "FLEET_MANAGER": "Fleet manager"
+      },
+      "refresh": "Refresh",
+      "loadFailed": "Couldn't load the fleet managers.",
+      "retry": "Try again",
+      "empty": "No fleet managers yet.",
+      "noMatch": "No fleet manager matches these filters.",
+      "clear": "Clear filters",
+      "count": "{shown} of {total} fleet managers",
+      "col": {
+        "name": "Fleet manager",
+        "role": "Role",
+        "account": "Account",
+        "company": "Company"
+      },
+      "waiting": "Waiting for approval",
+      "noCompany": "—",
+      "page": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "fleetManager": {
+      "back": "Back to fleet managers",
+      "notFound": "This fleet manager was not found.",
+      "notFoundBody": "They may have been removed, or the link is wrong.",
+      "loadFailed": "Couldn't load this fleet manager.",
+      "account": {
+        "title": "Account",
+        "email": "E-mail",
+        "phone": "Phone",
+        "role": "Role",
+        "status": "Account status",
+        "userId": "User ID"
+      },
+      "company": {
+        "title": "Company",
+        "waiting": "This operator is waiting for approval. Review the company and documents on Fleet manager requests.",
+        "review": "Open Fleet manager requests",
+        "apiGap": "The API doesn't give admins the company details of an operator once the application has left the queue.",
+        "legalName": "Legal company name",
+        "tradingName": "Commercial name",
+        "nif": "NIPC / NIF",
+        "imt": "TVDE operator licence (IMT)",
+        "expires": "Licence expiry",
+        "noExpiry": "Not recorded"
+      },
+      "fleetRole": "Fleet manager accounts can't be blocked from here: the API's block is for drivers and TVDE operators."
+    },
+    "vehicles": {
+      "title": "Vehicles",
+      "body": "Every vehicle, live from DeliGo.",
+      "search": "Search plate, make, model or driver",
+      "status": "Status",
+      "any": "All",
+      "refresh": "Refresh",
+      "loadFailed": "Couldn't load the vehicles.",
+      "retry": "Try again",
+      "empty": "No vehicles yet.",
+      "noMatch": "No vehicle matches these filters.",
+      "clear": "Clear filters",
+      "count": "{shown} of {total} vehicles",
+      "col": {
+        "vehicle": "Vehicle",
+        "class": "Class",
+        "status": "Status",
+        "owner": "Driver / operator",
+        "insurance": "Insurance until",
+        "registration": "Registration until",
+        "added": "Added"
+      },
+      "operator": "TVDE operator",
+      "noOwner": "—",
+      "noDate": "Not given",
+      "expired": "Expired",
+      "page": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "vehicle": {
+      "back": "Back to vehicles",
+      "notFound": "This vehicle was not found.",
+      "notFoundBody": "It may have been removed, or the link is wrong.",
+      "loadFailed": "Couldn't load this vehicle.",
+      "vehicle": {
+        "title": "Vehicle",
+        "make": "Make and model",
+        "year": "Year",
+        "color": "Colour",
+        "plate": "Plate",
+        "type": "Type",
+        "class": "Class",
+        "capacity": "Seats",
+        "photos": "Photos",
+        "photosCount": "{count}",
+        "noPhotos": "None"
+      },
+      "owner": {
+        "title": "Driver / operator",
+        "driver": "Driver",
+        "openDriver": "Open driver",
+        "operator": "TVDE operator",
+        "operatorId": "Operator ID",
+        "none": "Not linked to a driver or an operator."
+      },
+      "documents": {
+        "title": "Documents and expiry",
+        "insurance": "Insurance",
+        "registration": "Registration certificate (DUA)",
+        "sent": "Sent",
+        "notSent": "Not sent",
+        "until": "Valid until",
+        "expired": "Expired",
+        "noDate": "Not given"
+      },
+      "review": {
+        "title": "Review",
+        "status": "Status",
+        "reviewedAt": "Reviewed",
+        "notReviewed": "Not reviewed yet",
+        "note": "Admin note",
+        "added": "Added",
+        "updated": "Last change",
+        "readOnly": "Read only for now. The API has vehicle review (check documents, approve or reject, suspend, deactivate); it will be added when you ask for it."
+      }
+    },
+    "liveOnly": {
+      "title": "Needs the real sign-in",
+      "body": "People pages show live DeliGo data only. Sign in with a real admin account to see them."
+    }
   }
 }

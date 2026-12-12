@@ -24,7 +24,9 @@ export function useServiceMutation<TVars, TData>(options: {
   return useMutation({
     mutationFn: options.mutationFn,
     onSuccess: async (data, vars) => {
-      await Promise.all(options.invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await Promise.all(
+        options.invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
       options.onSuccess?.(data, vars);
     },
     onError: (error, vars) => options.onError?.(error, vars),

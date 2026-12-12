@@ -68,7 +68,9 @@ export function EmptyState({
       className={className}
     >
       {(description || filtered) && (
-        <p className="text-dense max-w-sm text-muted-foreground">{description ?? t("feedback.emptyFilteredHint")}</p>
+        <p className="text-dense max-w-sm text-muted-foreground">
+          {description ?? t("feedback.emptyFilteredHint")}
+        </p>
       )}
       {filtered && onClearFilters && (
         <Button variant="outline" size="sm" onClick={onClearFilters}>
@@ -95,7 +97,12 @@ export function ErrorState({
   const t = useTranslations();
   const code = isServiceError(error) ? error.code : "UNKNOWN";
   return (
-    <StateFrame icon={AlertTriangle} tone="danger" title={title ?? t("feedback.errorTitle")} className={className}>
+    <StateFrame
+      icon={AlertTriangle}
+      tone="danger"
+      title={title ?? t("feedback.errorTitle")}
+      className={className}
+    >
       <p className="text-dense max-w-sm text-muted-foreground" role="alert">
         {t(`feedback.errors.${code}`)}
       </p>

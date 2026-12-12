@@ -1,18 +1,13 @@
+import { useTranslations } from "next-intl";
 import { moduleMetadata } from "@/components/feedback/module-placeholder";
-import { FleetList } from "@/features/fleet/fleet-list";
-import { ReviewQueueCard } from "@/features/reviews/review-queue-card";
+import { FleetLiveList } from "@/features/people/fleet-live-list";
+import { LiveOnly } from "@/features/people/live-only";
 import { isApiAuth } from "@/lib/api/config";
 
 export const generateMetadata = moduleMetadata("fleet");
 
+/** Fleet accounts from the API (admin_plan.md R13); approvals are on Fleet manager requests (R9). */
 export default function FleetManagersPage() {
-  // Real sign-in (6 Dec 2026): approvals are live; the list stays sample data.
-  if (isApiAuth())
-    return (
-      <div className="flex flex-col gap-6">
-        <ReviewQueueCard role="TVDE_OPERATOR" />
-        <FleetList />
-      </div>
-    );
-  return <FleetList />;
+  const t = useTranslations("nav.items");
+  return isApiAuth() ? <FleetLiveList /> : <LiveOnly title={t("fleet")} />;
 }

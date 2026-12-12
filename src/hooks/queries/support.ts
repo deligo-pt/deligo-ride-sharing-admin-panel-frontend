@@ -6,7 +6,11 @@ import type { IncidentListParams, TicketListParams } from "@/types/support";
 import { getIncident, getTicket, listIncidents, listTickets } from "@/services/support";
 
 export function useTickets(params: TicketListParams) {
-  return useQuery({ queryKey: qk.support.list(params), queryFn: () => listTickets(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.support.list(params),
+    queryFn: () => listTickets(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useTicket(id: string) {
@@ -14,7 +18,11 @@ export function useTicket(id: string) {
 }
 
 export function useIncidents(params: IncidentListParams) {
-  return useQuery({ queryKey: qk.support.incidents(params), queryFn: () => listIncidents(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.support.incidents(params),
+    queryFn: () => listIncidents(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useIncident(id: string) {

@@ -13,7 +13,11 @@ import {
 } from "@/services/pricing";
 
 export function usePricingRules(params: PricingListParams) {
-  return useQuery({ queryKey: qk.pricing.list(params), queryFn: () => listPricingRules(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.pricing.list(params),
+    queryFn: () => listPricingRules(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useActivePricing() {

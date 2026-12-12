@@ -3,7 +3,8 @@
 import { useCallback, useMemo } from "react";
 import { LayoutDashboard } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { NAV, type NavGroup } from "@/config/nav";
+import { NAV, moduleOf, type NavGroup } from "@/config/nav";
+import { isApiAuth } from "@/lib/api/config";
 import type { PermissionAction, PermissionModule } from "@/config/roles";
 import { NoAccess } from "@/components/feedback/states";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,9 @@ export function useAllowedNav(): NavGroup[] {
     () =>
       NAV.map((group) => ({
         ...group,
-        items: group.items.filter((item) => allowed(item.key, "view")),
+        items: group.items.filter(
+          (item) => allowed(moduleOf(item), "view") && (!item.apiOnly || isApiAuth()),
+        ),
       })).filter((group) => group.items.length > 0),
     [allowed],
   );

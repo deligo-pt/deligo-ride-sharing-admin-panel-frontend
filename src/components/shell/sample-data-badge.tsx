@@ -3,17 +3,22 @@
 import { FlaskConical } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSession } from "@/components/session/session-provider";
+import { findNavItem } from "@/config/nav";
+import { usePathname } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 /**
- * Real sign-in with sample screens (api_plan.md D5): says so in the top bar,
- * so a real admin doesn't take the sample drivers, rides and payments for real ones.
+ * Real sign-in on a page that still shows sample data (api_plan.md D5): says
+ * so in the top bar. Pages marked `live` in config/nav.ts (People, R15) don't
+ * show it.
  */
 export function SampleDataBadge() {
   const t = useTranslations("shell");
   const { session } = useSession();
+  const pathname = usePathname();
   if (!session.accountRole) return null;
+  if (findNavItem(pathname)?.item.live) return null;
   return (
     <Tooltip>
       <TooltipTrigger asChild>

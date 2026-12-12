@@ -6,7 +6,11 @@ import type { InvoiceListParams } from "@/types/invoice";
 import { getInvoice, getTaxSummary, listInvoices } from "@/services/invoices";
 
 export function useInvoices(params: InvoiceListParams) {
-  return useQuery({ queryKey: qk.invoices.list(params), queryFn: () => listInvoices(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.invoices.list(params),
+    queryFn: () => listInvoices(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useInvoice(id: string) {

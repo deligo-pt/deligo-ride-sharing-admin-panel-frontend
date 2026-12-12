@@ -6,7 +6,11 @@ import type { NotificationListParams } from "@/types/notification";
 import { getNotification, listNotifications } from "@/services/notifications";
 
 export function useNotifications(params: NotificationListParams) {
-  return useQuery({ queryKey: qk.notifications.list(params), queryFn: () => listNotifications(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.notifications.list(params),
+    queryFn: () => listNotifications(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useNotification(id: string) {

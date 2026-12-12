@@ -6,5 +6,9 @@ import type { ReportType } from "@/types/analytics";
 import { getReport, type ReportParams } from "@/services/reports";
 
 export function useReport(type: ReportType, params: ReportParams) {
-  return useQuery({ queryKey: qk.reports.report(type, params), queryFn: () => getReport(type, params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.reports.report(type, params),
+    queryFn: () => getReport(type, params),
+    placeholderData: keepPreviousData,
+  });
 }

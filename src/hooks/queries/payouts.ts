@@ -6,7 +6,11 @@ import type { PayoutListParams } from "@/types/payout";
 import { getPayout, listPayouts } from "@/services/payouts";
 
 export function usePayouts(params: PayoutListParams) {
-  return useQuery({ queryKey: qk.payouts.list(params), queryFn: () => listPayouts(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.payouts.list(params),
+    queryFn: () => listPayouts(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function usePayout(id: string) {

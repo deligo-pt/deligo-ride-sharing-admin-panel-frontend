@@ -10,5 +10,9 @@ export function usePlatformSettings() {
 }
 
 export function useGdprRequests(params: GdprListParams) {
-  return useQuery({ queryKey: qk.settings.gdpr(params), queryFn: () => listGdprRequests(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.settings.gdpr(params),
+    queryFn: () => listGdprRequests(params),
+    placeholderData: keepPreviousData,
+  });
 }

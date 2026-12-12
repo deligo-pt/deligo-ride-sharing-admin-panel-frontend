@@ -6,7 +6,11 @@ import type { AuditListParams } from "@/types/audit";
 import { getAuditLog, listAuditLogs } from "@/services/audit";
 
 export function useAuditLogs(params: AuditListParams) {
-  return useQuery({ queryKey: qk.audit.list(params), queryFn: () => listAuditLogs(params), placeholderData: keepPreviousData });
+  return useQuery({
+    queryKey: qk.audit.list(params),
+    queryFn: () => listAuditLogs(params),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useAuditLog(id: string) {

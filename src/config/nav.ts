@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BadgeCheck,
   Banknote,
   Building2,
   Car,
@@ -22,6 +23,7 @@ import {
   ShieldCheck,
   Tag,
   TicketPercent,
+  UserCheck,
   Users,
   UsersRound,
   Wallet,
@@ -58,11 +60,26 @@ export type ModuleKey =
   | "audit"
   | "settings";
 
+/**
+ * A menu entry's own key. Most entries are a module; the request pages
+ * (admin_plan.md R9) are extra entries that belong to an existing module's
+ * permissions (`module`), so roles need no new rows.
+ */
+export type NavKey = ModuleKey | "driverRequests" | "fleetRequests";
+
 export type NavGroupKey = "overview" | "people" | "operations" | "finance" | "growth" | "system";
 
 export type NavItem = {
-  key: ModuleKey;
+  key: NavKey;
+  /** The permission module, when `key` is not one itself. */
+  module?: ModuleKey;
   href: `/${string}`;
+  /** Other path prefixes that belong to this entry (breadcrumbs, highlight). */
+  also?: `/${string}`[];
+  /** Needs the real API (real sign-in); hidden in the demo. */
+  apiOnly?: boolean;
+  /** Shows only live API data — no "Sample data" badge on it (admin_plan.md R15, D11). */
+  live?: boolean;
   icon: LucideIcon;
   phase: string;
   /** Extra words (PT and EN) the command palette matches on, besides the label. */
@@ -99,6 +116,7 @@ export const NAV: NavGroup[] = [
     items: [
       {
         key: "customers",
+        live: true,
         href: "/customers",
         icon: Users,
         phase: "P9",
@@ -106,20 +124,44 @@ export const NAV: NavGroup[] = [
       },
       {
         key: "drivers",
+        live: true,
         href: "/drivers",
         icon: IdCard,
         phase: "P10",
         keywords: ["tvde", "licence", "carta"],
       },
       {
+        key: "driverRequests",
+        live: true,
+        module: "drivers",
+        href: "/drivers/requests",
+        also: ["/drivers/registrations"],
+        apiOnly: true,
+        icon: UserCheck,
+        phase: "R9",
+        keywords: ["registration", "registo", "onboarding", "approval", "aprovação", "kyc"],
+      },
+      {
         key: "fleet",
+        live: true,
         href: "/fleet-managers",
         icon: Building2,
         phase: "P11",
         keywords: ["frota", "partners"],
       },
       {
+        key: "fleetRequests",
+        live: true,
+        module: "fleet",
+        href: "/fleet-managers/requests",
+        apiOnly: true,
+        icon: BadgeCheck,
+        phase: "R9",
+        keywords: ["tvde", "operator", "operador", "approval", "aprovação"],
+      },
+      {
         key: "vehicles",
+        live: true,
         href: "/vehicles",
         icon: Car,
         phase: "P12",
@@ -127,6 +169,7 @@ export const NAV: NavGroup[] = [
       },
       {
         key: "documents",
+        live: true,
         href: "/documents",
         icon: FileCheck2,
         phase: "P24",
@@ -253,13 +296,23 @@ export const NAV: NavGroup[] = [
 
 export const NAV_ITEMS: NavItem[] = NAV.flatMap((group) => group.items);
 
-/** The nav entry for a (locale-free) pathname — the longest matching href wins. */
-export function findNavItem(pathname: string): { item: NavItem; group: NavGroup } | null {
-  let best: { item: NavItem; group: NavGroup } | null = null;
+/** The permission module an entry belongs to. */
+export const moduleOf = (item: NavItem): ModuleKey => item.module ?? (item.key as ModuleKey);
+
+/** The nav entry for a (locale-free) pathname — the longest matching path wins. */
+export function findNavItem(pathname: string): {
+  item: NavItem;
+  group: NavGroup;
+  /** The path that matched (href or `also`). */ matched: string;
+} | null {
+  let best: { item: NavItem; group: NavGroup; matched: string } | null = null;
   for (const group of NAV) {
     for (const item of group.items) {
-      const match = pathname === item.href || pathname.startsWith(`${item.href}/`);
-      if (match && (!best || item.href.length > best.item.href.length)) best = { item, group };
+      for (const path of [item.href, ...(item.also ?? [])]) {
+        const match = pathname === path || pathname.startsWith(`${path}/`);
+        if (match && (!best || path.length > best.matched.length))
+          best = { item, group, matched: path };
+      }
     }
   }
   return best;

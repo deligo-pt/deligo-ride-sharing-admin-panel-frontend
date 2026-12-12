@@ -1,11 +1,15 @@
+import { notFound } from "next/navigation";
 import { moduleMetadata } from "@/components/feedback/module-placeholder";
-import { FleetDetail } from "@/features/fleet/fleet-detail";
+import { FleetLiveDetail } from "@/features/people/fleet-live-detail";
+import { isApiAuth } from "@/lib/api/config";
 
 export const generateMetadata = moduleMetadata("fleet");
 
+/** One fleet account from the API (admin_plan.md R13). */
 export default async function FleetManagerPage({
   params,
 }: PageProps<"/[locale]/fleet-managers/[id]">) {
   const { id } = await params;
-  return <FleetDetail id={id} />;
+  if (!isApiAuth()) notFound();
+  return <FleetLiveDetail id={id} />;
 }

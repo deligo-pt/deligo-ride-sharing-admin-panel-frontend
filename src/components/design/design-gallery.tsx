@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { Bell, Car, Moon, Search, Sun, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReviewGallery } from "@/features/reviews/review-gallery";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -491,6 +492,10 @@ export function DesignGallery() {
             </CardContent>
           </Card>
         </div>
+      </Section>
+
+      <Section title="Registration review (R1) — badges, reason dialog, errors, file viewer">
+        <ReviewGallery />
       </Section>
     </main>
   );

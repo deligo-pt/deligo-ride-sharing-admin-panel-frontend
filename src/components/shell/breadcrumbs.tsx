@@ -11,7 +11,8 @@ export function Breadcrumbs() {
   const pathname = usePathname();
   const found = findNavItem(pathname);
   if (!found) return null;
-  const rest = pathname.slice(found.item.href.length).split("/").filter(Boolean);
+  // After the path that matched — an `also` path (R9) is longer than the href.
+  const rest = pathname.slice(found.matched.length).split("/").filter(Boolean);
 
   return (
     <nav
@@ -37,10 +38,16 @@ export function Breadcrumbs() {
               index === rest.length - 1 ? "truncate font-medium text-foreground" : "truncate"
             }
           >
-            {decodeURIComponent(segment)}
+            {shortId(decodeURIComponent(segment))}
           </span>
         </span>
       ))}
     </nav>
   );
 }
+
+/** API ids are UUIDs: show the first block, the page title names the record. */
+const shortId = (segment: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)
+    ? `${segment.slice(0, 8)}…`
+    : segment;

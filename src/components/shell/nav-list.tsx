@@ -3,12 +3,13 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { findNavItem, type NavGroup, type NavGroupKey, type ModuleKey } from "@/config/nav";
+import { findNavItem, type NavGroup, type NavGroupKey, type NavKey } from "@/config/nav";
 import { useAllowedNav } from "@/components/session/permissions";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useNavCounts } from "@/features/reviews/nav-counts";
 
 /**
  * The grouped menu, shared by the desktop sidebar and the mobile drawer.
@@ -71,7 +72,7 @@ export function NavList({
 
 type GroupProps = {
   group: NavGroup;
-  activeKey: ModuleKey | undefined;
+  activeKey: NavKey | undefined;
   /** The current page lives in this group. */
   current: boolean;
   onNavigate?: () => void;
@@ -99,6 +100,8 @@ function DrawerGroup({
         className={cn(
           "group flex h-9 w-full items-center gap-3 rounded-md px-3 text-dense font-semibold text-sidebar-foreground transition-colors outline-none",
           "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+          // A closed group holding the current page is highlighted as a whole (R9; no dot).
+          current && !open && "bg-sidebar-accent text-primary hover:text-primary",
         )}
       >
         <group.icon
@@ -111,14 +114,6 @@ function DrawerGroup({
           )}
         />
         <span className="flex-1 truncate text-left">{t(`groups.${group.key}`)}</span>
-        {/* A closed drawer still shows where the current page is. */}
-        <span
-          aria-hidden
-          className={cn(
-            "size-1.5 rounded-full bg-primary transition-opacity duration-200",
-            current && !open ? "opacity-100" : "opacity-0",
-          )}
-        />
         <ChevronDown
           aria-hidden
           className={cn(
@@ -221,6 +216,9 @@ function ItemLink({
   onNavigate?: () => void;
 }) {
   const t = useTranslations("nav");
+  const tCount = useTranslations("review.pending");
+  // Waiting-for-review counts (admin_plan.md R6); cached, so every link shares one request.
+  const count = useNavCounts()[item.key];
   return (
     <Link
       href={item.href}
@@ -241,7 +239,16 @@ function ItemLink({
             : "text-muted-foreground group-hover:text-sidebar-accent-foreground",
         )}
       />
-      <span className="truncate">{t(`items.${item.key}`)}</span>
+      <span className="flex-1 truncate">{t(`items.${item.key}`)}</span>
+      {!!count && (
+        <span
+          className="ml-auto rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold text-primary-foreground tabular-nums"
+          aria-label={tCount("navCount", { count })}
+          title={tCount("navCount", { count })}
+        >
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
     </Link>
   );
 }

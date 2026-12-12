@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Construction } from "lucide-react";
 import { hasLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { NAV_ITEMS, type ModuleKey } from "@/config/nav";
+import { NAV_ITEMS, type ModuleKey, type NavKey } from "@/config/nav";
 import { routing } from "@/i18n/routing";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,7 +37,7 @@ export function ModulePlaceholder({ module }: { module: ModuleKey }) {
  * `export const generateMetadata = moduleMetadata("rides")` — the tab title is
  * the module's translated menu label. Module phases keep using it.
  */
-export function moduleMetadata(module: ModuleKey) {
+export function moduleMetadata(module: NavKey) {
   return async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> => {
     const { locale } = await params;
     const t = await getTranslations({

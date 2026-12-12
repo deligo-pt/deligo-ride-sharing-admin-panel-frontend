@@ -1,0 +1,220 @@
+"use client";
+
+import { useState } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { ChevronDown, FileText, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { StatusBadge } from "@/components/badges/status-badge";
+import { InlineAlert } from "@/components/feedback/inline-alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useFormat } from "@/lib/use-format";
+import { cn } from "@/lib/utils";
+import type {
+  DocumentRecord,
+  DriverDocumentType,
+  Paged,
+  RegistrationDetail,
+} from "@/services/registration-review";
+import { OpenFileButton, type ViewerFile } from "./file-viewer";
+
+/** R5's buttons for one version; `latest` is the newest upload of its type. */
+export type DecisionSlot = (record: DocumentRecord, latest: boolean) => React.ReactNode;
+
+/**
+ * The five driver documents (admin_plan.md R4): the registration's state for
+ * each type, then every version from GET /driver-documents/drivers/:id,
+ * newest first, with its files. `actions` (R5) renders the decision buttons
+ * for one version.
+ */
+export function RegistrationDocuments({
+  detail,
+  versions,
+  actions,
+}: {
+  detail: RegistrationDetail;
+  versions: UseQueryResult<Paged<DocumentRecord>>;
+  actions?: DecisionSlot;
+}) {
+  const t = useTranslations("review.registration.documents");
+  const byType = new Map<string, DocumentRecord[]>();
+  for (const record of versions.data?.items ?? []) {
+    const list = byType.get(record.type) ?? [];
+    list.push(record);
+    byType.set(record.type, list);
+  }
+  for (const list of byType.values()) list.sort((x, y) => y.version - x.version);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("hint")}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {versions.isError && <InlineAlert tone="danger">{t("loadFailed")}</InlineAlert>}
+        {detail.documents.map((doc) => (
+          <DocumentType
+            key={doc.type}
+            type={doc.type}
+            state={doc.state}
+            records={byType.get(doc.type) ?? []}
+            loading={versions.isPending && versions.fetchStatus !== "idle"}
+            actions={actions}
+          />
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function DocumentType({
+  type,
+  state,
+  records,
+  loading,
+  actions,
+}: {
+  type: DriverDocumentType;
+  state: RegistrationDetail["documents"][number]["state"];
+  records: DocumentRecord[];
+  loading: boolean;
+  actions?: DecisionSlot;
+}) {
+  const t = useTranslations("review.registration.documents");
+  const tDoc = useTranslations("review.docType");
+  const [showOlder, setShowOlder] = useState(false);
+  const [latest, ...older] = records;
+
+  return (
+    <section className="rounded-lg border" aria-label={tDoc(type)}>
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <FileText aria-hidden className="text-muted-foreground size-4" />
+          {tDoc(type)}
+        </h3>
+        <StatusBadge kind="documentState" value={state} />
+      </header>
+      <div className="flex flex-col gap-3 p-3">
+        {loading ? (
+          <Skeleton className="h-16 w-full" />
+        ) : !latest ? (
+          <p className="text-muted-foreground text-sm">{t("noVersions")}</p>
+        ) : (
+          <>
+            <Version record={latest} label={tDoc(type)} actions={actions} latest />
+            {older.length > 0 && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="self-start"
+                  aria-expanded={showOlder}
+                  onClick={() => setShowOlder((v) => !v)}
+                >
+                  <ChevronDown
+                    aria-hidden
+                    className={cn("transition-transform", showOlder && "rotate-180")}
+                  />
+                  {t("olderVersions", { count: older.length })}
+                </Button>
+                {showOlder &&
+                  older.map((record) => (
+                    <Version
+                      key={record.id}
+                      record={record}
+                      label={tDoc(type)}
+                      actions={actions}
+                      muted
+                    />
+                  ))}
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Version({
+  record: r,
+  label,
+  actions,
+  muted = false,
+  latest = false,
+}: {
+  record: DocumentRecord;
+  label: string;
+  actions?: DecisionSlot;
+  muted?: boolean;
+  latest?: boolean;
+}) {
+  const t = useTranslations("review.registration.documents");
+  const tRole = useTranslations("review.fileRole");
+  const format = useFormat();
+  const roleLabel = (role: string) => {
+    const key = role.toUpperCase() as "FRONT";
+    return tRole.has(key) ? tRole(key) : role;
+  };
+  const facts: [string, string | null][] = [
+    [t("number"), r.documentNumber],
+    [t("issued"), r.issuedAt ? format.date(r.issuedAt) : null],
+    [t("expires"), r.expiresAt ? format.date(r.expiresAt) : null],
+    [t("submitted"), r.submittedAt ? format.dateTime(r.submittedAt) : null],
+    [t("reviewed"), r.reviewedAt ? format.dateTime(r.reviewedAt) : null],
+  ];
+
+  return (
+    <div className={cn("flex flex-col gap-2", muted && "border-t pt-3 opacity-80")}>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium">{t("version", { version: r.version })}</span>
+        <StatusBadge kind="documentRecord" value={r.status} />
+        {r.isCurrent && <span className="text-muted-foreground text-xs">{t("current")}</span>}
+        {r.isExpired && <span className="text-destructive text-xs">{t("expired")}</span>}
+      </div>
+      <dl className="text-muted-foreground grid gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
+        {facts
+          .filter(([, value]) => value)
+          .map(([k, value]) => (
+            <div key={k} className="min-w-0">
+              <dt className="inline">{k}: </dt>
+              <dd className="text-foreground inline break-words">{value}</dd>
+            </div>
+          ))}
+      </dl>
+      {r.rejectionReason && (
+        <p className="text-sm">
+          <span className="text-muted-foreground">{t("reason")}: </span>
+          {r.rejectionReason}
+        </p>
+      )}
+      {r.reconciliationRequired && (
+        <InlineAlert tone="warning">
+          <span className="inline-flex items-center gap-1.5">
+            <TriangleAlert aria-hidden className="size-3.5" />
+            {t("reconcile")}
+            {r.reconciliationReason && `: ${r.reconciliationReason}`}
+          </span>
+        </InlineAlert>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {r.files.map((f) => {
+          const name = `${label} · ${roleLabel(f.role)}`;
+          const file: ViewerFile =
+            f.storage === "LEGACY" && f.legacyUrl
+              ? { label: name, url: f.legacyUrl, mimeType: f.mimeType }
+              : { label: name, fileId: f.id, legacyUrl: f.legacyUrl, mimeType: f.mimeType };
+          return (
+            <OpenFileButton key={f.id || f.legacyUrl} file={file}>
+              <FileText aria-hidden />
+              {t("file", { role: roleLabel(f.role) })}
+            </OpenFileButton>
+          );
+        })}
+        {actions && <div className="ms-auto flex flex-wrap gap-2">{actions(r, latest)}</div>}
+      </div>
+    </div>
+  );
+}
