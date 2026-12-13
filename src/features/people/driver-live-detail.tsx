@@ -15,8 +15,15 @@ import { useFormat } from "@/lib/use-format";
 import { BlockControl } from "@/features/reviews/block-control";
 import { useRegistrationIndex } from "@/features/reviews/pending-documents-card";
 import { registrationHref, registrationQueueKey } from "@/features/reviews/registration-queue-card";
-import { registrationKey } from "@/features/reviews/registration-review";
-import { getRegistration, type RegistrationDetail } from "@/services/registration-review";
+import { DocumentTile } from "@/features/reviews/document-tile";
+import { toViewerFile } from "@/features/reviews/registration-documents";
+import { driverDocumentsKey, registrationKey } from "@/features/reviews/registration-review";
+import {
+  getRegistration,
+  listDriverDocuments,
+  type RegistrationDetail,
+} from "@/services/registration-review";
+import { type DocumentRecord } from "@/lib/api/review-types";
 
 import { driversKey, driversQuery } from "./queries";
 
@@ -144,8 +151,7 @@ export function DriverLiveDetail({ id }: { id: string }) {
       </DetailSection>
 
       <DetailSection title={t("documents.title")} icon={FileText}>
-        <p className="mb-3 text-sm text-gray-500">{t("documents.body")}</p>
-        <DocumentStates reg={reg} loading={!!summary && registration.isPending} />
+        <DriverDocuments reg={reg} loading={!!summary && registration.isPending} />
       </DetailSection>
 
       <DetailSection title={t("personal.title")} icon={UserRound}>
@@ -227,24 +233,72 @@ export function DriverLiveDetail({ id }: { id: string }) {
 const humanize = (v: string) =>
   v ? v.charAt(0) + v.slice(1).toLowerCase().replaceAll("_", " ") : "";
 
-function DocumentStates({ reg, loading }: { reg?: RegistrationDetail; loading: boolean }) {
+/**
+ * Food's documents section (DeliveryPartnerDetails → DocumentViewer): every
+ * file as a labelled 10 rem preview with "View", four per row on wide
+ * screens. The newest version of each document, with its state; decisions
+ * stay on the registration review. Private files load as they scroll into
+ * view (document-tile.tsx).
+ */
+function DriverDocuments({ reg, loading }: { reg?: RegistrationDetail; loading: boolean }) {
   const t = useTranslations("people.driver.documents");
   const tDoc = useTranslations("review.docType");
   const tState = useTranslations("status.documentState");
-  if (loading) return <Skeleton className="h-24 w-full" />;
-  const docs = (reg?.documents ?? []).filter((x) => x.type !== "UNKNOWN");
-  if (!docs.length) return <p className="text-muted-foreground text-sm">{t("none")}</p>;
+  const tRole = useTranslations("review.fileRole");
+  const driverProfileId = reg?.driverProfileId ?? "";
+  const versions = useQuery({
+    queryKey: driverDocumentsKey(driverProfileId),
+    queryFn: () => listDriverDocuments(driverProfileId, { limit: 100 }),
+    enabled: !!driverProfileId,
+  });
+  if (loading || (driverProfileId && versions.isPending))
+    return (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-48 w-full" />
+        ))}
+      </div>
+    );
+
+  // Newest version of each type (the list comes newest first per type).
+  const newest = new Map<string, DocumentRecord>();
+  for (const r of versions.data?.items ?? [])
+    if (!newest.has(r.type) || r.version > newest.get(r.type)!.version) newest.set(r.type, r);
+  const states = new Map((reg?.documents ?? []).map((x) => [x.type, x.state]));
+  const order = (reg?.documents ?? []).map((x) => x.type).filter((x) => x !== "UNKNOWN");
+  const types = [...order, ...[...newest.keys()].filter((x) => !order.includes(x as never))];
+  const role = (r: string) => {
+    const key = r.toUpperCase() as "FRONT";
+    return tRole.has(key) ? tRole(key) : r;
+  };
+
+  const groups = types
+    .map((type) => ({ type, record: newest.get(type), state: states.get(type as never) }))
+    .filter((g) => g.record?.files.length);
+  if (!groups.length) return <p className="text-sm text-gray-500 italic">{t("none")}</p>;
+
   return (
-    <ul className="divide-y">
-      {docs.map((x) => (
-        <li key={x.type} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-          <span>{tDoc(x.type as "TAX_ID")}</span>
-          <Badge variant={STATE_TONE[x.state] ?? "neutral"} className="text-micro h-5">
-            {x.state === "UNKNOWN" ? "—" : tState(x.state as "VERIFIED")}
-          </Badge>
-        </li>
-      ))}
-    </ul>
+    <>
+      <p className="mb-4 text-sm text-gray-500">{t("body")}</p>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6 xl:grid-cols-4">
+        {groups.flatMap(({ type, record, state }) =>
+          record!.files.map((f, i) => {
+            const name = tDoc(type as "TAX_ID");
+            const label = record!.files.length > 1 ? `${name} · ${role(f.role)}` : name;
+            return (
+              <div key={f.id || f.legacyUrl || `${type}-${i}`} className="min-w-0">
+                <DocumentTile file={toViewerFile(f, label)} label={label} autoPreview />
+                {i === 0 && state && state !== "UNKNOWN" && (
+                  <Badge variant={STATE_TONE[state] ?? "neutral"} className="text-micro mt-1 h-5">
+                    {tState(state as "VERIFIED")}
+                  </Badge>
+                )}
+              </div>
+            );
+          }),
+        )}
+      </div>
+    </>
   );
 }
 

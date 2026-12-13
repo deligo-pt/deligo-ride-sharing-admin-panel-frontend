@@ -2204,7 +2204,7 @@
       },
       "documents": {
         "title": "Documentos",
-        "body": "O estado de cada documento. Abra o registo para verificar e decidir.",
+        "body": "Todos os ficheiros enviados, versão mais recente. Abra o registo para aprovar ou rejeitar.",
         "none": "Ainda sem documentos."
       },
       "personal": {

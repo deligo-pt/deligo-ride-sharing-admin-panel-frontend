@@ -2204,7 +2204,7 @@
       },
       "documents": {
         "title": "Documents",
-        "body": "The state of each document. Open the registration to check and decide.",
+        "body": "Every uploaded file, newest version. Open the registration to approve or reject.",
         "none": "No documents yet."
       },
       "personal": {

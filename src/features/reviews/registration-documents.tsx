@@ -199,16 +199,13 @@ function Version({
       )}
       <div className="grid grid-cols-2 gap-3">
         {r.files.map((f) => {
-          const name = `${label} · ${roleLabel(f.role)}`;
-          const file: ViewerFile =
-            f.storage === "LEGACY" && f.legacyUrl
-              ? { label: name, url: f.legacyUrl, mimeType: f.mimeType }
-              : { label: name, fileId: f.id, legacyUrl: f.legacyUrl, mimeType: f.mimeType };
+          const file = toViewerFile(f, `${label} · ${roleLabel(f.role)}`);
           return (
             <DocumentTile
               key={f.id || f.legacyUrl}
               file={file}
               label={t("file", { role: roleLabel(f.role) })}
+              autoPreview={latest}
             />
           );
         })}
@@ -217,3 +214,9 @@ function Version({
     </div>
   );
 }
+
+/** One uploaded file as the viewer / tile takes it (old uploads keep a plain URL). */
+export const toViewerFile = (f: DocumentRecord["files"][number], label: string): ViewerFile =>
+  f.storage === "LEGACY" && f.legacyUrl
+    ? { label, url: f.legacyUrl, mimeType: f.mimeType }
+    : { label, fileId: f.id, legacyUrl: f.legacyUrl, mimeType: f.mimeType };
