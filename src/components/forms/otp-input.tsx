@@ -59,7 +59,7 @@ export function OtpInput({
             <div
               key={i}
               className={cn(
-                "tabular grid h-12 place-items-center rounded-lg border border-input bg-background text-xl font-semibold transition-[border-color,box-shadow] sm:h-14 dark:bg-input/30",
+                "tabular grid h-12 place-items-center rounded-lg border border-input bg-background text-xl font-semibold transition-[border-color,box-shadow] sm:h-14",
                 (current || (focused && value.length === length && i === length - 1)) &&
                   "border-ring ring-3 ring-ring/50",
                 invalid && "border-destructive",

@@ -2,13 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, RefreshCw, Search, Star, X } from "lucide-react";
+import { CircleCheck, MapPin, Route, Settings2, Star, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
-import { InlineAlert } from "@/components/feedback/inline-alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { EmptyState, ErrorState } from "@/components/feedback/states";
+import {
+  ListCard,
+  ListToolbar,
+  RowMenu,
+  TableRowsSkeleton,
+  useClientPaging,
+  useMenuTitle,
+} from "@/components/page/list-parts";
+import { PageBanner } from "@/components/page/page-banner";
 import {
   Select,
   SelectContent,
@@ -16,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -27,24 +32,27 @@ import {
 } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { ACCOUNT_STATUSES } from "@/lib/api/review-types";
-import { listAllUsers, type PlatformUser } from "@/services/people";
+import { type PlatformUser } from "@/services/people";
+import { customersQuery } from "./queries";
+import { useUrlFilter } from "./use-url-filter";
 
-export const customersKey = ["people", "customers"] as const;
 export const customerHref = (id: string) => `/customers/${encodeURIComponent(id)}` as const;
-const PAGE_SIZE = 20;
+
 const ALL = "ALL";
 
 /**
  * Every customer from `GET /users?role=CUSTOMER` (admin_plan.md R12). No
  * search on the API, so all load once and search / filter run here.
+ * Deligo Food layout (design_plan.md X5): banner, toolbar, numbered table, ⋮ menu.
  */
 export function CustomersLiveList() {
   const t = useTranslations("people.customers");
+  const tCommon = useTranslations("common");
+  const tData = useTranslations("data");
   const tStatus = useTranslations("status");
   const [search, setSearch] = useState("");
-  const [account, setAccount] = useState<string>(ALL);
-  const [page, setPage] = useState(1);
-  const query = useQuery({ queryKey: customersKey, queryFn: () => listAllUsers("CUSTOMER") });
+  const [account, setAccount] = useUrlFilter("account", ALL, () => undefined);
+  const query = useQuery(customersQuery);
 
   const filtered = useMemo(() => {
     const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -58,22 +66,24 @@ export function CustomersLiveList() {
     });
   }, [query.data, search, account]);
 
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const filtering = !!search || account !== ALL;
+  const paging = useClientPaging(filtered.length, `${search}|${account}`);
+  const rows = paging.pageOf(filtered);
   const clear = () => {
     setSearch("");
     setAccount(ALL);
-    setPage(1);
   };
+  const title = useMenuTitle() ?? t("title");
 
   const Name = ({ u }: { u: PlatformUser }) => (
     <div className="min-w-0">
-      <Link href={customerHref(u.id)} className="block truncate font-medium hover:underline">
+      <Link
+        href={customerHref(u.id)}
+        className="block truncate font-medium hover:text-primary hover:underline"
+      >
         {u.name}
       </Link>
-      <div className="text-muted-foreground truncate text-xs">
+      <div className="truncate text-xs text-muted-foreground">
         {[u.name !== u.email && u.email, u.name !== u.phone && u.phone].filter(Boolean).join(" · ")}
       </div>
     </div>
@@ -87,184 +97,150 @@ export function CustomersLiveList() {
     ) : (
       <span className="text-muted-foreground">{t("noRating")}</span>
     );
+  const Menu = ({ u }: { u: PlatformUser }) => (
+    <RowMenu viewHref={customerHref(u.id)} label={tData("rowActions")} />
+  );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-page-title">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("body")}</p>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-muted-foreground text-sm font-normal">
-            {query.data ? t("count", { shown: filtered.length, total: query.data.length }) : " "}
-          </CardTitle>
-          <CardAction>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("refresh")}
-              onClick={() => void query.refetch()}
-              disabled={query.isFetching}
-            >
-              <RefreshCw aria-hidden className={query.isFetching ? "animate-spin" : undefined} />
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="relative sm:w-80">
-              <Search
-                aria-hidden
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-              />
-              <Input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder={t("search")}
-                aria-label={t("search")}
-                className="pl-8"
-              />
-            </div>
-            <Select
-              value={account}
-              onValueChange={(v) => {
-                setAccount(v);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger className="w-full sm:w-52" aria-label={t("status")}>
-                <span className="text-muted-foreground">{t("status")}:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{t("any")}</SelectItem>
-                {ACCOUNT_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {tStatus(`userAccount.${s}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {filtering && (
-              <Button variant="ghost" size="sm" onClick={clear}>
-                <X aria-hidden />
-                {t("clear")}
-              </Button>
-            )}
-          </div>
-
-          {query.isPending ? (
-            <div className="flex flex-col gap-2" aria-busy>
-              {Array.from({ length: 6 }, (_, i) => (
-                <Skeleton key={i} className="h-12 w-full" />
+    <div className="flex flex-col gap-5">
+      <PageBanner title={title} subtitle={t("body")} />
+      <ListToolbar
+        search={search}
+        onSearch={setSearch}
+        placeholder={t("search")}
+        onRefresh={() => void query.refetch()}
+        refreshing={query.isFetching}
+        hasFilters={filtering}
+        onClear={clear}
+        filters={
+          <Select value={account} onValueChange={setAccount}>
+            <SelectTrigger className="w-full sm:w-52" aria-label={t("status")}>
+              <span className="text-muted-foreground">{t("status")}:</span>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("any")}</SelectItem>
+              {ACCOUNT_STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {tStatus(`userAccount.${s}`)}
+                </SelectItem>
               ))}
-            </div>
-          ) : query.isError ? (
-            <InlineAlert tone="danger">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>{t("loadFailed")}</span>
-                <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-                  {t("retry")}
-                </Button>
-              </div>
-            </InlineAlert>
-          ) : rows.length === 0 ? (
-            <div className="text-muted-foreground flex flex-col items-center gap-2 py-10 text-sm">
-              {filtering ? t("noMatch") : t("empty")}
-              {filtering && (
-                <Button variant="outline" size="sm" onClick={clear}>
-                  {t("clear")}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="max-md:hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("col.customer")}</TableHead>
-                      <TableHead>{t("col.account")}</TableHead>
-                      <TableHead>{t("col.rating")}</TableHead>
-                      <TableHead className="text-right">{t("col.rides")}</TableHead>
-                      <TableHead>{t("col.address")}</TableHead>
+            </SelectContent>
+          </Select>
+        }
+      />
+      <ListCard
+        caption={
+          query.data ? t("count", { shown: filtered.length, total: query.data.length }) : undefined
+        }
+        footer={rows.length > 0 ? paging.footer : null}
+      >
+        {query.isPending ? (
+          <TableRowsSkeleton />
+        ) : query.isError ? (
+          <ErrorState
+            error={query.error}
+            onRetry={() => void query.refetch()}
+            title={t("loadFailed")}
+          />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            filtered={filtering}
+            onClearFilters={clear}
+            title={filtering ? t("noMatch") : t("empty")}
+          />
+        ) : (
+          <>
+            <div className="max-md:hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-12 text-center">#</TableHead>
+                    <TableHead>
+                      <UserRound aria-hidden />
+                      {t("col.customer")}
+                    </TableHead>
+                    <TableHead>
+                      <CircleCheck aria-hidden />
+                      {t("col.account")}
+                    </TableHead>
+                    <TableHead>
+                      <Star aria-hidden />
+                      {t("col.rating")}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <Route aria-hidden />
+                      {t("col.rides")}
+                    </TableHead>
+                    <TableHead>
+                      <MapPin aria-hidden />
+                      {t("col.address")}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <Settings2 aria-hidden />
+                      {tCommon("actions")}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((u, index) => (
+                    <TableRow key={u.id}>
+                      <TableCell className="text-center text-muted-foreground tabular-nums">
+                        {paging.number(index)}
+                      </TableCell>
+                      <TableCell className="max-w-72">
+                        <Name u={u} />
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge kind="userAccount" value={u.accountStatus} />
+                      </TableCell>
+                      <TableCell>
+                        <Rating u={u} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {u.customer?.rides ?? 0}
+                      </TableCell>
+                      <TableCell className="max-w-72 truncate">
+                        {u.customer?.homeAddress ?? (
+                          <span className="text-muted-foreground">{t("noAddress")}</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Menu u={u} />
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.map((u) => (
-                      <TableRow key={u.id}>
-                        <TableCell className="max-w-72">
-                          <Name u={u} />
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge kind="userAccount" value={u.accountStatus} />
-                        </TableCell>
-                        <TableCell>
-                          <Rating u={u} />
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {u.customer?.rides ?? 0}
-                        </TableCell>
-                        <TableCell className="max-w-72 truncate">
-                          {u.customer?.homeAddress ?? (
-                            <span className="text-muted-foreground">{t("noAddress")}</span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              <ul className="flex flex-col gap-2 md:hidden">
-                {rows.map((u) => (
-                  <li key={u.id} className="flex flex-col gap-2 rounded-lg border p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <Name u={u} />
-                      <StatusBadge kind="userAccount" value={u.accountStatus} />
-                    </div>
-                    <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                      <Rating u={u} />
-                      <span>
-                        {t("col.rides")}: {u.customer?.rides ?? 0}
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <ul className="flex flex-col divide-y md:hidden">
+              {rows.map((u, index) => (
+                <li key={u.id} className="flex flex-col gap-2 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 gap-2">
+                      <span className="text-sm text-muted-foreground tabular-nums">
+                        {paging.number(index)}
                       </span>
-                      {u.customer?.homeAddress && <span>{u.customer.homeAddress}</span>}
+                      <Name u={u} />
                     </div>
-                  </li>
-                ))}
-              </ul>
-              {pages > 1 && (
-                <div className="flex items-center justify-end gap-2 text-sm">
-                  <span className="text-muted-foreground">
-                    {t("page", { page: current, pages })}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("prev")}
-                    disabled={current <= 1}
-                    onClick={() => setPage(current - 1)}
-                  >
-                    <ChevronLeft aria-hidden />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("next")}
-                    disabled={current >= pages}
-                    onClick={() => setPage(current + 1)}
-                  >
-                    <ChevronRight aria-hidden />
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                    <div className="flex items-center gap-1">
+                      <StatusBadge kind="userAccount" value={u.accountStatus} />
+                      <Menu u={u} />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <Rating u={u} />
+                    <span>
+                      {t("col.rides")}: {u.customer?.rides ?? 0}
+                    </span>
+                    {u.customer?.homeAddress && <span>{u.customer.homeAddress}</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </ListCard>
     </div>
   );
 }

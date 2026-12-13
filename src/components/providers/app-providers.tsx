@@ -9,8 +9,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { makeQueryClient } from "@/lib/query-client";
 
 /**
- * App-wide client providers. Theme follows the OS until the user picks one
- * (stored by next-themes); the `.dark` class drives the dark tokens. One
+ * App-wide client providers. Light only, like Deligo Food (design_plan.md
+ * X1): next-themes is kept with `forcedTheme="light"`. One
  * QueryClient per browser tab (useState, so it survives re-renders).
  */
 
@@ -30,8 +30,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          // Light only, like the Deligo Food panels (design_plan.md X1).
+          forcedTheme="light"
           disableTransitionOnChange
           scriptProps={THEME_SCRIPT_PROPS}
         >

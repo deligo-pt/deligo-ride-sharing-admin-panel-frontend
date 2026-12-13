@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Can } from "@/components/session/permissions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageBanner } from "@/components/page/page-banner";
 import { ActiveTab } from "./active-tab";
 import { HistoryTab } from "./history-tab";
 import { ZonesTab } from "./zones-tab";
@@ -23,10 +24,7 @@ export function PricingView() {
   );
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-page-title">{t("title")}</h1>
-        <p className="text-dense text-muted-foreground">{t("subtitle")}</p>
-      </div>
+      <PageBanner title={t("title")} subtitle={t("subtitle")} />
       <Can
         module="pricing"
         action="modify_pricing"

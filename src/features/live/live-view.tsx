@@ -6,17 +6,14 @@ import { parseAsBoolean, parseAsString, parseAsStringLiteral, useQueryStates } f
 import { useTranslations } from "next-intl";
 import { LIVE_COLOURS, liveTone } from "@/components/map/live-colours";
 import { LiveMap } from "@/components/map/lazy-map";
-import {
-  SearchInput,
-  SingleSelectFilter,
-  ToggleFilter,
-} from "@/components/data/filter-bar";
+import { SearchInput, SingleSelectFilter, ToggleFilter } from "@/components/data/filter-bar";
 import { EmptyState, ErrorState } from "@/components/feedback/states";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { PageBanner } from "@/components/page/page-banner";
 import { useLiveSnapshot } from "@/hooks/queries/live";
 import { useSlowTick } from "@/lib/use-ticker";
 import { cn } from "@/lib/utils";
@@ -55,7 +52,7 @@ function Stat({
           "grid size-9 shrink-0 place-items-center rounded-full",
           tone === "danger" && value > 0
             ? "bg-danger-soft text-destructive"
-            : "bg-muted text-muted-foreground",
+            : "bg-brand-50 text-primary",
         )}
       >
         <Icon aria-hidden className="size-4" />
@@ -167,7 +164,11 @@ export function LiveView() {
   const mapDrivers = useMemo(
     () =>
       state.drivers && snapshot
-        ? snapshot.availableDrivers.map((d) => ({ id: d.driverId, lat: d.location.lat, lng: d.location.lng }))
+        ? snapshot.availableDrivers.map((d) => ({
+            id: d.driverId,
+            lat: d.location.lat,
+            lng: d.location.lng,
+          }))
         : [],
     [state.drivers, snapshot],
   );
@@ -184,33 +185,35 @@ export function LiveView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-page-title">{t("title")}</h1>
-          <p className="text-dense text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <p
-          className="text-caption flex items-center gap-1.5"
-          aria-live="off"
-          data-testid="live-updated"
-        >
-          <span className="relative flex size-2">
-            <span
-              className={cn(
-                "absolute inline-flex size-full animate-ping rounded-full opacity-60",
-                query.isError ? "bg-warning" : "bg-success",
-              )}
-            />
-            <span
-              className={cn(
-                "relative inline-flex size-2 rounded-full",
-                query.isError ? "bg-warning" : "bg-success",
-              )}
-            />
-          </span>
-          {t("updated")} <Ago iso={snapshot.at} />
-        </p>
-      </div>
+      {/* Slim banner: the map needs the room. The "updated" pulse sits on the right. */}
+      <PageBanner
+        compact
+        title={t("title")}
+        subtitle={t("subtitle")}
+        action={
+          <p
+            className="flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white"
+            aria-live="off"
+            data-testid="live-updated"
+          >
+            <span className="relative flex size-2">
+              <span
+                className={cn(
+                  "absolute inline-flex size-full animate-ping rounded-full opacity-60",
+                  query.isError ? "bg-warning" : "bg-white",
+                )}
+              />
+              <span
+                className={cn(
+                  "relative inline-flex size-2 rounded-full",
+                  query.isError ? "bg-warning" : "bg-white",
+                )}
+              />
+            </span>
+            {t("updated")} <Ago iso={snapshot.at} />
+          </p>
+        }
+      />
 
       {query.isError && <InlineAlert tone="warning">{t("connectionLost")}</InlineAlert>}
 
@@ -262,7 +265,11 @@ export function LiveView() {
             {t("filters.clear")}
           </Button>
         )}
-        <div className="ml-auto flex rounded-lg border p-0.5 lg:hidden" role="group" aria-label={t("panel.label")}>
+        <div
+          className="ml-auto flex rounded-lg border p-0.5 lg:hidden"
+          role="group"
+          aria-label={t("panel.label")}
+        >
           {(["map", "list"] as const).map((p) => (
             <Button
               key={p}
@@ -286,7 +293,9 @@ export function LiveView() {
           )}
         >
           <div className="flex items-center justify-between border-b px-3 py-2.5">
-            <h2 className="text-dense font-medium">{t("list.title", { count: filtered.length })}</h2>
+            <h2 className="text-dense font-medium">
+              {t("list.title", { count: filtered.length })}
+            </h2>
             {withoutLocation > 0 && (
               <span className="text-caption flex items-center gap-1">
                 <MapPinOff aria-hidden className="size-3.5" />
@@ -335,7 +344,11 @@ export function LiveView() {
                 ] as const
               ).map(([key, colour]) => (
                 <li key={key} className="flex items-center gap-1.5">
-                  <span aria-hidden className="size-2.5 rounded-full" style={{ background: colour }} />
+                  <span
+                    aria-hidden
+                    className="size-2.5 rounded-full"
+                    style={{ background: colour }}
+                  />
                   {t(`groups.${key}`)}
                 </li>
               ))}

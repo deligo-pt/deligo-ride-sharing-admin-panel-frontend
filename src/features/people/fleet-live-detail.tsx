@@ -1,16 +1,18 @@
 "use client";
 
+import { Building2, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
-import { DetailHeader, KeyValueGrid } from "@/components/detail/detail-parts";
+import { KeyValueGrid } from "@/components/detail/detail-parts";
+import { BackLink, DetailPage, DetailSection } from "@/components/detail/food-detail";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { DetailSkeleton, EmptyState, ErrorState } from "@/components/feedback/states";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
 import { BlockControl } from "@/features/reviews/block-control";
+import { operatorHref } from "@/features/reviews/operator-review-page";
 import { operatorQueueKey } from "@/features/reviews/operator-review-card";
 import { fleetKey, useFleetAccounts, useWaitingOperators } from "./fleet-data";
 
@@ -38,8 +40,8 @@ export function FleetLiveDetail({ id }: { id: string }) {
     );
   if (!user)
     return (
-      <div className="flex flex-col gap-6">
-        <DetailHeader backHref="/fleet-managers" backLabel={t("back")} title={t("notFound")} />
+      <div className="flex flex-col gap-4">
+        <BackLink href="/fleet-managers" label={t("back")} />
         <EmptyState title={t("notFound")} description={t("notFoundBody")} />
       </div>
     );
@@ -53,89 +55,77 @@ export function FleetLiveDetail({ id }: { id: string }) {
   const c = applicant?.company;
 
   return (
-    <div className="flex flex-col gap-6">
-      <DetailHeader
-        backHref="/fleet-managers"
-        backLabel={t("back")}
-        title={c?.tradingName || user.name}
-        subtitle={roleLabel}
-        badges={<StatusBadge kind="userAccount" value={user.accountStatus} />}
-        actions={
-          isOperator ? (
-            <BlockControl
-              userId={user.id}
-              name={c?.tradingName || user.name}
-              accountStatus={user.accountStatus}
-              module="fleet"
-              invalidate={[fleetKey, operatorQueueKey]}
-            />
-          ) : undefined
-        }
-      />
-      {!isOperator && <InlineAlert tone="info">{t("fleetRole")}</InlineAlert>}
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("account.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <KeyValueGrid
-              columns={1}
-              items={[
-                { label: t("account.email"), value: user.email },
-                { label: t("account.phone"), value: user.phone ?? "" },
-                { label: t("account.role"), value: roleLabel },
-                {
-                  label: t("account.status"),
-                  value: <StatusBadge kind="userAccount" value={user.accountStatus} />,
-                },
-                {
-                  label: t("account.userId"),
-                  value: <span className="font-mono text-xs break-all">{user.id}</span>,
-                },
-              ]}
-            />
-          </CardContent>
-        </Card>
-        {isOperator && (
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("company.title")}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              {waiting.isPending ? (
-                <Skeleton className="h-24 w-full" />
-              ) : c ? (
-                <>
-                  <InlineAlert tone="info">{t("company.waiting")}</InlineAlert>
-                  <KeyValueGrid
-                    columns={1}
-                    items={[
-                      { label: t("company.tradingName"), value: c.tradingName },
-                      { label: t("company.legalName"), value: c.legalName },
-                      { label: t("company.nif"), value: c.nif },
-                      { label: t("company.imt"), value: c.imtLicenceNumber },
-                      {
-                        label: t("company.expires"),
-                        value: c.licenceExpiresAt
-                          ? format.date(c.licenceExpiresAt)
-                          : t("company.noExpiry"),
-                      },
-                    ]}
-                  />
-                  <div>
-                    <Button asChild size="sm">
-                      <Link href="/fleet-managers/requests">{t("company.review")}</Link>
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <p className="text-muted-foreground text-sm">{t("company.apiGap")}</p>
-              )}
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    </div>
+    <DetailPage
+      back={{ href: "/fleet-managers", label: t("back") }}
+      title={c?.tradingName || user.name}
+      avatarText={c?.tradingName || user.name}
+      icon={Building2}
+      lines={[roleLabel, user.email, user.phone]}
+      badges={<StatusBadge kind="userAccount" value={user.accountStatus} />}
+      notice={!isOperator ? <InlineAlert tone="info">{t("fleetRole")}</InlineAlert> : undefined}
+      actions={
+        isOperator ? (
+          <BlockControl
+            userId={user.id}
+            name={c?.tradingName || user.name}
+            accountStatus={user.accountStatus}
+            module="fleet"
+            invalidate={[fleetKey, operatorQueueKey]}
+          />
+        ) : undefined
+      }
+    >
+      <DetailSection title={t("account.title")} icon={UserRound}>
+        <KeyValueGrid
+          items={[
+            { label: t("account.email"), value: user.email },
+            { label: t("account.phone"), value: user.phone ?? "" },
+            { label: t("account.role"), value: roleLabel },
+            {
+              label: t("account.status"),
+              value: <StatusBadge kind="userAccount" value={user.accountStatus} />,
+            },
+            {
+              label: t("account.userId"),
+              value: <span className="font-mono text-xs break-all">{user.id}</span>,
+            },
+          ]}
+        />
+      </DetailSection>
+      {isOperator && (
+        <DetailSection title={t("company.title")} icon={Building2}>
+          <div className="flex flex-col gap-4">
+            {waiting.isPending ? (
+              <Skeleton className="h-24 w-full" />
+            ) : c ? (
+              <>
+                <InlineAlert tone="info">{t("company.waiting")}</InlineAlert>
+                <KeyValueGrid
+                  items={[
+                    { label: t("company.tradingName"), value: c.tradingName },
+                    { label: t("company.legalName"), value: c.legalName },
+                    { label: t("company.nif"), value: c.nif },
+                    { label: t("company.imt"), value: c.imtLicenceNumber },
+                    {
+                      label: t("company.expires"),
+                      value: c.licenceExpiresAt
+                        ? format.date(c.licenceExpiresAt)
+                        : t("company.noExpiry"),
+                    },
+                  ]}
+                />
+                <div>
+                  <Button asChild size="sm">
+                    <Link href={operatorHref(user.id)}>{t("company.review")}</Link>
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <p className="text-muted-foreground text-sm">{t("company.apiGap")}</p>
+            )}
+          </div>
+        </DetailSection>
+      )}
+    </DetailPage>
   );
 }

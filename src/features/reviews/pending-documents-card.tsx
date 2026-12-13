@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, FileClock, FileText, RefreshCw } from "lucide-react";
+import {
+  CalendarClock,
+  ClipboardList,
+  FileClock,
+  FileText,
+  Paperclip,
+  RefreshCw,
+  Send,
+  UserRound,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
 import { InlineAlert } from "@/components/feedback/inline-alert";
@@ -26,6 +35,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
+import { useClientPaging } from "@/components/page/list-parts";
 import { useFormat } from "@/lib/use-format";
 import {
   listPendingDocuments,
@@ -35,9 +45,9 @@ import {
 } from "@/services/registration-review";
 import { OpenFileButton } from "./file-viewer";
 import { registrationHref } from "./registration-queue-card";
+import { QUEUE_LIMIT, QueueSearch, matchesSearch } from "./queue-search";
 
 export const pendingDocumentsKey = ["review", "pending-documents"] as const;
-const PAGE_SIZE = 20;
 
 /**
  * Every registration, by driver profile — the pending queue carries only ids
@@ -70,10 +80,9 @@ export function PendingDocumentsCard() {
   const tDoc = useTranslations("review.docType");
   const tRole = useTranslations("review.fileRole");
   const format = useFormat();
-  const [page, setPage] = useState(1);
   const query = useQuery({
-    queryKey: [...pendingDocumentsKey, page],
-    queryFn: () => listPendingDocuments(page, PAGE_SIZE),
+    queryKey: [...pendingDocumentsKey, "all"],
+    queryFn: () => listPendingDocuments(1, QUEUE_LIMIT),
     placeholderData: keepPreviousData,
   });
   const index = useRegistrationIndex();
@@ -87,6 +96,13 @@ export function PendingDocumentsCard() {
     return tRole.has(key) ? tRole(key) : role;
   };
   const driverOf = (r: DocumentRecord) => index.data?.get(r.driverProfileId) ?? null;
+  const [search, setSearch] = useState("");
+  const tSearch = useTranslations("review.search");
+  const found = (data?.items ?? []).filter((r) =>
+    matchesSearch(search, driverOf(r)?.driver.name, driverOf(r)?.driver.email, docName(r)),
+  );
+  const paging = useClientPaging(found.length, `${search}`);
+  const rows = paging.pageOf(found);
 
   const Driver = ({ r }: { r: DocumentRecord }) => {
     const reg = driverOf(r);
@@ -166,7 +182,14 @@ export function PendingDocumentsCard() {
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-3">
+        <QueueSearch
+          value={search}
+          onChange={setSearch}
+          placeholder={tSearch("documents")}
+          loaded={data?.items.length}
+          total={data?.total}
+        />
         {query.isPending ? (
           <div className="flex flex-col gap-2" aria-busy>
             <Skeleton className="h-12 w-full" />
@@ -182,28 +205,52 @@ export function PendingDocumentsCard() {
               </Button>
             </div>
           </InlineAlert>
-        ) : data!.items.length === 0 ? (
-          <p className="text-muted-foreground py-6 text-center text-sm">{t("empty")}</p>
+        ) : rows.length === 0 ? (
+          <p className="text-muted-foreground py-6 text-center text-sm">
+            {search ? tSearch("noMatch", { q: search }) : t("empty")}
+          </p>
         ) : (
           <div className={query.isFetching ? "opacity-60 transition-opacity" : undefined}>
             <div className="max-lg:hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t("col.driver")}</TableHead>
-                    <TableHead>{t("col.document")}</TableHead>
-                    <TableHead>{t("col.submitted")}</TableHead>
-                    <TableHead>{t("col.expires")}</TableHead>
-                    <TableHead>{t("col.registration")}</TableHead>
-                    <TableHead>{t("col.files")}</TableHead>
+                    <TableHead className="w-12 text-center">#</TableHead>
+                    <TableHead>
+                      <UserRound aria-hidden />
+                      {t("col.driver")}
+                    </TableHead>
+                    <TableHead>
+                      <FileText aria-hidden />
+                      {t("col.document")}
+                    </TableHead>
+                    <TableHead>
+                      <Send aria-hidden />
+                      {t("col.submitted")}
+                    </TableHead>
+                    <TableHead>
+                      <CalendarClock aria-hidden />
+                      {t("col.expires")}
+                    </TableHead>
+                    <TableHead>
+                      <ClipboardList aria-hidden />
+                      {t("col.registration")}
+                    </TableHead>
+                    <TableHead>
+                      <Paperclip aria-hidden />
+                      {t("col.files")}
+                    </TableHead>
                     <TableHead className="w-0" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data!.items.map((r) => {
+                  {rows.map((r, index) => {
                     const reg = driverOf(r);
                     return (
                       <TableRow key={r.id}>
+                        <TableCell className="text-center text-muted-foreground tabular-nums">
+                          {paging.number(index)}
+                        </TableCell>
                         <TableCell className="max-w-56">
                           <Driver r={r} />
                         </TableCell>
@@ -235,7 +282,7 @@ export function PendingDocumentsCard() {
               </Table>
             </div>
             <ul className="flex flex-col gap-2 lg:hidden">
-              {data!.items.map((r) => (
+              {rows.map((r) => (
                 <li key={r.id} className="flex flex-col gap-2 rounded-lg border p-3">
                   <div className="flex items-start justify-between gap-2">
                     <Driver r={r} />
@@ -263,30 +310,8 @@ export function PendingDocumentsCard() {
                 </li>
               ))}
             </ul>
-            {data!.totalPages > 1 && (
-              <div className="mt-3 flex items-center justify-end gap-2 text-sm">
-                <span className="text-muted-foreground">
-                  {t("page", { page: data!.page, pages: data!.totalPages, total: data!.total })}
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("prev")}
-                  disabled={page <= 1 || query.isFetching}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  <ChevronLeft aria-hidden />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("next")}
-                  disabled={page >= data!.totalPages || query.isFetching}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  <ChevronRight aria-hidden />
-                </Button>
-              </div>
+            {paging.footer && (
+              <div className="-mx-(--card-spacing) mt-3 -mb-(--card-spacing)">{paging.footer}</div>
             )}
           </div>
         )}

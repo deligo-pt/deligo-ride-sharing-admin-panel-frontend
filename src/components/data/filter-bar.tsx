@@ -38,7 +38,12 @@ export function FilterBar({
       <div className="flex flex-wrap items-center gap-2">
         {children}
         {hasFilters && (
-          <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClear}
+            className="text-primary hover:text-brand-700"
+          >
             <X />
             {t("clearFilters")}
           </Button>
@@ -110,7 +115,7 @@ export function MultiSelectFilter<V extends string>({
         <Button
           variant="outline"
           size="sm"
-          className={cn("border-dashed", value.length && "border-solid")}
+          className={cn("bg-card", value.length && "border-primary/50 text-primary")}
         >
           {label}
           {value.length > 0 && (
@@ -179,7 +184,7 @@ export function SingleSelectFilter({
         <Button
           variant="outline"
           size="sm"
-          className={cn("border-dashed", value && "border-solid")}
+          className={cn("bg-card", value && "border-primary/50 text-primary")}
         >
           {label}
           {chosen && (
@@ -282,7 +287,7 @@ export function DateRangeFilter({
         <Button
           variant="outline"
           size="sm"
-          className={cn("border-dashed", preset && "border-solid")}
+          className={cn("bg-card", preset && "border-primary/50 text-primary")}
         >
           <CalendarDays className="opacity-70" />
           {label}

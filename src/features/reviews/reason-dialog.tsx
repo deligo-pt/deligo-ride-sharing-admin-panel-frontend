@@ -46,7 +46,8 @@ export function ReasonDialog({
   title: string;
   description?: React.ReactNode;
   confirmLabel: string;
-  tone?: "default" | "destructive";
+  /** Button colour: food uses red for Reject, orange for Block. */
+  tone?: "default" | "destructive" | "warning" | "success";
   needsReason?: boolean;
   withNote?: boolean;
   warning?: React.ReactNode;
@@ -131,7 +132,7 @@ export function ReasonDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>{t("actions.cancel")}</AlertDialogCancel>
           <Button
-            variant={tone === "destructive" ? "destructive" : "default"}
+            variant={tone}
             disabled={pending || !valid}
             onClick={() => {
               setTouched(true);

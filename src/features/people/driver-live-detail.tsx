@@ -4,11 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { CarFront, ClipboardCheck, FileText, Star, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
-import { DetailHeader, KeyValueGrid } from "@/components/detail/detail-parts";
+import { KeyValueGrid } from "@/components/detail/detail-parts";
+import { BackLink, DetailPage, DetailSection } from "@/components/detail/food-detail";
 import { DetailSkeleton, EmptyState, ErrorState } from "@/components/feedback/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
@@ -17,8 +17,8 @@ import { useRegistrationIndex } from "@/features/reviews/pending-documents-card"
 import { registrationHref, registrationQueueKey } from "@/features/reviews/registration-queue-card";
 import { registrationKey } from "@/features/reviews/registration-review";
 import { getRegistration, type RegistrationDetail } from "@/services/registration-review";
-import { listAllUsers } from "@/services/people";
-import { driversKey } from "./drivers-live-list";
+
+import { driversKey, driversQuery } from "./queries";
 
 type Tone = "success" | "warning" | "danger" | "info" | "neutral";
 const STATE_TONE: Record<string, Tone> = {
@@ -41,7 +41,7 @@ export function DriverLiveDetail({ id }: { id: string }) {
   const t = useTranslations("people.driver");
   const tList = useTranslations("people.drivers");
   const format = useFormat();
-  const drivers = useQuery({ queryKey: driversKey, queryFn: () => listAllUsers("DRIVER") });
+  const drivers = useQuery(driversQuery);
   const index = useRegistrationIndex();
   const user = drivers.data?.find((u) => u.id === id);
   const summary = user?.driver ? index.data?.get(user.driver.profileId) : undefined;
@@ -62,8 +62,8 @@ export function DriverLiveDetail({ id }: { id: string }) {
     );
   if (!user)
     return (
-      <div className="flex flex-col gap-6">
-        <DetailHeader backHref="/drivers" backLabel={t("back")} title={t("notFound")} />
+      <div className="flex flex-col gap-4">
+        <BackLink href="/drivers" label={t("back")} />
         <EmptyState title={t("notFound")} description={t("notFoundBody")} />
       </div>
     );
@@ -72,204 +72,154 @@ export function DriverLiveDetail({ id }: { id: string }) {
   const reg: RegistrationDetail | undefined = registration.data;
 
   return (
-    <div className="flex flex-col gap-6">
-      <DetailHeader
-        backHref="/drivers"
-        backLabel={t("back")}
-        title={user.name}
-        subtitle={user.name !== user.email ? user.email : undefined}
-        badges={
-          <>
-            <StatusBadge kind="userAccount" value={user.accountStatus} />
-            {d && <StatusBadge kind="kyc" value={d.kycStatus} />}
-            {d && (
-              <Badge variant={d.online ? "success" : "neutral"} className="text-micro h-5">
-                {tList(d.online ? "onlineYes" : "onlineNo")}
-              </Badge>
-            )}
-          </>
-        }
-        actions={
-          <BlockControl
-            userId={user.id}
-            name={user.name}
-            accountStatus={user.accountStatus}
-            module="drivers"
-            invalidate={[driversKey, [...registrationQueueKey]]}
-          />
-        }
-      />
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <div className="flex min-w-0 flex-col gap-6">
-          {/* Registration first: it is where the work on a driver happens. */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ClipboardCheck aria-hidden className="text-primary size-4.5" />
-                {t("registration.title")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              {index.isPending ? (
-                <Skeleton className="h-16 w-full" />
-              ) : !summary ? (
-                <p className="text-muted-foreground text-sm">{t("registration.none")}</p>
-              ) : (
-                <>
-                  <KeyValueGrid
-                    columns={3}
-                    items={[
-                      {
-                        label: t("registration.status"),
-                        value: <StatusBadge kind="registration" value={summary.status} />,
-                      },
-                      {
-                        label: t("registration.submitted"),
-                        value: summary.submittedAt
-                          ? format.dateTime(summary.submittedAt)
-                          : t("registration.notSent"),
-                      },
-                      {
-                        label: t("registration.completed"),
-                        value: reg?.registration.completedAt
-                          ? format.dateTime(reg.registration.completedAt)
-                          : "—",
-                      },
-                    ]}
-                  />
-                  <div>
-                    <Button asChild size="sm">
-                      <Link href={registrationHref(summary.id)}>
-                        {summary.status === "SUBMITTED"
-                          ? t("registration.review")
-                          : t("registration.open")}
-                      </Link>
-                    </Button>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText aria-hidden className="text-primary size-4.5" />
-                {t("documents.title")}
-              </CardTitle>
-              <CardDescription>{t("documents.body")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <DocumentStates reg={reg} loading={!!summary && registration.isPending} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <UserRound aria-hidden className="text-primary size-4.5" />
-                {t("personal.title")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {summary && registration.isPending ? (
-                <Skeleton className="h-24 w-full" />
-              ) : !reg ? (
-                <p className="text-muted-foreground text-sm">{t("personal.none")}</p>
-              ) : (
-                <PersonalAndAddress reg={reg} />
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("account.title")}</CardTitle>
-            </CardHeader>
-            <CardContent>
+    <DetailPage
+      back={{ href: "/drivers", label: t("back") }}
+      title={user.name}
+      photoUrl={reg?.personalInfo.profilePicture}
+      avatarText={user.name}
+      lines={[user.name !== user.email ? user.email : null, user.phone]}
+      badges={
+        <>
+          <StatusBadge kind="userAccount" value={user.accountStatus} />
+          {d && <StatusBadge kind="kyc" value={d.kycStatus} />}
+          {d && (
+            <Badge variant={d.online ? "success" : "neutral"} className="text-micro h-5">
+              {tList(d.online ? "onlineYes" : "onlineNo")}
+            </Badge>
+          )}
+        </>
+      }
+      actions={
+        <BlockControl
+          userId={user.id}
+          name={user.name}
+          accountStatus={user.accountStatus}
+          module="drivers"
+          invalidate={[driversKey, [...registrationQueueKey]]}
+        />
+      }
+    >
+      {/* Registration first: it is where the work on a driver happens. */}
+      <DetailSection title={t("registration.title")} icon={ClipboardCheck}>
+        <div className="flex flex-col gap-4">
+          {index.isPending ? (
+            <Skeleton className="h-16 w-full" />
+          ) : !summary ? (
+            <p className="text-muted-foreground text-sm">{t("registration.none")}</p>
+          ) : (
+            <>
               <KeyValueGrid
-                columns={1}
+                columns={3}
                 items={[
-                  { label: t("account.email"), value: user.email },
-                  { label: t("account.phone"), value: user.phone ?? "" },
                   {
-                    label: t("account.status"),
-                    value: <StatusBadge kind="userAccount" value={user.accountStatus} />,
+                    label: t("registration.status"),
+                    value: <StatusBadge kind="registration" value={summary.status} />,
                   },
                   {
-                    label: t("account.userId"),
-                    value: <span className="font-mono text-xs break-all">{user.id}</span>,
+                    label: t("registration.submitted"),
+                    value: summary.submittedAt
+                      ? format.dateTime(summary.submittedAt)
+                      : t("registration.notSent"),
+                  },
+                  {
+                    label: t("registration.completed"),
+                    value: reg?.registration.completedAt
+                      ? format.dateTime(reg.registration.completedAt)
+                      : "—",
                   },
                 ]}
               />
-            </CardContent>
-          </Card>
-          {d && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t("driving.title")}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <KeyValueGrid
-                  columns={1}
-                  items={[
-                    {
-                      label: t("driving.rating"),
-                      value:
-                        d.rating != null ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Star aria-hidden className="size-3.5 fill-current text-amber-500" />
-                            {t("driving.ratingValue", { rating: d.rating.toFixed(1) })}
-                          </span>
-                        ) : (
-                          tList("noRating")
-                        ),
-                    },
-                    { label: t("driving.rides"), value: String(d.rides) },
-                    { label: t("driving.licence"), value: d.licenceNumber ?? "" },
-                  ]}
-                />
-              </CardContent>
-            </Card>
-          )}
-          {d && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CarFront aria-hidden className="text-primary size-4.5" />
-                  {t("vehicle.title")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {!d.vehicle ? (
-                  <p className="text-muted-foreground text-sm">{t("vehicle.none")}</p>
-                ) : (
-                  <KeyValueGrid
-                    columns={1}
-                    items={[
-                      {
-                        label: t("vehicle.make"),
-                        value: [d.vehicle.brand, d.vehicle.model].filter(Boolean).join(" "),
-                      },
-                      {
-                        label: t("vehicle.plate"),
-                        value: <span className="font-mono">{d.vehicle.plate}</span>,
-                      },
-                      { label: t("vehicle.type"), value: d.vehicle.type },
-                      { label: t("vehicle.class"), value: humanize(d.vehicle.vehicleClass) },
-                      { label: t("vehicle.approval"), value: humanize(d.vehicle.approvalStatus) },
-                    ]}
-                  />
-                )}
-              </CardContent>
-            </Card>
+              <div>
+                <Button asChild size="sm">
+                  <Link href={registrationHref(summary.id)}>
+                    {summary.status === "SUBMITTED"
+                      ? t("registration.review")
+                      : t("registration.open")}
+                  </Link>
+                </Button>
+              </div>
+            </>
           )}
         </div>
-      </div>
-    </div>
+      </DetailSection>
+
+      <DetailSection title={t("documents.title")} icon={FileText}>
+        <p className="mb-3 text-sm text-gray-500">{t("documents.body")}</p>
+        <DocumentStates reg={reg} loading={!!summary && registration.isPending} />
+      </DetailSection>
+
+      <DetailSection title={t("personal.title")} icon={UserRound}>
+        {summary && registration.isPending ? (
+          <Skeleton className="h-24 w-full" />
+        ) : !reg ? (
+          <p className="text-muted-foreground text-sm">{t("personal.none")}</p>
+        ) : (
+          <PersonalAndAddress reg={reg} />
+        )}
+      </DetailSection>
+
+      <DetailSection title={t("account.title")} icon={UserRound}>
+        <KeyValueGrid
+          items={[
+            { label: t("account.email"), value: user.email },
+            { label: t("account.phone"), value: user.phone ?? "" },
+            {
+              label: t("account.status"),
+              value: <StatusBadge kind="userAccount" value={user.accountStatus} />,
+            },
+            {
+              label: t("account.userId"),
+              value: <span className="font-mono text-xs break-all">{user.id}</span>,
+            },
+          ]}
+        />
+      </DetailSection>
+      {d && (
+        <DetailSection title={t("driving.title")} icon={Star}>
+          <KeyValueGrid
+            items={[
+              {
+                label: t("driving.rating"),
+                value:
+                  d.rating != null ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Star aria-hidden className="size-3.5 fill-current text-amber-500" />
+                      {t("driving.ratingValue", { rating: d.rating.toFixed(1) })}
+                    </span>
+                  ) : (
+                    tList("noRating")
+                  ),
+              },
+              { label: t("driving.rides"), value: String(d.rides) },
+              { label: t("driving.licence"), value: d.licenceNumber ?? "" },
+            ]}
+          />
+        </DetailSection>
+      )}
+      {d && (
+        <DetailSection title={t("vehicle.title")} icon={CarFront}>
+          {!d.vehicle ? (
+            <p className="text-muted-foreground text-sm">{t("vehicle.none")}</p>
+          ) : (
+            <KeyValueGrid
+              items={[
+                {
+                  label: t("vehicle.make"),
+                  value: [d.vehicle.brand, d.vehicle.model].filter(Boolean).join(" "),
+                },
+                {
+                  label: t("vehicle.plate"),
+                  value: <span className="font-mono">{d.vehicle.plate}</span>,
+                },
+                { label: t("vehicle.type"), value: d.vehicle.type },
+                { label: t("vehicle.class"), value: humanize(d.vehicle.vehicleClass) },
+                { label: t("vehicle.approval"), value: humanize(d.vehicle.approvalStatus) },
+              ]}
+            />
+          )}
+        </DetailSection>
+      )}
+    </DetailPage>
   );
 }
 

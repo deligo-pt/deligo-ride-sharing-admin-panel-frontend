@@ -129,5 +129,52 @@ createServer(async (req, res) => {
         },
       },
     });
+  // One fleet manager (TVDE operator) waiting for review: the review page's e2e (design_plan.md X6b).
+  if (path === "/api/v1/kyc/pending")
+    return send(res, 200, {
+      data: {
+        items: [
+          {
+            id: "usr_stub_operator",
+            email: "operator@example.com",
+            firstName: "Rita",
+            lastName: "Sample",
+            phone: "+351912345678",
+            status: "PENDING_VERIFICATION",
+            createdAt: "2026-12-01T10:00:00.000Z",
+            tvdeOperatorProfile: {
+              tradingName: "Sample Fleet",
+              legalCompanyName: "Sample Fleet Lda.",
+              nif: "509999999",
+              imtLicenceNumber: "IMT-12345",
+              licenceExpiresAt: null,
+              contactEmail: "fleet@example.com",
+              contactPhone: "+351213456789",
+              status: "SUBMITTED",
+              submittedAt: "2026-12-02T10:00:00.000Z",
+              photoUrl: null,
+              documents: [
+                {
+                  type: "COMPANY_REGISTRATION_CERTIFICATE",
+                  fileUrl:
+                    "data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22200%22><rect width=%22320%22 height=%22200%22 fill=%22%23fde7ef%22/><text x=%2216%22 y=%22110%22 font-size=%2224%22 fill=%22%23dc3173%22>Sample document</text></svg>",
+                  version: 1,
+                  status: "PENDING",
+                  isCurrent: true,
+                },
+                {
+                  type: "IMT_LICENCE_CERTIFICATE",
+                  fileUrl: "https://example.com/licence.pdf",
+                  version: 1,
+                  status: "PENDING",
+                  isCurrent: true,
+                },
+              ],
+            },
+          },
+        ],
+      },
+      meta: { page: 1, limit: 100, total: 1, totalPages: 1 },
+    });
   send(res, 404, { message: "Not found (stub)" });
 }).listen(PORT, "127.0.0.1", () => console.log(`stub API on http://127.0.0.1:${PORT}`));

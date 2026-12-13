@@ -11,7 +11,14 @@ import { InlineAlert } from "@/components/feedback/inline-alert";
 import { DetailSkeleton, ErrorState } from "@/components/feedback/states";
 import { FormField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { PageBanner } from "@/components/page/page-banner";
 import { useActivePricing, usePricingRule } from "@/hooks/queries/pricing";
 import { useServiceMutation } from "@/hooks/queries/use-service-mutation";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -34,7 +41,10 @@ function Steps({ step }: { step: number }) {
         <li
           key={key}
           aria-current={i === step ? "step" : undefined}
-          className={cn("text-dense flex items-center gap-2", i === step ? "font-semibold" : "text-muted-foreground")}
+          className={cn(
+            "text-dense flex items-center gap-2",
+            i === step ? "font-semibold" : "text-muted-foreground",
+          )}
         >
           <span
             className={cn(
@@ -74,7 +84,8 @@ function Steps3({
   const [values, setValues] = useState<PricingRuleInput>(initial);
 
   const draft = useServiceMutation({
-    mutationFn: (input: PricingRuleInput) => (draftId ? updatePricingDraft(draftId, input) : createPricingDraft(input)),
+    mutationFn: (input: PricingRuleInput) =>
+      draftId ? updatePricingDraft(draftId, input) : createPricingDraft(input),
     invalidate: [qk.pricing.all, qk.audit.all],
     onSuccess: (rule) => {
       toast.success(t("draftSaved", { category: tc(rule.category), n: rule.version }));
@@ -91,7 +102,10 @@ function Steps3({
           {withCategoryPicker && (
             <FormField label={t("category")} className="max-w-xs">
               {(p) => (
-                <Select value={initial.category} onValueChange={(v) => onCategory(v as RideCategory)}>
+                <Select
+                  value={initial.category}
+                  onValueChange={(v) => onCategory(v as RideCategory)}
+                >
                   <SelectTrigger {...p} className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -123,10 +137,20 @@ function Steps3({
         </>
       )}
       {step === 1 && (
-        <FarePreviewStep values={values} current={current} onBack={() => setStep(0)} onNext={() => setStep(2)} />
+        <FarePreviewStep
+          values={values}
+          current={current}
+          onBack={() => setStep(0)}
+          onNext={() => setStep(2)}
+        />
       )}
       {step === 2 && (
-        <FarePublishStep values={values} current={current} draftId={draftId} onBack={() => setStep(1)} />
+        <FarePublishStep
+          values={values}
+          current={current}
+          draftId={draftId}
+          onBack={() => setStep(1)}
+        />
       )}
     </div>
   );
@@ -136,15 +160,21 @@ function Header({ category, continuing }: { category: RideCategory; continuing: 
   const t = useTranslations("pricing.editor");
   const tc = useTranslations("enums.rideCategory");
   return (
-    <div className="flex flex-col gap-1">
-      <h1 className="text-page-title">{t(continuing ? "titleDraft" : "title", { category: tc(category) })}</h1>
-      <p className="text-dense text-muted-foreground">{t("subtitle")}</p>
-    </div>
+    <PageBanner
+      title={t(continuing ? "titleDraft" : "title", { category: tc(category) })}
+      subtitle={t("subtitle")}
+    />
   );
 }
 
 /** Starting from the fare in force: a new version is a copy to change. */
-function FromActive({ category, setCategory }: { category: RideCategory; setCategory: (c: RideCategory) => void }) {
+function FromActive({
+  category,
+  setCategory,
+}: {
+  category: RideCategory;
+  setCategory: (c: RideCategory) => void;
+}) {
   const t = useTranslations("pricing.editor");
   const active = useActivePricing();
   if (active.isPending) return <DetailSkeleton />;
@@ -215,7 +245,10 @@ export function FareEditor() {
       {params.draft ? (
         <FromDraft id={params.draft} />
       ) : (
-        <FromActive category={params.category} setCategory={(category) => setParams({ category })} />
+        <FromActive
+          category={params.category}
+          setCategory={(category) => setParams({ category })}
+        />
       )}
     </div>
   );

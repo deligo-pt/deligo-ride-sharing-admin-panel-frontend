@@ -1,20 +1,14 @@
 "use client";
 
-import { Ban, ChevronDown, Info, Route, UserRoundCog } from "lucide-react";
+import { Ban, Info, Route, UserRoundCog } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { INTERVENABLE_RIDE_STATUSES } from "@/types/ride";
 import { StatusBadge } from "@/components/badges/status-badge";
-import { DetailHeader } from "@/components/detail/detail-parts";
+import { DetailPage } from "@/components/detail/food-detail";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { DetailSkeleton, EmptyState, ErrorState } from "@/components/feedback/states";
 import { usePermission } from "@/components/session/permissions";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useRide } from "@/hooks/queries/rides";
 import { useRouter } from "@/i18n/navigation";
 import { isServiceError } from "@/lib/service-error";
@@ -77,51 +71,39 @@ export function RideDetailView({ id }: { id: string }) {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
-        <DetailHeader
-          backHref="/rides"
-          backLabel={t("backToList")}
-          title={<span className="tabular">{ride.id}</span>}
-          subtitle={`${ride.customerName} · ${f.dateTime(ride.scheduledFor ?? ride.bookedAt)}`}
-          badges={<StatusBadge kind="ride" value={ride.status} />}
-          actions={
-            canEdit && intervenable ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline">
-                    {t("actions.more")}
-                    <ChevronDown />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem onSelect={() => actions.open.reassign(ride)}>
-                    <UserRoundCog />
-                    {t("actions.reassign")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onSelect={() => actions.open.cancel(ride)}
-                  >
-                    <Ban />
-                    {t("actions.cancel")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : undefined
-          }
-        />
-
-        {finished ? (
-          <InlineAlert tone="info">
-            <span className="flex items-center gap-2">
-              <Info aria-hidden className="size-4 shrink-0" />
-              {t("readOnly")}
-            </span>
-          </InlineAlert>
-        ) : (
-          !intervenable && canEdit && <InlineAlert tone="info">{t("duringTrip")}</InlineAlert>
-        )}
-
+      <DetailPage
+        back={{ href: "/rides", label: t("backToList") }}
+        title={<span className="tabular">{ride.id}</span>}
+        icon={Route}
+        lines={[ride.customerName, f.dateTime(ride.scheduledFor ?? ride.bookedAt)]}
+        badges={<StatusBadge kind="ride" value={ride.status} />}
+        notice={
+          finished ? (
+            <InlineAlert tone="info">
+              <span className="flex items-center gap-2">
+                <Info aria-hidden className="size-4 shrink-0" />
+                {t("readOnly")}
+              </span>
+            </InlineAlert>
+          ) : (
+            !intervenable && canEdit && <InlineAlert tone="info">{t("duringTrip")}</InlineAlert>
+          )
+        }
+        actions={
+          canEdit && intervenable ? (
+            <>
+              <Button onClick={() => actions.open.reassign(ride)}>
+                <UserRoundCog aria-hidden />
+                {t("actions.reassign")}
+              </Button>
+              <Button variant="destructive" onClick={() => actions.open.cancel(ride)}>
+                <Ban aria-hidden />
+                {t("actions.cancel")}
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
         <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-4">
             <RideMapCard ride={ride} />
@@ -139,8 +121,8 @@ export function RideDetailView({ id }: { id: string }) {
             {allowed("audit", "view") && <RideAuditCard ride={ride} />}
           </div>
         </div>
-        {actions.dialogs}
-      </div>
+      </DetailPage>
+      {actions.dialogs}
     </>
   );
 }

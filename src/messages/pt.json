@@ -22,53 +22,97 @@
     "no": "Não",
     "noResults": "Sem resultados.",
     "notAvailable": "—",
+    "refresh": "Atualizar",
     "reset": "Repor",
     "retry": "Tentar novamente",
     "save": "Guardar",
     "search": "Pesquisar",
+    "showing": "{shown} de {total}",
     "status": "Estado",
     "view": "Ver",
+    "viewDetails": "Ver detalhes",
     "yes": "Sim"
   },
   "nav": {
     "groups": {
-      "overview": "Visão geral",
-      "people": "Pessoas",
-      "operations": "Operações",
-      "finance": "Finanças",
-      "growth": "Crescimento",
-      "system": "Sistema"
+      "dashboard": "Painel",
+      "fleet": "Gestores de Frota",
+      "customers": "Clientes",
+      "drivers": "Motoristas",
+      "vehicles": "Veículos",
+      "rides": "Gestão de Viagens",
+      "payments": "Pagamentos e Ganhos",
+      "promotions": "Promoções e Cupões",
+      "admins": "Gestão de Administradores",
+      "support": "Suporte e Comunicação",
+      "reports": "Relatórios",
+      "settings": "Definições"
+    },
+    "menu": {
+      "dashboard": "Painel",
+      "fleet": "Todos os Gestores de Frota",
+      "fleetActive": "Gestores de Frota Ativos",
+      "fleetRequests": "Aprovações Pendentes",
+      "fleetSuspended": "Gestores de Frota Suspensos / Bloqueados",
+      "customers": "Todos os Clientes",
+      "customersActive": "Clientes Ativos",
+      "customersBlocked": "Clientes Bloqueados",
+      "drivers": "Todos os Motoristas",
+      "driversActive": "Motoristas Ativos",
+      "driverRequests": "Aprovações Pendentes",
+      "documents": "Documentos Pendentes",
+      "driversSuspended": "Motoristas Suspensos",
+      "live": "Rastreio do Motorista em Tempo Real",
+      "vehicles": "Todos os Veículos",
+      "vehiclesPending": "Aprovações Pendentes",
+      "vehiclesSuspended": "Veículos Suspensos",
+      "rides": "Todas as Viagens",
+      "ridesScheduled": "Viagens Agendadas",
+      "ridesOngoing": "Viagens em Curso",
+      "ridesCompleted": "Viagens Concluídas",
+      "ridesCancelled": "Viagens Canceladas",
+      "payments": "Histórico de Transações",
+      "commission": "Comissões e Liquidações",
+      "payouts": "Pagamentos aos Motoristas",
+      "invoices": "Faturas e Impostos",
+      "promotions": "Todas as Ofertas",
+      "pricing": "Preços e Tarifas",
+      "admins": "Todos os Administradores",
+      "audit": "Registos de Atividade",
+      "support": "Pedidos de Suporte e SOS",
+      "notifications": "Notificações",
+      "reports": "Relatórios",
+      "settings": "Definições Globais"
     },
     "items": {
       "dashboard": "Painel",
-      "live": "Monitorização em direto",
+      "live": "Rastreio do Motorista em Tempo Real",
       "customers": "Clientes",
       "drivers": "Motoristas",
-      "driverRequests": "Pedidos de motoristas",
-      "fleet": "Gestores de frota",
-      "fleetRequests": "Pedidos de gestores de frota",
+      "driverRequests": "Aprovações Pendentes de Motoristas",
+      "fleet": "Gestores de Frota",
+      "fleetRequests": "Aprovações Pendentes de Gestores de Frota",
       "vehicles": "Veículos",
-      "documents": "Documentos",
-      "rides": "Viagens",
-      "pricing": "Preços e tarifas",
-      "support": "Reclamações e segurança",
-      "payments": "Pagamentos",
-      "commission": "Comissões e liquidações",
-      "payouts": "Ganhos dos motoristas",
-      "invoices": "Faturas e impostos",
-      "promotions": "Promoções",
+      "documents": "Documentos Pendentes",
+      "rides": "Gestão de Viagens",
+      "pricing": "Preços e Tarifas",
+      "support": "Pedidos de Suporte e SOS",
+      "payments": "Histórico de Transações",
+      "commission": "Comissões e Liquidações",
+      "payouts": "Pagamentos aos Motoristas",
+      "invoices": "Faturas e Impostos",
+      "promotions": "Promoções e Cupões",
       "notifications": "Notificações",
-      "reports": "Relatórios e análises",
-      "admins": "Administradores e funções",
-      "audit": "Registos de auditoria",
-      "settings": "Definições e RGPD"
+      "reports": "Relatórios",
+      "admins": "Gestão de Administradores",
+      "audit": "Registos de Atividade",
+      "settings": "Definições Globais"
     }
   },
   "shell": {
     "skipToContent": "Saltar para o conteúdo",
     "mainMenu": "Menu principal",
     "openMenu": "Abrir menu",
-    "breadcrumb": "Navegação estrutural",
     "collapseSidebar": "Recolher barra lateral",
     "expandSidebar": "Expandir barra lateral",
     "search": "Pesquisar…",
@@ -77,8 +121,6 @@
     "searchDescription": "Ir para um módulo",
     "searchPlaceholder": "Pesquisar módulos…",
     "language": "Idioma",
-    "lightMode": "Mudar para modo claro",
-    "darkMode": "Mudar para modo escuro",
     "notifications": "Notificações",
     "notificationsLabel": "Notificações ({count} novas)",
     "newCount": "{count} novas",
@@ -93,7 +135,10 @@
       "payouts": "Lote semanal de pagamentos pronto para aprovar"
     },
     "sampleData": "Dados de exemplo",
-    "sampleDataHint": "Esta página ainda mostra dados de exemplo — ainda não está ligada à API. Clientes, motoristas, gestores de frota, veículos e documentos são dados reais."
+    "sampleDataHint": "Esta página ainda mostra dados de exemplo — ainda não está ligada à API. Clientes, motoristas, gestores de frota, veículos e documentos são dados reais.",
+    "searchMenu": "Pesquisar menu…",
+    "sos": "SOS de emergência — pedidos de suporte e segurança",
+    "footer": "© {year} Painel <em>Ride Admin</em>"
   },
   "roles": {
     "SUPER_ADMIN": "Super Administrador",
@@ -233,10 +278,52 @@
     "home": "Ir para o painel"
   },
   "dashboard": {
-    "subtitle": "Uma visão geral de toda a operação.",
-    "subtitlePeriod": "A mostrar {from} – {to}. Os valores em tempo real (em curso, agendadas, pendentes) são sempre os de agora.",
-    "period": "Período",
-    "exportFile": "painel",
+    "alerts": {
+      "title": "Alertas operacionais",
+      "description": "Os mais urgentes primeiro",
+      "critical": "{count} críticos",
+      "emptyTitle": "Tudo em ordem",
+      "emptyBody": "Neste momento não há incidentes nem problemas a precisar de atenção.",
+      "SOS_ACTIVE": "{count, plural, one {SOS em curso — viagem {ref}} other {# alertas SOS em curso}}",
+      "STALE_LOCATIONS": "{count, plural, one {# viagem em curso sem localização recente} other {# viagens em curso sem localização recente}}",
+      "PAYOUTS_FAILED": "{count, plural, one {# pagamento falhou} other {# pagamentos falharam}}",
+      "DOCUMENTS_PENDING": "{count, plural, one {# documento à espera de análise} other {# documentos à espera de análise}}",
+      "DOCUMENTS_EXPIRING": "{count, plural, one {# documento expira em 30 dias} other {# documentos expiram em 30 dias}}",
+      "FLEET_PENDING": "{count, plural, one {# gestor de frota à espera de aprovação} other {# gestores de frota à espera de aprovação}}",
+      "VEHICLES_PENDING": "{count, plural, one {# veículo à espera de aprovação} other {# veículos à espera de aprovação}}",
+      "INVOICES_FAILED": "{count, plural, one {# fatura não foi emitida} other {# faturas não foram emitidas}}"
+    },
+    "approvals": {
+      "title": "Aprovações pendentes",
+      "description": "À espera de alguém da equipa",
+      "emptyTitle": "Nada para aprovar",
+      "emptyBody": "Todos os pedidos foram analisados.",
+      "drivers": "{count, plural, one {# motorista à espera de verificação} other {# motoristas à espera de verificação}}"
+    },
+    "charts": {
+      "rides": "viagens",
+      "completed": "Concluídas",
+      "cancelled": "Canceladas ou expiradas",
+      "revenue": "Receita",
+      "commission": "Comissão",
+      "ridesTitle": "Viagens ao longo do tempo",
+      "ridesDescription": "Concluídas versus canceladas",
+      "ridesLabel": "Viagens ao longo do tempo: {completed} concluídas e {cancelled} canceladas ou expiradas neste período",
+      "revenueTitle": "Receita e comissão",
+      "revenueDescription": "O que os passageiros pagaram e o que a plataforma ficou",
+      "revenueLabel": "Receita e comissão ao longo do tempo neste período",
+      "categoryTitle": "Viagens por categoria",
+      "categoryDescription": "Económica, Conforto e Premium",
+      "categoryLabel": "Distribuição das viagens por categoria neste período",
+      "emptyTitle": "Sem viagens neste período",
+      "emptyBody": "Escolha outro período para ver a evolução."
+    },
+    "delta": {
+      "vsPrevious": "face ao período anterior",
+      "up": "Mais {percent} face ao período anterior",
+      "down": "Menos {percent} face ao período anterior",
+      "same": "Igual ao período anterior"
+    },
     "export": {
       "period": "Período",
       "rides": "Viagens",
@@ -245,18 +332,8 @@
       "revenue": "Receita (€)",
       "commission": "Comissão (€)"
     },
-    "delta": {
-      "vsPrevious": "face ao período anterior",
-      "up": "Mais {percent} face ao período anterior",
-      "down": "Menos {percent} face ao período anterior",
-      "same": "Igual ao período anterior"
-    },
-    "sections": {
-      "people": "Pessoas e frotas",
-      "rides": "Viagens",
-      "money": "Dinheiro",
-      "attention": "Apoio"
-    },
+    "exportFile": "painel",
+    "hello": "Olá, {name}",
     "kpi": {
       "customers": {
         "label": "Clientes",
@@ -319,46 +396,7 @@
         "sub": "Alertas SOS em curso"
       }
     },
-    "charts": {
-      "rides": "viagens",
-      "completed": "Concluídas",
-      "cancelled": "Canceladas ou expiradas",
-      "revenue": "Receita",
-      "commission": "Comissão",
-      "ridesTitle": "Viagens ao longo do tempo",
-      "ridesDescription": "Concluídas versus canceladas",
-      "ridesLabel": "Viagens ao longo do tempo: {completed} concluídas e {cancelled} canceladas ou expiradas neste período",
-      "revenueTitle": "Receita e comissão",
-      "revenueDescription": "O que os passageiros pagaram e o que a plataforma ficou",
-      "revenueLabel": "Receita e comissão ao longo do tempo neste período",
-      "categoryTitle": "Viagens por categoria",
-      "categoryDescription": "Económica, Conforto e Premium",
-      "categoryLabel": "Distribuição das viagens por categoria neste período",
-      "emptyTitle": "Sem viagens neste período",
-      "emptyBody": "Escolha outro período para ver a evolução."
-    },
-    "approvals": {
-      "title": "Aprovações pendentes",
-      "description": "À espera de alguém da equipa",
-      "emptyTitle": "Nada para aprovar",
-      "emptyBody": "Todos os pedidos foram analisados.",
-      "drivers": "{count, plural, one {# motorista à espera de verificação} other {# motoristas à espera de verificação}}"
-    },
-    "alerts": {
-      "title": "Alertas operacionais",
-      "description": "Os mais urgentes primeiro",
-      "critical": "{count} críticos",
-      "emptyTitle": "Tudo em ordem",
-      "emptyBody": "Neste momento não há incidentes nem problemas a precisar de atenção.",
-      "SOS_ACTIVE": "{count, plural, one {SOS em curso — viagem {ref}} other {# alertas SOS em curso}}",
-      "STALE_LOCATIONS": "{count, plural, one {# viagem em curso sem localização recente} other {# viagens em curso sem localização recente}}",
-      "PAYOUTS_FAILED": "{count, plural, one {# pagamento falhou} other {# pagamentos falharam}}",
-      "DOCUMENTS_PENDING": "{count, plural, one {# documento à espera de análise} other {# documentos à espera de análise}}",
-      "DOCUMENTS_EXPIRING": "{count, plural, one {# documento expira em 30 dias} other {# documentos expiram em 30 dias}}",
-      "FLEET_PENDING": "{count, plural, one {# gestor de frota à espera de aprovação} other {# gestores de frota à espera de aprovação}}",
-      "VEHICLES_PENDING": "{count, plural, one {# veículo à espera de aprovação} other {# veículos à espera de aprovação}}",
-      "INVOICES_FAILED": "{count, plural, one {# fatura não foi emitida} other {# faturas não foram emitidas}}"
-    },
+    "period": "Período",
     "recentRides": {
       "title": "Viagens recentes",
       "description": "As últimas reservas, em curso e terminadas",
@@ -374,6 +412,12 @@
         "DRIVER": "Motorista",
         "FLEET": "Frota"
       }
+    },
+    "sections": {
+      "people": "Pessoas e frotas",
+      "rides": "Viagens",
+      "money": "Dinheiro",
+      "attention": "Apoio"
     },
     "shortcuts": {
       "title": "Atalhos",
@@ -393,10 +437,12 @@
         "label": "Enviar comunicado",
         "hint": "Avisar clientes ou motoristas"
       }
-    }
+    },
+    "subtitle": "Uma visão geral de toda a operação.",
+    "subtitlePeriod": "A mostrar {from} – {to}. Os valores em tempo real (em curso, agendadas, pendentes) são sempre os de agora."
   },
   "live": {
-    "title": "Monitorização em direto",
+    "title": "Rastreio do Motorista em Tempo Real",
     "subtitle": "Viagens ativas e motoristas disponíveis, atualizados a cada 5 segundos.",
     "updated": "Atualizado",
     "connectionLost": "Ligação perdida. A mostrar as últimas posições conhecidas; nova tentativa a cada 5 segundos.",
@@ -774,7 +820,7 @@
     }
   },
   "pricing": {
-    "title": "Preços e tarifas",
+    "title": "Preços e Tarifas",
     "subtitle": "As tarifas em vigor por categoria de viagem, os suplementos por zona e todas as versões anteriores.",
     "readOnly": "Pode consultar as tarifas, mas não as alterar.",
     "notRecalculated": "Uma nova tarifa aplica-se a partir da sua data de início. As viagens já concluídas nunca são recalculadas.",
@@ -865,7 +911,7 @@
       "editDraft": "Editar rascunho",
       "withdraw": "Retirar",
       "withdrawTitle": "Retirar a versão {n} de {category}?",
-      "withdrawBody": "Nunca chegará a entrar em vigor. O motivo fica guardado no registo de auditoria.",
+      "withdrawBody": "Nunca chegará a entrar em vigor. O motivo fica guardado nos registos de atividade.",
       "withdrawn": "Versão {n} de {category} retirada."
     },
     "diff": {
@@ -974,8 +1020,8 @@
       "firstVersion": "Não há versão anterior.",
       "publish": "Publicar",
       "confirmTitle": "Publicar a nova tarifa {category}?",
-      "confirmNow": "Entra em vigor de imediato. Indique o motivo; fica guardado no registo de auditoria.",
-      "confirmLater": "Fica agendada para {date}. Indique o motivo; fica guardado no registo de auditoria.",
+      "confirmNow": "Entra em vigor de imediato. Indique o motivo; fica guardado nos registos de atividade.",
+      "confirmLater": "Fica agendada para {date}. Indique o motivo; fica guardado nos registos de atividade.",
       "publishedNow": "A versão {n} de {category} está em vigor.",
       "publishedLater": "A versão {n} de {category} fica agendada para {date}.",
       "dateInPast": "Escolha uma data e hora que não estejam no passado."
@@ -983,7 +1029,7 @@
   },
   "support": {},
   "payments": {
-    "title": "Pagamentos",
+    "title": "Histórico de Transações",
     "subtitle": "Todas as transações, reembolsos, métodos de pagamento e a correspondência com os ficheiros do gateway.",
     "readOnly": "Pode consultar os pagamentos. Os reembolsos e a reconciliação são feitos pela equipa financeira.",
     "tabs": {
@@ -1159,7 +1205,7 @@
     }
   },
   "commission": {
-    "title": "Comissões e liquidações",
+    "title": "Comissões e Liquidações",
     "subtitle": "A comissão que a plataforma retém por categoria de viagem e as liquidações semanais pagas a motoristas e frotas.",
     "readOnly": "Pode consultar comissões e liquidações. Alterar taxas e ajustar liquidações é feito pela equipa financeira.",
     "tabs": {
@@ -1388,11 +1434,8 @@
   "settings": {},
   "data": {
     "rowsPerPage": "Linhas por página",
-    "range": "{from}–{to} de {total}",
-    "firstPage": "Primeira página",
     "previousPage": "Página anterior",
     "nextPage": "Página seguinte",
-    "lastPage": "Última página",
     "page": "Página {page} de {pages}",
     "columns": "Colunas",
     "selectAll": "Selecionar todos nesta página",
@@ -1401,7 +1444,11 @@
     "clearSelection": "Limpar seleção",
     "rowActions": "Ações da linha",
     "sortBy": "Ordenar por {column}",
-    "updating": "A atualizar…"
+    "updating": "A atualizar…",
+    "pageOf": "Página <b>{page}</b> de {pages}",
+    "perPage": "{size} / página",
+    "pages": "Páginas",
+    "goToPage": "Página {page}"
   },
   "dates": {
     "any": "Qualquer data",
@@ -1777,7 +1824,10 @@
       "expiresIn": "Ligação válida durante cerca de {seconds} s",
       "imageAlt": "{name}",
       "imageFailed": "A imagem não carregou. A ligação pode ter expirado.",
-      "privacy": "Ficheiro privado. Não partilhe nem guarde esta ligação."
+      "privacy": "Ficheiro privado. Não partilhe nem guarde esta ligação.",
+      "view": "Ver",
+      "privateTile": "Ficheiro privado — clique para ver",
+      "pdfTile": "Documento PDF — clique para abrir"
     },
     "error": {
       "conflict": "Isto mudou entretanto ou não é permitido agora. Recarregue e verifique.",
@@ -1808,9 +1858,6 @@
       "review": "Analisar",
       "noExpiry": "Validade não registada",
       "expires": "Válida até {date}",
-      "page": "Página {page} de {pages}",
-      "prev": "Anterior",
-      "next": "Seguinte",
       "panel": {
         "company": "Empresa",
         "contact": "Pessoa de contacto",
@@ -1822,7 +1869,9 @@
         "docExpires": "válido até {date}",
         "filesHint": "Se um ficheiro não abrir, o armazenamento ainda não o disponibiliza.",
         "apiGap": "A API não dá aos administradores a morada, os dados bancários nem a assinatura deste operador.",
-        "submittedAt": "Enviado {date}"
+        "submittedAt": "Enviado {date}",
+        "back": "Voltar às Aprovações Pendentes",
+        "notFound": "Esta candidatura já não está à espera de decisão."
       },
       "field": {
         "legalName": "Denominação social",
@@ -1899,13 +1948,10 @@
       },
       "review": "Analisar",
       "open": "Abrir",
-      "notSent": "Ainda não enviado",
-      "page": "Página {page} de {pages} · {total} no total",
-      "prev": "Anterior",
-      "next": "Seguinte"
+      "notSent": "Ainda não enviado"
     },
     "registration": {
-      "back": "Voltar aos pedidos de motoristas",
+      "back": "Voltar às Aprovações Pendentes",
       "notFound": "Este registo não foi encontrado.",
       "subtitle": "Registo {id}",
       "identityLocked": "Identidade bloqueada",
@@ -1918,7 +1964,9 @@
         "done": "Feito",
         "now": "Agora",
         "later": "Depois",
-        "docsCount": "{verified} de 5 verificados"
+        "docsCount": "{verified} de 5 verificados",
+        "next": "Próximo passo",
+        "allDone": "Nada mais a fazer — o KYC está aprovado."
       },
       "outOfOrder": "O KYC foi aprovado antes de este registo estar concluído. Verifique os documentos e depois conclua o registo.",
       "notSubmitted": "Este registo ainda não foi submetido. O motorista ainda o está a preencher, por isso não há nada para decidir.",
@@ -2054,9 +2102,6 @@
       "expired": "Expirado",
       "open": "Ir para o registo",
       "noRegistration": "Ainda sem registo",
-      "page": "Página {page} de {pages} · {total} no total",
-      "prev": "Anterior",
-      "next": "Seguinte",
       "navCount": "{count} a aguardar"
     },
     "block": {
@@ -2073,13 +2118,21 @@
     },
     "requests": {
       "driversBody": "Motoristas que enviaram o registo. Verifique os documentos, conclua o registo e depois decida o KYC — por esta ordem.",
-      "fleetBody": "Operadores TVDE que enviaram o registo. Verifique a empresa e os documentos, registe a validade da licença IMT e depois aprove ou rejeite."
+      "fleetBody": "Operadores TVDE que enviaram o registo. Verifique a empresa e os documentos, registe a validade da licença IMT e depois aprove ou rejeite.",
+      "documentsBody": "Documentos de motoristas à espera de verificação, de todos os motoristas."
+    },
+    "search": {
+      "drivers": "Pesquisar nome, e-mail ou telefone",
+      "operators": "Pesquisar nome, empresa, NIF, e-mail ou telefone",
+      "documents": "Pesquisar motorista ou documento",
+      "noMatch": "Nada corresponde a “{q}”.",
+      "capped": "A mostrar os primeiros {shown} de {total}. A pesquisa abrange apenas estes {shown}."
     }
   },
   "people": {
     "drivers": {
       "title": "Motoristas",
-      "body": "Todas as contas de motorista, dados reais da DeliGo. Os registos a aguardar análise estão em Pedidos de motoristas.",
+      "body": "Todas as contas de motorista, dados reais da DeliGo. Os registos a aguardar análise estão em Motoristas → Aprovações Pendentes.",
       "search": "Pesquisar nome, e-mail, telefone, carta ou matrícula",
       "status": "Conta",
       "kyc": "KYC",
@@ -2087,12 +2140,9 @@
       "any": "Todos",
       "onlineYes": "Online",
       "onlineNo": "Offline",
-      "refresh": "Atualizar",
       "loadFailed": "Não foi possível carregar os motoristas.",
-      "retry": "Tentar novamente",
       "empty": "Ainda não há motoristas.",
       "noMatch": "Nenhum motorista corresponde a estes filtros.",
-      "clear": "Limpar filtros",
       "count": "{shown} de {total} motoristas",
       "col": {
         "driver": "Motorista",
@@ -2109,10 +2159,7 @@
       "noVehicle": "Sem veículo",
       "noLicence": "—",
       "openRegistration": "Abrir registo",
-      "noRegistration": "Sem registo",
-      "page": "Página {page} de {pages}",
-      "prev": "Anterior",
-      "next": "Seguinte"
+      "noRegistration": "Sem registo"
     },
     "driver": {
       "back": "Voltar aos motoristas",
@@ -2174,12 +2221,9 @@
       "search": "Pesquisar nome, e-mail, telefone ou morada",
       "status": "Conta",
       "any": "Todos",
-      "refresh": "Atualizar",
       "loadFailed": "Não foi possível carregar os clientes.",
-      "retry": "Tentar novamente",
       "empty": "Ainda não há clientes.",
       "noMatch": "Nenhum cliente corresponde a estes filtros.",
-      "clear": "Limpar filtros",
       "count": "{shown} de {total} clientes",
       "col": {
         "customer": "Cliente",
@@ -2189,10 +2233,7 @@
         "address": "Morada"
       },
       "noRating": "Novo",
-      "noAddress": "—",
-      "page": "Página {page} de {pages}",
-      "prev": "Anterior",
-      "next": "Seguinte"
+      "noAddress": "—"
     },
     "customer": {
       "back": "Voltar aos clientes",
@@ -2216,8 +2257,8 @@
       "viewOnly": "Só consulta: a API permite aos administradores bloquear motoristas e gestores de frota, não clientes. Alterar o estado da conta de um cliente fica para mais tarde."
     },
     "fleet": {
-      "title": "Gestores de frota",
-      "body": "Operadores TVDE e contas de gestor de frota, dados reais da DeliGo. As candidaturas a aguardar aprovação estão em Pedidos de gestores de frota.",
+      "title": "Gestores de Frota",
+      "body": "Operadores TVDE e contas de gestor de frota, dados reais da DeliGo. As candidaturas a aguardar aprovação estão em Gestores de Frota → Aprovações Pendentes.",
       "search": "Pesquisar e-mail, nome ou empresa",
       "role": "Função",
       "status": "Conta",
@@ -2226,12 +2267,9 @@
         "TVDE_OPERATOR": "Operador TVDE",
         "FLEET_MANAGER": "Gestor de frota"
       },
-      "refresh": "Atualizar",
       "loadFailed": "Não foi possível carregar os gestores de frota.",
-      "retry": "Tentar novamente",
       "empty": "Ainda não há gestores de frota.",
       "noMatch": "Nenhum gestor de frota corresponde a estes filtros.",
-      "clear": "Limpar filtros",
       "count": "{shown} de {total} gestores de frota",
       "col": {
         "name": "Gestor de frota",
@@ -2240,10 +2278,7 @@
         "company": "Empresa"
       },
       "waiting": "A aguardar aprovação",
-      "noCompany": "—",
-      "page": "Página {page} de {pages}",
-      "prev": "Anterior",
-      "next": "Seguinte"
+      "noCompany": "—"
     },
     "fleetManager": {
       "back": "Voltar aos gestores de frota",
@@ -2260,8 +2295,8 @@
       },
       "company": {
         "title": "Empresa",
-        "waiting": "Este operador aguarda aprovação. Analise a empresa e os documentos em Pedidos de gestores de frota.",
-        "review": "Abrir Pedidos de gestores de frota",
+        "waiting": "Este operador aguarda aprovação. Analise a empresa e os documentos em Gestores de Frota → Aprovações Pendentes.",
+        "review": "Abrir Aprovações Pendentes",
         "apiGap": "A API não dá aos administradores os dados da empresa de um operador depois de a candidatura sair da fila.",
         "legalName": "Denominação social",
         "tradingName": "Nome comercial",
@@ -2278,12 +2313,9 @@
       "search": "Pesquisar matrícula, marca, modelo ou motorista",
       "status": "Estado",
       "any": "Todos",
-      "refresh": "Atualizar",
       "loadFailed": "Não foi possível carregar os veículos.",
-      "retry": "Tentar novamente",
       "empty": "Ainda não há veículos.",
       "noMatch": "Nenhum veículo corresponde a estes filtros.",
-      "clear": "Limpar filtros",
       "count": "{shown} de {total} veículos",
       "col": {
         "vehicle": "Veículo",
@@ -2297,10 +2329,7 @@
       "operator": "Operador TVDE",
       "noOwner": "—",
       "noDate": "Não indicado",
-      "expired": "Expirado",
-      "page": "Página {page} de {pages}",
-      "prev": "Anterior",
-      "next": "Seguinte"
+      "expired": "Expirado"
     },
     "vehicle": {
       "back": "Voltar aos veículos",

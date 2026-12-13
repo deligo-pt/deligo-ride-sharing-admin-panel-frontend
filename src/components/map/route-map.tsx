@@ -5,21 +5,19 @@ import { useMemo } from "react";
 import { Car } from "lucide-react";
 import { setWorkerUrl } from "maplibre-gl";
 import Map, { Layer, Marker, NavigationControl, Source } from "react-map-gl/maplibre";
-import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import type { GeoPoint } from "@/types/common";
 
 /**
  * The map behind a ride (§9): pickup (A), stops (1, 2…), destination (B),
  * a route line and — for a ride in progress — the driver. MapLibre with the
- * free Carto basemap (light or dark with the theme): no API key. Only
+ * free Carto light basemap: no API key. Only
  * `lazy-map.tsx` imports this file, so maplibre (≈ 250 kB gz) loads on
  * demand (§G). The line is drawn through the points with a gentle curve — the
  * prototype has no routing service.
  */
 const STYLE = {
   light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
-  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 } as const;
 
 // The worker files are copied to /public/maplibre by scripts/copy-maplibre-worker.mjs.
@@ -62,7 +60,6 @@ function Pin({ label, tone }: { label: string; tone: "start" | "end" | "stop" })
 
 export default function RouteMap({ pickup, dropoff, stops = [], driver }: RouteMapProps) {
   const t = useTranslations("rides.map");
-  const { resolvedTheme } = useTheme();
 
   const points = useMemo(() => [pickup, ...stops, dropoff], [pickup, stops, dropoff]);
   const line = useMemo(() => {
@@ -88,7 +85,7 @@ export default function RouteMap({ pickup, dropoff, stops = [], driver }: RouteM
   return (
     <Map
       initialViewState={{ bounds, fitBoundsOptions: { padding: 56, maxZoom: 15 } }}
-      mapStyle={resolvedTheme === "dark" ? STYLE.dark : STYLE.light}
+      mapStyle={STYLE.light}
       scrollZoom={false}
       attributionControl={{ compact: true }}
       aria-label={t("label")}

@@ -11,7 +11,6 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from "react-map-gl/maplibre";
-import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import { LIVE_COLOURS, type LiveTone } from "./live-colours";
 
@@ -24,7 +23,6 @@ import { LIVE_COLOURS, type LiveTone } from "./live-colours";
  */
 const STYLE = {
   light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
-  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 } as const;
 
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -74,9 +72,14 @@ function readLabelFont(map: { getStyle: () => { layers?: { type: string; layout?
   return stack.every((f) => typeof f === "string") ? (stack as string[]) : null;
 }
 
-export default function LiveMap({ rides, drivers, selectedId, fitKey = 0, onSelect }: LiveMapProps) {
+export default function LiveMap({
+  rides,
+  drivers,
+  selectedId,
+  fitKey = 0,
+  onSelect,
+}: LiveMapProps) {
   const t = useTranslations("live.map");
-  const { resolvedTheme } = useTheme();
   const mapRef = useRef<MapRef>(null);
   const [labelFont, setLabelFont] = useState<string[] | null>(null);
   const [cursor, setCursor] = useState("");
@@ -143,11 +146,16 @@ export default function LiveMap({ rides, drivers, selectedId, fitKey = 0, onSele
       flownTo.current = null;
       return;
     }
-    if (flownTo.current === selectedId || selectedLat === undefined || selectedLng === undefined) return;
+    if (flownTo.current === selectedId || selectedLat === undefined || selectedLng === undefined)
+      return;
     const map = mapRef.current;
     if (!map) return;
     flownTo.current = selectedId;
-    map.easeTo({ center: [selectedLng, selectedLat], zoom: Math.max(map.getZoom(), 13), duration: 600 });
+    map.easeTo({
+      center: [selectedLng, selectedLat],
+      zoom: Math.max(map.getZoom(), 13),
+      duration: 600,
+    });
   }, [selectedId, selectedLat, selectedLng]);
 
   const onClick = (event: MapLayerMouseEvent) => {
@@ -157,7 +165,10 @@ export default function LiveMap({ rides, drivers, selectedId, fitKey = 0, onSele
     const props = feature.properties as Record<string, unknown>;
     if (props.cluster_id !== undefined) {
       const source = map.getSource(feature.source) as GeoJSONSource | undefined;
-      const coordinates = (feature.geometry as { coordinates: unknown }).coordinates as [number, number];
+      const coordinates = (feature.geometry as { coordinates: unknown }).coordinates as [
+        number,
+        number,
+      ];
       source?.getClusterExpansionZoom(Number(props.cluster_id)).then((zoom) => {
         map.easeTo({ center: coordinates, zoom: Math.min(zoom + 0.5, 16), duration: 500 });
       });
@@ -170,7 +181,7 @@ export default function LiveMap({ rides, drivers, selectedId, fitKey = 0, onSele
     <Map
       ref={mapRef}
       initialViewState={{ longitude: -9.14, latitude: 38.72, zoom: 8 }}
-      mapStyle={resolvedTheme === "dark" ? STYLE.dark : STYLE.light}
+      mapStyle={STYLE.light}
       attributionControl={{ compact: true }}
       aria-label={t("label")}
       style={{ width: "100%", height: "100%" }}

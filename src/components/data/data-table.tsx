@@ -10,7 +10,15 @@ import {
   type RowSelectionState,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, MoreHorizontal } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronsUpDown,
+  Columns3,
+  MoreVertical,
+  Settings2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Page } from "@/types/common";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/feedback/states";
@@ -23,6 +31,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Pagination } from "./pagination";
 
@@ -37,6 +46,8 @@ declare module "@tanstack/react-table" {
     alwaysVisible?: boolean;
     /** Hidden until the admin turns it on in the "Columns" menu (wide tables). */
     defaultHidden?: boolean;
+    /** Small pink icon before the column title, as on Deligo Food's tables. */
+    icon?: LucideIcon;
   }
 }
 
@@ -48,6 +59,10 @@ declare module "@tanstack/react-table" {
  * Below `md` the rows render as `mobileCard`. Rows are keyboard-navigable:
  * Tab into the table, ↑/↓ to move, Enter to open. Hidden columns are
  * remembered per browser (`tableId`).
+ *
+ * Deligo Food look (design_plan.md X3): white rounded card, pink column
+ * titles, a "#" row number, an "Actions" column with a ⋮ menu, and food's
+ * "Page 1 of 17" pagination with numbered pages.
  */
 export function DataTable<T>({
   tableId,
@@ -63,7 +78,8 @@ export function DataTable<T>({
   onPageChange,
   onPageSizeChange,
   getRowId,
-  onOpenRow,
+  onOpenRow: onOpenRowProp,
+  rowHref,
   rowActions,
   mobileCard,
   selection,
@@ -72,6 +88,7 @@ export function DataTable<T>({
   onClearFilters,
   emptyTitle,
   caption,
+  numbered = true,
 }: {
   tableId: string;
   columns: ColumnDef<T, unknown>[];
@@ -88,6 +105,11 @@ export function DataTable<T>({
   onPageSizeChange: (size: number) => void;
   getRowId: (row: T) => string;
   onOpenRow?: (row: T) => void;
+  /**
+   * The row's page. Opens it on click like `onOpenRow`, and preloads it when
+   * the row is hovered, so its loading skeleton shows at once (design_plan.md X4).
+   */
+  rowHref?: (row: T) => string;
   /** Items for the row's "⋯" menu (DropdownMenuItem elements). */
   rowActions?: (row: T) => React.ReactNode;
   mobileCard: (row: T) => React.ReactNode;
@@ -99,8 +121,17 @@ export function DataTable<T>({
   emptyTitle?: string;
   /** Accessible name of the table. */
   caption: string;
+  /** Food's "#" column (row number across pages). */
+  numbered?: boolean;
 }) {
   const t = useTranslations("data");
+  const router = useRouter();
+  const onOpenRow = onOpenRowProp ?? (rowHref ? (row: T) => router.push(rowHref(row)) : undefined);
+  const prefetchRow = (row: T) => {
+    if (rowHref) router.prefetch(rowHref(row));
+  };
+  const tCommon = useTranslations("common");
+  const firstRow = data ? (data.page - 1) * pageSize : 0;
   const [visibility, setVisibility] = useState<VisibilityState>(
     () =>
       readVisibility(tableId) ??
@@ -135,16 +166,26 @@ export function DataTable<T>({
         ),
       });
     }
+    if (numbered) {
+      list.unshift({
+        id: "_number",
+        meta: { alwaysVisible: true, className: "w-12 text-center" },
+        header: () => "#",
+        cell: ({ row }) => (
+          <span className="text-muted-foreground tabular-nums">{firstRow + row.index + 1}</span>
+        ),
+      });
+    }
     if (rowActions) {
       list.push({
         id: "_actions",
-        meta: { alwaysVisible: true, className: "w-12 text-right" },
-        header: () => <span className="sr-only">{t("rowActions")}</span>,
+        meta: { alwaysVisible: true, className: "w-24 text-right", icon: Settings2 },
+        header: () => tCommon("actions"),
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="size-8" aria-label={t("rowActions")}>
-                <MoreHorizontal />
+                <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">{rowActions(row.original)}</DropdownMenuContent>
@@ -153,7 +194,7 @@ export function DataTable<T>({
       });
     }
     return list;
-  }, [columns, selection, onSelectionChange, rowActions, t]);
+  }, [columns, selection, onSelectionChange, rowActions, numbered, firstRow, t, tCommon]);
 
   // TanStack Table returns new functions every render; the React Compiler skips this component.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -227,7 +268,13 @@ export function DataTable<T>({
   })();
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs">
+    <div className="relative flex flex-col overflow-hidden rounded-2xl bg-card shadow-md ring-1 ring-black/5">
+      {/* New rows on the way (filter, search, page): old rows stay, dimmed, under a moving pink line (design_plan.md X4). */}
+      {isFetching && data && (
+        <div aria-hidden className="absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden">
+          <div className="h-full w-1/3 animate-[table-busy_1s_ease-in-out_infinite] bg-primary" />
+        </div>
+      )}
       {hideable.length > 0 && (
         <div className="hidden items-center justify-end gap-2 border-b px-3 py-2 md:flex">
           {isFetching && data && (
@@ -277,9 +324,15 @@ export function DataTable<T>({
                       const id = header.column.id;
                       const sortable = header.column.columnDef.enableSorting === true;
                       const active = sortField === id;
-                      const label = header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext());
+                      const Icon = header.column.columnDef.meta?.icon;
+                      const label = header.isPlaceholder ? null : (
+                        <>
+                          {Icon && (
+                            <Icon aria-hidden className="mr-1.5 inline size-4 align-[-3px]" />
+                          )}
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                        </>
+                      );
                       return (
                         <th
                           key={header.id}
@@ -288,7 +341,7 @@ export function DataTable<T>({
                             active ? (sortDir === "asc" ? "ascending" : "descending") : undefined
                           }
                           className={cn(
-                            "text-caption h-10 border-b px-3 text-left font-medium whitespace-nowrap",
+                            "h-12 border-b px-3 text-left text-sm font-medium whitespace-nowrap text-primary",
                             header.column.columnDef.meta?.className,
                           )}
                         >
@@ -296,7 +349,7 @@ export function DataTable<T>({
                             <button
                               type="button"
                               onClick={() => cycleSort(id)}
-                              className="-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                              className="-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-1 outline-none hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-ring"
                               aria-label={t("sortBy", {
                                 column: header.column.columnDef.meta?.label ?? id,
                               })}
@@ -329,8 +382,10 @@ export function DataTable<T>({
                     data-state={row.getIsSelected() ? "selected" : undefined}
                     onKeyDown={(e) => onRowKey(e, row.original)}
                     onClick={(e) => onRowClick(e, row.original)}
+                    onMouseEnter={() => prefetchRow(row.original)}
+                    onFocus={() => prefetchRow(row.original)}
                     className={cn(
-                      "outline-none hover:bg-muted/50 focus-visible:bg-accent/60 data-[state=selected]:bg-accent/40",
+                      "outline-none hover:bg-brand-50/70 focus-visible:bg-accent/60 data-[state=selected]:bg-accent/40",
                       onOpenRow && "cursor-pointer",
                     )}
                   >
@@ -338,7 +393,7 @@ export function DataTable<T>({
                       <td
                         key={cell.id}
                         className={cn(
-                          "h-10 border-b px-3 py-1.5 align-middle",
+                          "h-12 border-b px-3 py-2 align-middle",
                           cell.column.columnDef.meta?.className,
                         )}
                       >
@@ -373,7 +428,7 @@ export function DataTable<T>({
                         className="size-8 shrink-0"
                         aria-label={t("rowActions")}
                       >
-                        <MoreHorizontal />
+                        <MoreVertical />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">

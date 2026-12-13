@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useAllowedNav } from "@/components/session/permissions";
+import { navHref } from "@/config/nav";
 import { useRouter } from "@/i18n/navigation";
 import {
   Command,
@@ -47,12 +48,14 @@ export default function CommandPaletteDialog({
           {nav.map((group) => (
             <CommandGroup key={group.key} heading={t(`nav.groups.${group.key}`)}>
               {group.items.map((item) => {
-                const label = t(`nav.items.${item.key}`);
+                const label = t(`nav.menu.${item.key}`);
+                // The group name keeps the three "Pending Approvals" apart (cmdk values are unique).
+                const groupLabel = t(`nav.groups.${group.key}`);
                 return (
                   <CommandItem
                     key={item.key}
-                    value={`${label} ${item.keywords?.join(" ") ?? ""}`}
-                    onSelect={() => go(item.href)}
+                    value={`${label} ${groupLabel} ${item.keywords?.join(" ") ?? ""}`}
+                    onSelect={() => go(navHref(item))}
                   >
                     <item.icon aria-hidden />
                     {label}

@@ -8,6 +8,8 @@ import { defineConfig, devices } from "@playwright/test";
  *   (the API allows 10 per account per 15 minutes).
  * - `stub-api` (e2e/resilience.spec.ts): e2e/stub-api.mjs plays the API being
  *   down, slow or rate limited — no real account needed.
+ * - `speed` (e2e/speed.spec.ts): loader / page / revisit times and the JS
+ *   budget (design_plan.md X4), on the same stub app.
  */
 const REAL = 3201;
 const STUB_APP = 3211;
@@ -24,6 +26,12 @@ export default defineConfig({
     {
       name: "stub-api",
       testMatch: /resilience\.spec\.ts/,
+      use: { baseURL: `http://localhost:${STUB_APP}` },
+    },
+    {
+      // Speed budgets (design_plan.md X4) — the same stub app, no real account.
+      name: "speed",
+      testMatch: /speed\.spec\.ts/,
       use: { baseURL: `http://localhost:${STUB_APP}` },
     },
   ],

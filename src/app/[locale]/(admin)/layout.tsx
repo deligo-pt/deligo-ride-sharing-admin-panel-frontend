@@ -5,6 +5,7 @@ import { RouteGuard } from "@/components/session/permissions";
 import { SessionProvider } from "@/components/session/session-provider";
 import { SessionWatcher } from "@/components/session/session-watcher";
 import { AppSidebar } from "@/components/shell/app-sidebar";
+import { RouteProgress } from "@/components/shell/route-progress";
 import { Topbar } from "@/components/shell/topbar";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -29,19 +30,20 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   return (
     <SessionProvider session={session}>
       <div className="flex min-h-svh">
+        <RouteProgress />
         <a
           href="#main"
           className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           {t("skipToContent")}
         </a>
-        <AppSidebar initialCollapsed={collapsed} />
+        <AppSidebar initialCollapsed={collapsed} year={new Date().getFullYear()} />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"
+            className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-4 outline-none sm:px-5 lg:px-6 lg:py-5"
           >
             <RouteGuard>{children}</RouteGuard>
           </main>

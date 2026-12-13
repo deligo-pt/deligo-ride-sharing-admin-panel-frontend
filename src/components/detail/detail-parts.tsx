@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils";
 /**
  * Building blocks for detail pages: header, key/value grid, timeline and
  * activity (notes) list. See features/customers/customer-detail.tsx.
+ *
+ * Deligo Food look (design_plan.md X3): a pink "← Back" link, the name in the
+ * pink gradient banner with its status badges, and the actions under it.
  */
 
 export function DetailHeader({
@@ -31,25 +34,23 @@ export function DetailHeader({
     <header className="flex flex-col gap-3">
       <Link
         href={backHref}
-        className="text-dense inline-flex w-fit items-center gap-1.5 rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="text-dense inline-flex w-fit items-center gap-1.5 rounded-md font-medium text-primary outline-none hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft aria-hidden className="size-4" />
         {backLabel}
       </Link>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="text-page-title truncate">{title}</h1>
-          {(subtitle || badges) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {subtitle && (
-                <span className="text-dense text-muted-foreground tabular-nums">{subtitle}</span>
-              )}
-              {badges}
-            </div>
-          )}
+      <div className="flex flex-col gap-3 rounded-xl bg-brand-gradient px-5 py-5 text-white shadow-lg sm:flex-row sm:items-start sm:justify-between sm:px-6">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="truncate text-2xl font-bold sm:text-3xl">{title}</h1>
+          {subtitle && <span className="text-dense text-pink-100 tabular-nums">{subtitle}</span>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2 sm:justify-end">{actions}</div>}
+        {badges && (
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end [&_[data-slot=badge]]:bg-white/90 [&_[data-slot=badge]]:shadow-sm">
+            {badges}
+          </div>
+        )}
       </div>
+      {actions && <div className="flex flex-wrap gap-2 sm:justify-end">{actions}</div>}
     </header>
   );
 }
@@ -72,8 +73,8 @@ export function KeyValueGrid({ items, columns = 2 }: { items: KeyValue[]; column
           key={item.label}
           className={cn("flex min-w-0 flex-col gap-1", item.wide && "sm:col-span-full")}
         >
-          <dt className="text-caption">{item.label}</dt>
-          <dd className="text-dense min-w-0 break-words">
+          <dt className="text-sm text-gray-500">{item.label}</dt>
+          <dd className="min-w-0 text-sm font-medium break-words text-foreground">
             {item.value === undefined || item.value === null || item.value === ""
               ? t("notAvailable")
               : item.value}

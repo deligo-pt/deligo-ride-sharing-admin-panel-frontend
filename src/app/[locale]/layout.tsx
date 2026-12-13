@@ -29,10 +29,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0b0d" },
-  ],
+  // Light only, like Deligo Food (design_plan.md X1).
+  themeColor: "#f9fafb",
 };
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {

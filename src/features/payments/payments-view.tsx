@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import { Can } from "@/components/session/permissions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageBanner } from "@/components/page/page-banner";
 import { MethodsTab } from "./methods-tab";
 import { PaymentDrawer } from "./payment-drawer";
 import { useReconcileAction, useRefundAction } from "./payment-actions";
@@ -23,20 +24,26 @@ export function PaymentsView() {
   const t = useTranslations("payments");
   const [tab, setTab] = useQueryState(
     "tab",
-    parseAsStringLiteral(TABS).withDefault("transactions").withOptions({ history: "replace", clearOnDefault: true }),
+    parseAsStringLiteral(TABS)
+      .withDefault("transactions")
+      .withOptions({ history: "replace", clearOnDefault: true }),
   );
   // "push": the browser's Back button closes the drawer.
-  const [paymentId, setPaymentId] = useQueryState("payment", parseAsString.withOptions({ history: "push", scroll: false }));
+  const [paymentId, setPaymentId] = useQueryState(
+    "payment",
+    parseAsString.withOptions({ history: "push", scroll: false }),
+  );
   const refund = useRefundAction();
   const reconcile = useReconcileAction();
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-page-title">{t("title")}</h1>
-        <p className="text-dense text-muted-foreground">{t("subtitle")}</p>
-      </div>
-      <Can module="payments" action="refund" fallback={<p className="text-caption">{t("readOnly")}</p>}>
+      <PageBanner title={t("title")} subtitle={t("subtitle")} />
+      <Can
+        module="payments"
+        action="refund"
+        fallback={<p className="text-caption">{t("readOnly")}</p>}
+      >
         {null}
       </Can>
       <Tabs value={tab} onValueChange={(next) => setTab(next as (typeof TABS)[number])}>

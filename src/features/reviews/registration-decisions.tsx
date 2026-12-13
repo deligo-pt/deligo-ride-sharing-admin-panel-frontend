@@ -5,7 +5,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Check, ShieldCheck, ShieldX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { InlineAlert } from "@/components/feedback/inline-alert";
 import { usePermission } from "@/components/session/permissions";
 import {
   AlertDialog,
@@ -17,7 +16,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -138,18 +136,17 @@ export function useDocumentDecisions(d: RegistrationDetail) {
     if (!latest || !isAwaitingReview(r)) return null;
     return (
       <>
-        <Button size="sm" variant="outline" onClick={() => start("reject", r)}>
-          <X aria-hidden />
-          {t("reject")}
-        </Button>
-        <Button size="sm" onClick={() => start("approve", r)}>
+        <Button size="sm" variant="success" onClick={() => start("approve", r)}>
           <Check aria-hidden />
           {t("approve")}
+        </Button>
+        <Button size="sm" variant="destructive" onClick={() => start("reject", r)}>
+          <X aria-hidden />
+          {t("reject")}
         </Button>
       </>
     );
   };
-
   const dialogs = (
     <>
       <ReasonDialog
@@ -157,6 +154,7 @@ export function useDocumentDecisions(d: RegistrationDetail) {
         title={t("approveTitle", { name: name(record) })}
         description={t("approveBody", { name: name(record), version: record?.version ?? 0 })}
         confirmLabel={t("approve")}
+        tone="success"
         pending={review.isPending}
         problem={s.problem}
         onConfirm={() => record && review.mutate({ record, decision: "APPROVED" })}
@@ -291,8 +289,23 @@ function ReconcileDialog({
 
 // ── 2. Complete ───────────────────────────────────────────────────────────
 
-/** Step 2 (guide §3.3): only for a submitted registration, once nothing is missing. */
-export function CompleteCard({ detail: d }: { detail: RegistrationDetail }) {
+/** Disabled buttons get no hover: the reason sits on a wrapper. */
+function WithReason({ reason, children }: { reason: string | null; children: React.ReactNode }) {
+  return reason ? (
+    <span title={reason} className="inline-flex">
+      {children}
+    </span>
+  ) : (
+    children
+  );
+}
+
+/**
+ * Step 2 (guide §3.3) for food's action row: only for a submitted
+ * registration once nothing is missing; otherwise disabled with the reason.
+ * Hidden once completed or without the permission.
+ */
+export function useCompleteAction(d: RegistrationDetail) {
   const t = useTranslations("review.decide.complete");
   const can = useCanDecide();
   const s = useDecision<"complete">(d);
@@ -305,48 +318,43 @@ export function CompleteCard({ detail: d }: { detail: RegistrationDetail }) {
     },
     onError: s.onError,
   });
-  if (!can || d.registration.status === "COMPLETED") return null;
+  if (!can || d.registration.status === "COMPLETED") return { button: null, dialog: null };
   const submitted = d.registration.status === "SUBMITTED";
   const ready = submitted && d.completion.ready;
+  const reason = ready ? null : submitted ? t("notReady") : t("notSubmitted");
 
-  return (
-    <Card className={ready ? "border-primary" : undefined}>
-      <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
-        <CardDescription>{t("body")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+  return {
+    button: (
+      <WithReason reason={reason}>
         <Button disabled={!ready} onClick={() => s.setOpen("complete")}>
           <Check aria-hidden />
           {t("button")}
         </Button>
-        {!ready && (
-          <p className="text-muted-foreground text-xs">
-            {submitted ? t("notReady") : t("notSubmitted")}
-          </p>
-        )}
-        <ReasonDialog
-          open={s.open === "complete"}
-          title={t("confirmTitle")}
-          description={t("confirmBody", { name: driverName(d) })}
-          confirmLabel={t("button")}
-          pending={complete.isPending}
-          problem={s.problem}
-          onConfirm={() => complete.mutate(undefined)}
-          onClose={s.close}
-        />
-      </CardContent>
-    </Card>
-  );
+      </WithReason>
+    ),
+    dialog: (
+      <ReasonDialog
+        open={s.open === "complete"}
+        title={t("confirmTitle")}
+        description={t("confirmBody", { name: driverName(d) })}
+        confirmLabel={t("button")}
+        pending={complete.isPending}
+        problem={s.problem}
+        onConfirm={() => complete.mutate(undefined)}
+        onClose={s.close}
+      />
+    ),
+  };
 }
 
 // ── 3. KYC ────────────────────────────────────────────────────────────────
 
 /**
- * Step 3 (guide §5.1). Waits for a completed registration; Reject is hidden
- * once approved (block instead) and Approve once rejected (driver resubmits).
+ * Step 3 (guide §5.1) for food's action row: Approve (green) / Reject (red).
+ * Disabled with the reason until the registration is completed; hidden once
+ * approved (block instead). Approve is hidden once rejected (driver resubmits).
  */
-export function KycCard({ detail: d }: { detail: RegistrationDetail }) {
+export function useKycActions(d: RegistrationDetail) {
   const t = useTranslations("review.decide.kyc");
   const can = useCanDecide();
   const s = useDecision<"approve" | "reject">(d);
@@ -361,43 +369,38 @@ export function KycCard({ detail: d }: { detail: RegistrationDetail }) {
     },
     onError: s.onError,
   });
-  if (!can) return null;
+  if (!can || d.kycStatus === "APPROVED") return { buttons: null, dialogs: null };
   const completed = d.registration.status === "COMPLETED";
-  const approved = d.kycStatus === "APPROVED";
   const rejected = d.kycStatus === "REJECTED";
+  const reason = completed ? null : t("waiting");
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {approved ? (
-          <InlineAlert tone="success">{t("isApproved")}</InlineAlert>
-        ) : !completed ? (
-          <p className="text-muted-foreground text-sm">{t("waiting")}</p>
-        ) : (
-          <>
-            {rejected && <InlineAlert tone="warning">{t("isRejected")}</InlineAlert>}
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => s.setOpen("reject")}>
-                <ShieldX aria-hidden />
-                {t("reject")}
-              </Button>
-              {!rejected && (
-                <Button onClick={() => s.setOpen("approve")}>
-                  <ShieldCheck aria-hidden />
-                  {t("approve")}
-                </Button>
-              )}
-            </div>
-          </>
+  return {
+    buttons: (
+      <>
+        {!rejected && (
+          <WithReason reason={reason}>
+            <Button variant="success" disabled={!completed} onClick={() => s.setOpen("approve")}>
+              <ShieldCheck aria-hidden />
+              {t("approve")}
+            </Button>
+          </WithReason>
         )}
+        <WithReason reason={reason}>
+          <Button variant="destructive" disabled={!completed} onClick={() => s.setOpen("reject")}>
+            <ShieldX aria-hidden />
+            {t("reject")}
+          </Button>
+        </WithReason>
+      </>
+    ),
+    dialogs: (
+      <>
         <ReasonDialog
           open={s.open === "approve"}
           title={t("approveTitle", { name })}
           description={t("approveBody")}
           confirmLabel={t("approve")}
+          tone="success"
           withNote
           pending={decide.isPending}
           problem={s.problem}
@@ -419,7 +422,7 @@ export function KycCard({ detail: d }: { detail: RegistrationDetail }) {
           }
           onClose={s.close}
         />
-      </CardContent>
-    </Card>
-  );
+      </>
+    ),
+  };
 }

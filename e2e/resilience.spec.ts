@@ -64,3 +64,20 @@ test("two tabs: signing out in one ends the other", async ({ page, context }) =>
   await second.goto("/en/dashboard");
   await expect(second).toHaveURL(/\/login/);
 });
+
+test("fleet manager review opens as a full page, like food's (design_plan.md X6b)", async ({
+  page,
+}) => {
+  await logIn(page, "ok@example.com", "Whatever-1!");
+  await expect(page).toHaveURL(STUB_HOME, { timeout: 20_000 });
+  await page.goto("/en/fleet-managers/requests");
+  await page.getByRole("link", { name: "Review" }).first().click();
+  await expect(page).toHaveURL(/\/fleet-managers\/requests\/usr_stub_operator$/);
+  await expect(page.locator("main article h1")).toHaveText("Sample Fleet");
+  await expect(page.locator("main details")).toHaveCount(4);
+  // Decisions only open their dialog here; the stub has no write endpoints.
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});

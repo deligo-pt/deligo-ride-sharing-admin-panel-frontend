@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
@@ -17,7 +16,8 @@ import type {
   Paged,
   RegistrationDetail,
 } from "@/services/registration-review";
-import { OpenFileButton, type ViewerFile } from "./file-viewer";
+import { DocumentTile } from "./document-tile";
+import { type ViewerFile } from "./file-viewer";
 
 /** R5's buttons for one version; `latest` is the newest upload of its type. */
 export type DecisionSlot = (record: DocumentRecord, latest: boolean) => React.ReactNode;
@@ -47,13 +47,11 @@ export function RegistrationDocuments({
   for (const list of byType.values()) list.sort((x, y) => y.version - x.version);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("title")}</CardTitle>
-        <CardDescription>{t("hint")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {versions.isError && <InlineAlert tone="danger">{t("loadFailed")}</InlineAlert>}
+    // Inside food's "Documents" section (design_plan.md X6b): one block per type.
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-gray-500">{t("hint")}</p>
+      {versions.isError && <InlineAlert tone="danger">{t("loadFailed")}</InlineAlert>}
+      <div className="grid gap-4 xl:grid-cols-2">
         {detail.documents.map((doc) => (
           <DocumentType
             key={doc.type}
@@ -64,8 +62,8 @@ export function RegistrationDocuments({
             actions={actions}
           />
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -88,10 +86,10 @@ function DocumentType({
   const [latest, ...older] = records;
 
   return (
-    <section className="rounded-lg border" aria-label={tDoc(type)}>
+    <section className="rounded-lg border border-gray-200 bg-white" aria-label={tDoc(type)}>
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <FileText aria-hidden className="text-muted-foreground size-4" />
+          <FileText aria-hidden className="size-4 text-primary" />
           {tDoc(type)}
         </h3>
         <StatusBadge kind="documentState" value={state} />
@@ -174,11 +172,11 @@ function Version({
         {r.isCurrent && <span className="text-muted-foreground text-xs">{t("current")}</span>}
         {r.isExpired && <span className="text-destructive text-xs">{t("expired")}</span>}
       </div>
-      <dl className="text-muted-foreground grid gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
+      <dl className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {facts
           .filter(([, value]) => value)
           .map(([k, value]) => (
-            <div key={k} className="min-w-0">
+            <div key={k} className="whitespace-nowrap">
               <dt className="inline">{k}: </dt>
               <dd className="text-foreground inline break-words">{value}</dd>
             </div>
@@ -199,7 +197,7 @@ function Version({
           </span>
         </InlineAlert>
       )}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 gap-3">
         {r.files.map((f) => {
           const name = `${label} · ${roleLabel(f.role)}`;
           const file: ViewerFile =
@@ -207,14 +205,15 @@ function Version({
               ? { label: name, url: f.legacyUrl, mimeType: f.mimeType }
               : { label: name, fileId: f.id, legacyUrl: f.legacyUrl, mimeType: f.mimeType };
           return (
-            <OpenFileButton key={f.id || f.legacyUrl} file={file}>
-              <FileText aria-hidden />
-              {t("file", { role: roleLabel(f.role) })}
-            </OpenFileButton>
+            <DocumentTile
+              key={f.id || f.legacyUrl}
+              file={file}
+              label={t("file", { role: roleLabel(f.role) })}
+            />
           );
         })}
-        {actions && <div className="ms-auto flex flex-wrap gap-2">{actions(r, latest)}</div>}
       </div>
+      {actions && <div className="flex flex-wrap justify-end gap-2">{actions(r, latest)}</div>}
     </div>
   );
 }

@@ -5,10 +5,9 @@
 /*
  * DeliGo Ride Admin — design tokens (ride_plan.md §F).
  * Every colour in the app comes from a token below; components never use a hex.
- * Light values on :root, dark values on .dark (set by next-themes).
+ * Light only, like Deligo Food (design_plan.md X1): values on :root.
  */
 
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   /* Fonts — Inter is loaded by next/font in app/layout.tsx as --font-inter. */
@@ -91,23 +90,23 @@
   --radius: 0.75rem;
 
   /* Warm, faintly pink neutrals — deliberate, not default grey. */
-  --background: #faf8f9;
-  --foreground: #1c1519;
+  --background: #f9fafb;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #1c1519;
+  --card-foreground: #111827;
   --popover: #ffffff;
-  --popover-foreground: #1c1519;
+  --popover-foreground: #111827;
   --primary: #dc3173;
   --primary-foreground: #ffffff;
-  --secondary: #f4eff2;
-  --secondary-foreground: #2d2329;
-  --muted: #f4eff2;
-  --muted-foreground: #6e6168;
-  --accent: #fdf2f7;
-  --accent-foreground: #9c1c4c;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #1f2937;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #fce7f3;
+  --accent-foreground: #dc3173;
   --destructive: #dc2626;
-  --border: #ebe3e8;
-  --input: #e2d8de;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
   --ring: #e84a88;
 
   --success: #15803d;
@@ -117,7 +116,7 @@
   --danger-soft: #fee2e2;
   --info: #1d4ed8;
   --info-soft: #dbeafe;
-  --neutral-soft: #f1ecef;
+  --neutral-soft: #f3f4f6;
 
   --chart-1: #dc3173;
   --chart-2: #2563eb;
@@ -125,65 +124,29 @@
   --chart-4: #d97706;
   --chart-5: #7c3aed;
 
-  --sidebar: #ffffff;
-  --sidebar-foreground: #3a2f35;
+  --sidebar: #fdf2f8;
+  --sidebar-foreground: #374151;
   --sidebar-primary: #dc3173;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fdf2f7;
-  --sidebar-accent-foreground: #9c1c4c;
-  --sidebar-border: #ebe3e8;
+  --sidebar-accent: #fce7f3;
+  --sidebar-accent-foreground: #dc3173;
+  --sidebar-border: #fbcfe8;
   --sidebar-ring: #e84a88;
 }
 
-.dark {
-  --background: #0f0b0d;
-  --foreground: #f5eff2;
-  --card: #18131a;
-  --card-foreground: #f5eff2;
-  --popover: #1c161d;
-  --popover-foreground: #f5eff2;
-  --primary: #e84a88;
-  --primary-foreground: #ffffff;
-  --secondary: #241c22;
-  --secondary-foreground: #f5eff2;
-  --muted: #241c22;
-  --muted-foreground: #ab9ba3;
-  --accent: #2c1622;
-  --accent-foreground: #f8a8c9;
-  --destructive: #f87171;
-  --border: #2e252b;
-  --input: #3a2f36;
-  --ring: #f272a6;
-
-  --success: #4ade80;
-  --success-soft: #10291a;
-  --warning: #fbbf24;
-  --warning-soft: #2c2008;
-  --danger-soft: #2f1213;
-  --info: #60a5fa;
-  --info-soft: #0f1d33;
-  --neutral-soft: #241c22;
-
-  --chart-1: #f272a6;
-  --chart-2: #60a5fa;
-  --chart-3: #4ade80;
-  --chart-4: #fbbf24;
-  --chart-5: #a78bfa;
-
-  --sidebar: #141015;
-  --sidebar-foreground: #d9ccd3;
-  --sidebar-primary: #e84a88;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #2c1622;
-  --sidebar-accent-foreground: #f8a8c9;
-  --sidebar-border: #2e252b;
-  --sidebar-ring: #f272a6;
-}
 
 /*
  * Typography — the standard responsive scale (same roles as the DeliGo customer
  * app). Use these, never ad-hoc text sizes, for the roles they name.
  */
+/* Deligo Food look (design_plan.md X1): the page banner and the sidebar wash. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(to right, #dc3173, #ff6cab);
+}
+@utility bg-sidebar-gradient {
+  background-image: linear-gradient(to bottom, #fdf2f8, #ffffff, #fce7f3);
+}
+
 @utility text-page-title {
   @apply text-2xl font-bold tracking-tight text-balance sm:text-3xl lg:text-4xl;
 }
@@ -230,5 +193,28 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* The top progress bar (components/shell/route-progress.tsx): quick start, then creeps. */
+@keyframes route-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  10% {
+    transform: scaleX(0.3);
+  }
+  100% {
+    transform: scaleX(0.9);
+  }
+}
+
+/* A list refreshing (components/data/data-table.tsx): a short pink line sweeping across. */
+@keyframes table-busy {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
   }
 }

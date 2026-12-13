@@ -3,23 +3,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { operatorQueueKey } from "@/features/reviews/operator-review-card";
 import { listOperatorApplicants, type OperatorApplicant } from "@/services/registration-review";
-import { listAllUsers, type PlatformUser } from "@/services/people";
 
-export const FLEET_ROLES = ["TVDE_OPERATOR", "FLEET_MANAGER"] as const;
-export const fleetKey = ["people", "fleet"] as const;
+import { fleetQuery } from "./queries";
+export { FLEET_ROLES, fleetKey } from "./queries";
 export const fleetHref = (id: string) => `/fleet-managers/${encodeURIComponent(id)}` as const;
 
-/**
- * Fleet accounts (admin_plan.md R13): `GET /users` without a role (the API's
- * `role` takes only DRIVER / CUSTOMER), kept to TVDE operators and fleet
- * managers. They come with e-mail and status only — no company.
- */
+/** Fleet accounts (`queries.ts`); they come with e-mail and status only — no company. */
 export function useFleetAccounts() {
-  return useQuery({
-    queryKey: fleetKey,
-    queryFn: async (): Promise<PlatformUser[]> =>
-      (await listAllUsers()).filter((u) => (FLEET_ROLES as readonly string[]).includes(u.role)),
-  });
+  return useQuery(fleetQuery);
 }
 
 /**

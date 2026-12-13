@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ClipboardCheck, RefreshCw } from "lucide-react";
+import {
+  ClipboardCheck,
+  Clock,
+  RefreshCw,
+  Send,
+  ShieldCheck,
+  UserRound,
+  Workflow,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { StatusBadge } from "@/components/badges/status-badge";
@@ -34,17 +42,19 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
+import { useClientPaging } from "@/components/page/list-parts";
 import { useFormat } from "@/lib/use-format";
+import { useMounted } from "@/lib/use-mounted";
 import {
   REGISTRATION_METHODS,
   listRegistrations,
   type RegistrationSummary,
 } from "@/services/registration-review";
+import { QUEUE_LIMIT, QueueSearch, matchesSearch } from "./queue-search";
 
 export const registrationQueueKey = ["review", "registrations"] as const;
 const STATUSES = ["SUBMITTED", "DRAFT", "COMPLETED", "CANCELLED"] as const;
 type Status = (typeof STATUSES)[number];
-const PAGE_SIZE = 20;
 
 /** The review page of one registration (admin_plan.md R4). */
 export const registrationHref = (id: string) => `/drivers/registrations/${encodeURIComponent(id)}`;
@@ -59,12 +69,11 @@ export function RegistrationQueueCard() {
   const format = useFormat();
   const [status, setStatus] = useState<Status>("SUBMITTED");
   const [method, setMethod] = useState<string>("ALL");
-  const [page, setPage] = useState(1);
   const filter = {
     status,
     method: method === "ALL" ? undefined : method,
-    page,
-    limit: PAGE_SIZE,
+    page: 1,
+    limit: QUEUE_LIMIT,
   };
   const query = useQuery({
     queryKey: [...registrationQueueKey, filter],
@@ -77,12 +86,17 @@ export function RegistrationQueueCard() {
     queryFn: () => listRegistrations({ status: "SUBMITTED", page: 1, limit: 1 }),
   });
   const data = query.data;
+  const [search, setSearch] = useState("");
+  const tSearch = useTranslations("review.search");
+  const found = (data?.items ?? []).filter((r) =>
+    matchesSearch(search, r.driver.name, r.driver.email, r.driver.phone),
+  );
+  const paging = useClientPaging(found.length, `${search}|${status}|${method}`);
+  const rows = paging.pageOf(found);
+  const mounted = useMounted();
   const action = status === "SUBMITTED" ? t("review") : t("open");
 
-  const reset = (next: () => void) => {
-    next();
-    setPage(1);
-  };
+  const reset = (next: () => void) => next();
 
   return (
     <Card>
@@ -90,7 +104,11 @@ export function RegistrationQueueCard() {
         <CardTitle className="flex items-center gap-2">
           <ClipboardCheck aria-hidden className="size-4.5 text-primary" />
           {t("title")}
-          {!!waiting.data?.total && <Badge variant="warning">{waiting.data.total}</Badge>}
+          {/* After mount only: the sidebar shares this count and may have it before
+              the page hydrates (its loading.tsx boundary), which would not match the HTML. */}
+          {mounted && !!waiting.data?.total && (
+            <Badge variant="warning">{waiting.data.total}</Badge>
+          )}
         </CardTitle>
         <CardDescription>{t("body")}</CardDescription>
         <CardAction>
@@ -106,6 +124,13 @@ export function RegistrationQueueCard() {
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
+        <QueueSearch
+          value={search}
+          onChange={setSearch}
+          placeholder={tSearch("drivers")}
+          loaded={data?.items.length}
+          total={data?.total}
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Tabs value={status} onValueChange={(v) => reset(() => setStatus(v as Status))}>
             <TabsList className="max-w-full overflow-x-auto">
@@ -145,25 +170,46 @@ export function RegistrationQueueCard() {
               </Button>
             </div>
           </InlineAlert>
-        ) : data!.items.length === 0 ? (
-          <p className="text-muted-foreground py-6 text-center text-sm">{t(`empty.${status}`)}</p>
+        ) : rows.length === 0 ? (
+          <p className="text-muted-foreground py-6 text-center text-sm">
+            {search ? tSearch("noMatch", { q: search }) : t(`empty.${status}`)}
+          </p>
         ) : (
           <div className={query.isFetching ? "opacity-60 transition-opacity" : undefined}>
             <div className="max-md:hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t("col.driver")}</TableHead>
-                    <TableHead>{t("col.method")}</TableHead>
-                    <TableHead>{t("col.submitted")}</TableHead>
-                    <TableHead>{t("col.updated")}</TableHead>
-                    <TableHead>{t("col.kyc")}</TableHead>
+                    <TableHead className="w-12 text-center">#</TableHead>
+                    <TableHead>
+                      <UserRound aria-hidden />
+                      {t("col.driver")}
+                    </TableHead>
+                    <TableHead>
+                      <Workflow aria-hidden />
+                      {t("col.method")}
+                    </TableHead>
+                    <TableHead>
+                      <Send aria-hidden />
+                      {t("col.submitted")}
+                    </TableHead>
+                    <TableHead>
+                      <Clock aria-hidden />
+                      {t("col.updated")}
+                    </TableHead>
+                    <TableHead>
+                      <ShieldCheck aria-hidden />
+                      {t("col.kyc")}
+                    </TableHead>
                     <TableHead className="w-0" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data!.items.map((r) => (
+                  {rows.map((r, index) => (
                     <TableRow key={r.id}>
+                      <TableCell className="text-center text-muted-foreground tabular-nums">
+                        {paging.number(index)}
+                      </TableCell>
                       <TableCell>
                         <div className="font-medium">{r.driver.name || "—"}</div>
                         <div className="text-muted-foreground text-xs">
@@ -196,7 +242,7 @@ export function RegistrationQueueCard() {
               </Table>
             </div>
             <ul className="flex flex-col gap-2 md:hidden">
-              {data!.items.map((r) => (
+              {rows.map((r) => (
                 <li key={r.id} className="flex flex-col gap-2 rounded-lg border p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -219,30 +265,8 @@ export function RegistrationQueueCard() {
                 </li>
               ))}
             </ul>
-            {data!.totalPages > 1 && (
-              <div className="mt-3 flex items-center justify-end gap-2 text-sm">
-                <span className="text-muted-foreground">
-                  {t("page", { page: data!.page, pages: data!.totalPages, total: data!.total })}
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("prev")}
-                  disabled={page <= 1 || query.isFetching}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  <ChevronLeft aria-hidden />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("next")}
-                  disabled={page >= data!.totalPages || query.isFetching}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  <ChevronRight aria-hidden />
-                </Button>
-              </div>
+            {paging.footer && (
+              <div className="-mx-(--card-spacing) mt-3 -mb-(--card-spacing)">{paging.footer}</div>
             )}
           </div>
         )}

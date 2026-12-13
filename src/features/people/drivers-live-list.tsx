@@ -2,14 +2,28 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, RefreshCw, Search, Star, X } from "lucide-react";
+import {
+  Car,
+  CircleCheck,
+  ClipboardList,
+  Radio,
+  Settings2,
+  ShieldCheck,
+  Star,
+  UserRound,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
-import { InlineAlert } from "@/components/feedback/inline-alert";
+import { EmptyState, ErrorState } from "@/components/feedback/states";
+import {
+  ListCard,
+  ListToolbar,
+  TableRowsSkeleton,
+  useClientPaging,
+  useMenuTitle,
+} from "@/components/page/list-parts";
+import { PageBanner } from "@/components/page/page-banner";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -30,10 +44,12 @@ import { Link } from "@/i18n/navigation";
 import { useRegistrationIndex } from "@/features/reviews/pending-documents-card";
 import { registrationHref } from "@/features/reviews/registration-queue-card";
 import { ACCOUNT_STATUSES, KYC_STATUSES } from "@/lib/api/review-types";
-import { listAllUsers, type PlatformUser } from "@/services/people";
+import { type PlatformUser } from "@/services/people";
+import { PersonRowMenu } from "./person-row-menu";
+import { driversKey, driversQuery } from "./queries";
+import { useUrlFilter } from "./use-url-filter";
 
-export const driversKey = ["people", "drivers"] as const;
-const PAGE_SIZE = 20;
+const driverHref = (id: string) => `/drivers/${encodeURIComponent(id)}` as const;
 const ALL = "ALL";
 
 /**
@@ -43,13 +59,13 @@ const ALL = "ALL";
  */
 export function DriversLiveList() {
   const t = useTranslations("people.drivers");
+  const tCommon = useTranslations("common");
   const tStatus = useTranslations("status");
   const [search, setSearch] = useState("");
-  const [account, setAccount] = useState<string>(ALL);
   const [kyc, setKyc] = useState<string>(ALL);
   const [online, setOnline] = useState<string>(ALL);
-  const [page, setPage] = useState(1);
-  const query = useQuery({ queryKey: driversKey, queryFn: () => listAllUsers("DRIVER") });
+  const [account, setAccount] = useUrlFilter("account", ALL, () => undefined);
+  const query = useQuery(driversQuery);
   const registrations = useRegistrationIndex();
 
   const filtered = useMemo(() => {
@@ -75,21 +91,18 @@ export function DriversLiveList() {
     });
   }, [query.data, search, account, kyc, online]);
 
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const filtering = !!search || account !== ALL || kyc !== ALL || online !== ALL;
-  const reset = (apply: () => void) => {
-    apply();
-    setPage(1);
+  const paging = useClientPaging(filtered.length, `${search}|${account}|${kyc}|${online}`);
+  const rows = paging.pageOf(filtered);
+  const reset = (apply: () => void) => apply();
+  const clear = () => {
+    setSearch("");
+    setAccount(ALL);
+    setKyc(ALL);
+    setOnline(ALL);
   };
-  const clear = () =>
-    reset(() => {
-      setSearch("");
-      setAccount(ALL);
-      setKyc(ALL);
-      setOnline(ALL);
-    });
+  const refresh = () => void Promise.all([query.refetch(), registrations.refetch()]);
+  const title = useMenuTitle() ?? t("title");
 
   const filterSelect = (
     label: string,
@@ -154,43 +167,18 @@ export function DriversLiveList() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-page-title">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("body")}</p>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-muted-foreground text-sm font-normal">
-            {query.data ? t("count", { shown: filtered.length, total: query.data.length }) : " "}
-          </CardTitle>
-          <CardAction>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("refresh")}
-              onClick={() => void Promise.all([query.refetch(), registrations.refetch()])}
-              disabled={query.isFetching}
-            >
-              <RefreshCw aria-hidden className={query.isFetching ? "animate-spin" : undefined} />
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="relative sm:w-80">
-              <Search
-                aria-hidden
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-              />
-              <Input
-                value={search}
-                onChange={(e) => reset(() => setSearch(e.target.value))}
-                placeholder={t("search")}
-                aria-label={t("search")}
-                className="pl-8"
-              />
-            </div>
+    <div className="flex flex-col gap-5">
+      <PageBanner title={title} subtitle={t("body")} />
+      <ListToolbar
+        search={search}
+        onSearch={setSearch}
+        placeholder={t("search")}
+        onRefresh={refresh}
+        refreshing={query.isFetching}
+        hasFilters={filtering}
+        onClear={clear}
+        filters={
+          <>
             {filterSelect(
               t("status"),
               account,
@@ -207,161 +195,173 @@ export function DriversLiveList() {
               { value: "true", label: t("onlineYes") },
               { value: "false", label: t("onlineNo") },
             ])}
-            {filtering && (
-              <Button variant="ghost" size="sm" onClick={clear}>
-                <X aria-hidden />
-                {t("clear")}
-              </Button>
-            )}
-          </div>
-
-          {query.isPending ? (
-            <div className="flex flex-col gap-2" aria-busy>
-              {Array.from({ length: 6 }, (_, i) => (
-                <Skeleton key={i} className="h-12 w-full" />
-              ))}
-            </div>
-          ) : query.isError ? (
-            <InlineAlert tone="danger">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>{t("loadFailed")}</span>
-                <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-                  {t("retry")}
-                </Button>
-              </div>
-            </InlineAlert>
-          ) : rows.length === 0 ? (
-            <div className="text-muted-foreground flex flex-col items-center gap-2 py-10 text-sm">
-              {filtering ? t("noMatch") : t("empty")}
-              {filtering && (
-                <Button variant="outline" size="sm" onClick={clear}>
-                  {t("clear")}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="max-lg:hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("col.driver")}</TableHead>
-                      <TableHead>{t("col.account")}</TableHead>
-                      <TableHead>{t("col.kyc")}</TableHead>
-                      <TableHead>{t("col.registration")}</TableHead>
-                      <TableHead>{t("col.online")}</TableHead>
-                      <TableHead>{t("col.rating")}</TableHead>
-                      <TableHead className="text-right">{t("col.rides")}</TableHead>
-                      <TableHead>{t("col.vehicle")}</TableHead>
-                      <TableHead>{t("col.licence")}</TableHead>
+          </>
+        }
+      />
+      <ListCard
+        caption={
+          query.data ? t("count", { shown: filtered.length, total: query.data.length }) : undefined
+        }
+        footer={rows.length > 0 ? paging.footer : null}
+      >
+        {query.isPending ? (
+          <TableRowsSkeleton />
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={refresh} title={t("loadFailed")} />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            filtered={filtering}
+            onClearFilters={clear}
+            title={filtering ? t("noMatch") : t("empty")}
+          />
+        ) : (
+          <>
+            <div className="max-lg:hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-12 text-center">#</TableHead>
+                    <TableHead>
+                      <UserRound aria-hidden />
+                      {t("col.driver")}
+                    </TableHead>
+                    <TableHead>
+                      <CircleCheck aria-hidden />
+                      {t("col.account")}
+                    </TableHead>
+                    <TableHead>
+                      <ShieldCheck aria-hidden />
+                      {t("col.kyc")}
+                    </TableHead>
+                    <TableHead>
+                      <ClipboardList aria-hidden />
+                      {t("col.registration")}
+                    </TableHead>
+                    <TableHead>
+                      <Radio aria-hidden />
+                      {t("col.online")}
+                    </TableHead>
+                    {/* Rating and rides: wide screens only (the phone card and detail page have them). */}
+                    <TableHead className="max-2xl:hidden">
+                      <Star aria-hidden />
+                      {t("col.rating")}
+                    </TableHead>
+                    <TableHead className="text-right max-2xl:hidden">{t("col.rides")}</TableHead>
+                    <TableHead>
+                      <Car aria-hidden />
+                      {t("col.vehicle")}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <Settings2 aria-hidden />
+                      {tCommon("actions")}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((u, index) => (
+                    <TableRow key={u.id}>
+                      <TableCell className="text-center text-muted-foreground tabular-nums">
+                        {paging.number(index)}
+                      </TableCell>
+                      <TableCell className="max-w-64">
+                        <Link
+                          href={driverHref(u.id)}
+                          className="block truncate font-medium hover:text-primary hover:underline"
+                        >
+                          {u.name}
+                        </Link>
+                        <div className="truncate text-xs text-muted-foreground">
+                          {[u.name !== u.email && u.email, u.name !== u.phone && u.phone]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge kind="userAccount" value={u.accountStatus} />
+                      </TableCell>
+                      <TableCell>
+                        {u.driver ? <StatusBadge kind="kyc" value={u.driver.kycStatus} /> : "—"}
+                      </TableCell>
+                      <TableCell>
+                        <Registration u={u} />
+                      </TableCell>
+                      <TableCell>
+                        <Online u={u} />
+                      </TableCell>
+                      <TableCell className="max-2xl:hidden">
+                        <Rating u={u} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums max-2xl:hidden">
+                        {u.driver?.rides ?? 0}
+                      </TableCell>
+                      <TableCell className="max-w-48">
+                        <Vehicle u={u} />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <PersonRowMenu
+                          userId={u.id}
+                          name={u.name}
+                          accountStatus={u.accountStatus}
+                          viewHref={driverHref(u.id)}
+                          module="drivers"
+                          invalidate={[driversKey]}
+                        />
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.map((u) => (
-                      <TableRow key={u.id}>
-                        <TableCell className="max-w-64">
-                          <Link
-                            href={`/drivers/${encodeURIComponent(u.id)}`}
-                            className="block truncate font-medium hover:underline"
-                          >
-                            {u.name}
-                          </Link>
-                          <div className="text-muted-foreground truncate text-xs">
-                            {[u.name !== u.email && u.email, u.name !== u.phone && u.phone]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge kind="userAccount" value={u.accountStatus} />
-                        </TableCell>
-                        <TableCell>
-                          {u.driver ? <StatusBadge kind="kyc" value={u.driver.kycStatus} /> : "—"}
-                        </TableCell>
-                        <TableCell>
-                          <Registration u={u} />
-                        </TableCell>
-                        <TableCell>
-                          <Online u={u} />
-                        </TableCell>
-                        <TableCell>
-                          <Rating u={u} />
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {u.driver?.rides ?? 0}
-                        </TableCell>
-                        <TableCell className="max-w-48">
-                          <Vehicle u={u} />
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {u.driver?.licenceNumber ?? t("noLicence")}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              <ul className="flex flex-col gap-2 lg:hidden">
-                {rows.map((u) => (
-                  <li key={u.id} className="flex flex-col gap-2 rounded-lg border p-3">
-                    <div className="flex items-start justify-between gap-2">
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <ul className="flex flex-col divide-y lg:hidden">
+              {rows.map((u, index) => (
+                <li key={u.id} className="flex flex-col gap-2 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 gap-2">
+                      <span className="text-sm text-muted-foreground tabular-nums">
+                        {paging.number(index)}
+                      </span>
                       <div className="min-w-0">
                         <Link
-                          href={`/drivers/${encodeURIComponent(u.id)}`}
+                          href={driverHref(u.id)}
                           className="block truncate font-medium hover:underline"
                         >
                           {u.name}
                         </Link>
                         {u.name !== u.email && (
-                          <div className="text-muted-foreground truncate text-xs">{u.email}</div>
+                          <div className="truncate text-xs text-muted-foreground">{u.email}</div>
                         )}
                       </div>
+                    </div>
+                    <div className="flex items-center gap-1">
                       <Online u={u} />
+                      <PersonRowMenu
+                        userId={u.id}
+                        name={u.name}
+                        accountStatus={u.accountStatus}
+                        viewHref={driverHref(u.id)}
+                        module="drivers"
+                        invalidate={[driversKey]}
+                      />
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <StatusBadge kind="userAccount" value={u.accountStatus} />
-                      {u.driver && <StatusBadge kind="kyc" value={u.driver.kycStatus} />}
-                      <Registration u={u} />
-                    </div>
-                    <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                      <Rating u={u} />
-                      <span>
-                        {t("col.rides")}: {u.driver?.rides ?? 0}
-                      </span>
-                      <Vehicle u={u} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              {pages > 1 && (
-                <div className="flex items-center justify-end gap-2 text-sm">
-                  <span className="text-muted-foreground">
-                    {t("page", { page: current, pages })}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("prev")}
-                    disabled={current <= 1}
-                    onClick={() => setPage(current - 1)}
-                  >
-                    <ChevronLeft aria-hidden />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("next")}
-                    disabled={current >= pages}
-                    onClick={() => setPage(current + 1)}
-                  >
-                    <ChevronRight aria-hidden />
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge kind="userAccount" value={u.accountStatus} />
+                    {u.driver && <StatusBadge kind="kyc" value={u.driver.kycStatus} />}
+                    <Registration u={u} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <Rating u={u} />
+                    <span>
+                      {t("col.rides")}: {u.driver?.rides ?? 0}
+                    </span>
+                    <Vehicle u={u} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </ListCard>
     </div>
   );
 }

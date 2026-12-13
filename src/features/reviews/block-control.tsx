@@ -32,6 +32,9 @@ export function BlockControl({
   invalidate,
   size = "default",
   onDone,
+  open: openProp,
+  onOpenChange,
+  trigger = true,
 }: {
   userId: string;
   name: string;
@@ -40,11 +43,24 @@ export function BlockControl({
   invalidate: QueryKey[];
   size?: "default" | "sm";
   onDone?: () => void;
+  /**
+   * Controlled dialog, for a Block item in a row's ⋮ menu (design_plan.md X5):
+   * the menu sets `open`, this renders only the dialog (`trigger={false}`), so
+   * it outlives the closing menu.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: boolean;
 }) {
   const t = useTranslations("review.block");
   const allowed = usePermission();
   const problemOf = useReviewProblem();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
   const [problem, setProblem] = useState<ReviewProblem | null>(null);
   const blocked = isBlocked(accountStatus);
 
@@ -70,22 +86,24 @@ export function BlockControl({
 
   return (
     <>
-      <Button
-        variant="outline"
-        size={size}
-        className={blocked ? undefined : "text-destructive hover:text-destructive"}
-        onClick={() => setOpen(true)}
-        disabled={mutation.isPending}
-      >
-        {blocked ? <RotateCcw aria-hidden /> : <Ban aria-hidden />}
-        {t(blocked ? "unblock" : "block")}
-      </Button>
+      {trigger && (
+        <Button
+          // Deligo Food: orange Block, plain Unblock.
+          variant={blocked ? "outline" : "warning"}
+          size={size}
+          onClick={() => setOpen(true)}
+          disabled={mutation.isPending}
+        >
+          {blocked ? <RotateCcw aria-hidden /> : <Ban aria-hidden />}
+          {t(blocked ? "unblock" : "block")}
+        </Button>
+      )}
       <ReasonDialog
         open={open}
         title={t(blocked ? "unblockTitle" : "blockTitle", { name })}
         description={t(blocked ? "unblockBody" : "blockBody")}
         confirmLabel={t(blocked ? "unblock" : "block")}
-        tone={blocked ? "default" : "destructive"}
+        tone={blocked ? "default" : "warning"}
         pending={mutation.isPending}
         problem={problem}
         onConfirm={() => mutation.mutate({ userId, name, block: !blocked })}

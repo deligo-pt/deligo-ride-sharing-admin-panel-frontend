@@ -26,7 +26,7 @@ export function MobileNav() {
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[280px] gap-0 bg-sidebar p-0">
+      <SheetContent side="left" className="w-[280px] gap-0 bg-sidebar-gradient p-0">
         <SheetHeader className="h-16 justify-center border-b border-sidebar-border px-4">
           <SheetTitle asChild>
             <div>

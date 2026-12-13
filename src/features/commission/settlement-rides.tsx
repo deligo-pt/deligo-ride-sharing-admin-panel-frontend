@@ -8,7 +8,6 @@ import { DataTable } from "@/components/data/data-table";
 import { usePermission } from "@/components/session/permissions";
 import { Badge } from "@/components/ui/badge";
 import { useSettlementRides } from "@/hooks/queries/commission";
-import { useRouter } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
 import { rateDecimals } from "./commission-utils";
 
@@ -23,7 +22,6 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
   const t = useTranslations("commission.detail.rides");
   const tAll = useTranslations();
   const f = useFormat();
-  const router = useRouter();
   const allowed = usePermission();
   const canOpenRides = allowed("rides", "view");
   const [page, setPage] = useState(1);
@@ -36,7 +34,11 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
     () => [
       {
         id: "ride",
-        meta: { label: t("columns.ride"), alwaysVisible: true, className: "tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("columns.ride"),
+          alwaysVisible: true,
+          className: "tabular-nums whitespace-nowrap",
+        },
         header: t("columns.ride"),
         cell: ({ row }) => <span className="font-medium">{row.original.rideId}</span>,
       },
@@ -45,7 +47,9 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
         enableSorting: true,
         meta: { label: t("columns.date"), className: "whitespace-nowrap" },
         header: t("columns.date"),
-        cell: ({ row }) => <span className="text-dense">{f.dateTime(row.original.completedAt)}</span>,
+        cell: ({ row }) => (
+          <span className="text-dense">{f.dateTime(row.original.completedAt)}</span>
+        ),
       },
       {
         id: "category",
@@ -59,7 +63,9 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
               id: "driver",
               meta: { label: t("columns.driver"), className: "min-w-36" },
               header: t("columns.driver"),
-              cell: ({ row }: { row: { original: SettlementRide } }) => <span className="text-dense">{row.original.driverName ?? "—"}</span>,
+              cell: ({ row }: { row: { original: SettlementRide } }) => (
+                <span className="text-dense">{row.original.driverName ?? "—"}</span>
+              ),
             } satisfies ColumnDef<SettlementRide, unknown>,
           ]
         : []),
@@ -79,14 +85,20 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
       {
         id: "commissionCents",
         enableSorting: true,
-        meta: { label: t("columns.commission"), className: "text-right tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("columns.commission"),
+          className: "text-right tabular-nums whitespace-nowrap",
+        },
         header: t("columns.commission"),
         cell: ({ row }) => f.eur(row.original.commissionCents),
       },
       {
         id: "earningsCents",
         enableSorting: true,
-        meta: { label: t("columns.earnings"), className: "text-right tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("columns.earnings"),
+          className: "text-right tabular-nums whitespace-nowrap",
+        },
         header: t("columns.earnings"),
         cell: ({ row }) => <span className="font-medium">{f.eur(row.original.earningsCents)}</span>,
       },
@@ -107,7 +119,12 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
         id: "cash",
         meta: { label: t("columns.cash"), className: "text-right tabular-nums whitespace-nowrap" },
         header: t("columns.cash"),
-        cell: ({ row }) => (row.original.cashCollectedCents > 0 ? f.eur(row.original.cashCollectedCents) : <span className="text-caption">—</span>),
+        cell: ({ row }) =>
+          row.original.cashCollectedCents > 0 ? (
+            f.eur(row.original.cashCollectedCents)
+          ) : (
+            <span className="text-caption">—</span>
+          ),
       },
     ],
     [t, tAll, f, showDriver],
@@ -144,7 +161,7 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
         onPageChange={setPage}
         onPageSizeChange={(n) => (setSize(n), setPage(1))}
         getRowId={(r) => r.rideId}
-        onOpenRow={canOpenRides ? (r) => router.push(`/rides/${r.rideId}`) : undefined}
+        rowHref={canOpenRides ? (r) => `/rides/${r.rideId}` : undefined}
         emptyTitle={t("empty")}
         mobileCard={(r) => (
           <div className="flex flex-col gap-1">
@@ -157,8 +174,11 @@ export function SettlementRides({ id, showDriver }: { id: string; showDriver: bo
               {showDriver && r.driverName ? ` · ${r.driverName}` : ""}
             </span>
             <span className="text-caption tabular">
-              {f.eur(r.fareNetCents)} × {f.percent(r.rate, rateDecimals(r.rate))} = {f.eur(r.commissionCents)}
-              {r.cashCollectedCents > 0 ? ` · ${t("cashBadge")} ${f.eur(r.cashCollectedCents)}` : ""}
+              {f.eur(r.fareNetCents)} × {f.percent(r.rate, rateDecimals(r.rate))} ={" "}
+              {f.eur(r.commissionCents)}
+              {r.cashCollectedCents > 0
+                ? ` · ${t("cashBadge")} ${f.eur(r.cashCollectedCents)}`
+                : ""}
             </span>
           </div>
         )}

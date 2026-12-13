@@ -5,7 +5,9 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useTranslations } from "next-intl";
 import { ExportButton } from "@/components/data/export-button";
 import { DateRangeFilter } from "@/components/data/filter-bar";
+import { PageBanner } from "@/components/page/page-banner";
 import { Can, usePermission } from "@/components/session/permissions";
+import { useSession } from "@/components/session/session-provider";
 import {
   useDashboardAlerts,
   useDashboardStats,
@@ -37,6 +39,7 @@ const periodParsers = {
 export function Dashboard() {
   const t = useTranslations();
   const f = useFormat();
+  const { session } = useSession();
   const allowed = usePermission();
   const [{ range, from, to }, setPeriod] = useQueryStates(periodParsers, {
     history: "replace",
@@ -91,33 +94,34 @@ export function Dashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-page-title">{t("nav.items.dashboard")}</h1>
-          <p className="text-dense text-muted-foreground">
-            {stats.data
-              ? t("dashboard.subtitlePeriod", {
-                  from: f.dateShort(stats.data.from),
-                  to: f.dateShort(stats.data.to),
-                })
-              : t("dashboard.subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <DateRangeFilter
-            label={t("dashboard.period")}
-            preset={range}
-            from={from}
-            to={to}
-            allowAny={false}
-            onChange={(v) => void setPeriod({ range: v.range, from: v.from, to: v.to })}
-          />
-          <Can module="dashboard" action="export">
-            <ExportButton filename={t("dashboard.exportFile")} getData={getExport} />
-          </Can>
-        </div>
-      </div>
+    <div className="flex flex-col gap-5">
+      {/* Food's dashboard banner: a greeting, the period, and the controls on the right. */}
+      <PageBanner
+        title={t("dashboard.hello", { name: session.name })}
+        subtitle={
+          stats.data
+            ? t("dashboard.subtitlePeriod", {
+                from: f.dateShort(stats.data.from),
+                to: f.dateShort(stats.data.to),
+              })
+            : t("dashboard.subtitle")
+        }
+        action={
+          <>
+            <DateRangeFilter
+              label={t("dashboard.period")}
+              preset={range}
+              from={from}
+              to={to}
+              allowAny={false}
+              onChange={(v) => void setPeriod({ range: v.range, from: v.from, to: v.to })}
+            />
+            <Can module="dashboard" action="export">
+              <ExportButton filename={t("dashboard.exportFile")} getData={getExport} />
+            </Can>
+          </>
+        }
+      />
 
       {stats.isPending ? (
         <KpiGridSkeleton />

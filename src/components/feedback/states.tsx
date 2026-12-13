@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isServiceError } from "@/lib/service-error";
 import { cn } from "@/lib/utils";
+import { DetailShape } from "./detail-shape";
 
 /**
  * Loading, empty, error and no-access states (§H: every page shows all of
@@ -30,8 +31,8 @@ function StateFrame({
     <div className={cn("flex flex-col items-center gap-3 px-4 py-14 text-center", className)}>
       <span
         className={cn(
-          "grid size-11 place-items-center rounded-full",
-          tone === "danger" ? "bg-danger-soft text-destructive" : "bg-muted text-muted-foreground",
+          "grid size-12 place-items-center rounded-full",
+          tone === "danger" ? "bg-danger-soft text-destructive" : "bg-accent text-primary",
         )}
       >
         <Icon aria-hidden className="size-5" />
@@ -132,7 +133,7 @@ export function TableSkeleton({ rows = 8, columns = 5 }: { rows?: number; column
   return (
     <div className="flex flex-col" aria-hidden>
       {Array.from({ length: rows }, (_, r) => (
-        <div key={r} className="flex h-10 items-center gap-4 border-b px-3 last:border-0">
+        <div key={r} className="flex h-12 items-center gap-4 border-b px-3 last:border-0">
           {Array.from({ length: columns }, (_, c) => (
             <Skeleton key={c} className={cn("h-3.5", c === 0 ? "w-40" : "flex-1")} />
           ))}
@@ -144,19 +145,6 @@ export function TableSkeleton({ rows = 8, columns = 5 }: { rows?: number; column
 
 /** Skeleton shaped like a detail page: header + key/value cards. */
 export function DetailSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-9 w-72" />
-        <Skeleton className="h-4 w-48" />
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-40 rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-72 rounded-xl" />
-    </div>
-  );
+  // Same shape as food's detail page (design_plan.md X6b).
+  return <DetailShape />;
 }

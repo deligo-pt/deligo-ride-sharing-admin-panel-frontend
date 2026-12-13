@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Can } from "@/components/session/permissions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageBanner } from "@/components/page/page-banner";
 import { RatesTab } from "./rates-tab";
 import { SettlementsTab } from "./settlements-tab";
 
@@ -20,15 +21,18 @@ export function CommissionView() {
   const t = useTranslations("commission");
   const [tab, setTab] = useQueryState(
     "tab",
-    parseAsStringLiteral(TABS).withDefault("settlements").withOptions({ history: "replace", clearOnDefault: true }),
+    parseAsStringLiteral(TABS)
+      .withDefault("settlements")
+      .withOptions({ history: "replace", clearOnDefault: true }),
   );
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-page-title">{t("title")}</h1>
-        <p className="text-dense text-muted-foreground">{t("subtitle")}</p>
-      </div>
-      <Can module="commission" action="edit" fallback={<p className="text-caption">{t("readOnly")}</p>}>
+      <PageBanner title={t("title")} subtitle={t("subtitle")} />
+      <Can
+        module="commission"
+        action="edit"
+        fallback={<p className="text-caption">{t("readOnly")}</p>}
+      >
         {null}
       </Can>
       <Tabs value={tab} onValueChange={(next) => setTab(next as (typeof TABS)[number])}>

@@ -22,53 +22,97 @@
     "no": "No",
     "noResults": "No results.",
     "notAvailable": "—",
+    "refresh": "Refresh",
     "reset": "Reset",
     "retry": "Try again",
     "save": "Save",
     "search": "Search",
+    "showing": "{shown} of {total}",
     "status": "Status",
     "view": "View",
+    "viewDetails": "View details",
     "yes": "Yes"
   },
   "nav": {
     "groups": {
-      "overview": "Overview",
-      "people": "People",
-      "operations": "Operations",
-      "finance": "Finance",
-      "growth": "Growth",
-      "system": "System"
+      "dashboard": "Dashboard",
+      "fleet": "Fleet Managers",
+      "customers": "Customers",
+      "drivers": "Drivers",
+      "vehicles": "Vehicles",
+      "rides": "Rides Management",
+      "payments": "Payments & Earnings",
+      "promotions": "Promotions & Coupons",
+      "admins": "Admin Management",
+      "support": "Support & Communication",
+      "reports": "Reports",
+      "settings": "Settings"
+    },
+    "menu": {
+      "dashboard": "Dashboard",
+      "fleet": "All Fleet Managers",
+      "fleetActive": "Active Fleet Managers",
+      "fleetRequests": "Pending Approvals",
+      "fleetSuspended": "Suspended / Blocked Fleet Managers",
+      "customers": "All Customers",
+      "customersActive": "Active Customers",
+      "customersBlocked": "Blocked Customers",
+      "drivers": "All Drivers",
+      "driversActive": "Active Drivers",
+      "driverRequests": "Pending Approvals",
+      "documents": "Pending Documents",
+      "driversSuspended": "Suspended Drivers",
+      "live": "Live Driver Tracking",
+      "vehicles": "All Vehicles",
+      "vehiclesPending": "Pending Approvals",
+      "vehiclesSuspended": "Suspended Vehicles",
+      "rides": "All Rides",
+      "ridesScheduled": "Scheduled Rides",
+      "ridesOngoing": "Ongoing Rides",
+      "ridesCompleted": "Completed Rides",
+      "ridesCancelled": "Cancelled Rides",
+      "payments": "Transaction History",
+      "commission": "Commission & Settlements",
+      "payouts": "Driver Payouts",
+      "invoices": "Invoices & Taxes",
+      "promotions": "All Offers",
+      "pricing": "Pricing & Fares",
+      "admins": "All Admins",
+      "audit": "Activity Logs",
+      "support": "Support Tickets & SOS",
+      "notifications": "Notifications",
+      "reports": "Reports",
+      "settings": "Global Settings"
     },
     "items": {
       "dashboard": "Dashboard",
-      "live": "Live monitoring",
+      "live": "Live Driver Tracking",
       "customers": "Customers",
       "drivers": "Drivers",
-      "driverRequests": "Driver requests",
-      "fleet": "Fleet managers",
-      "fleetRequests": "Fleet manager requests",
+      "driverRequests": "Pending Driver Approvals",
+      "fleet": "Fleet Managers",
+      "fleetRequests": "Pending Fleet Manager Approvals",
       "vehicles": "Vehicles",
-      "documents": "Documents",
-      "rides": "Rides",
-      "pricing": "Pricing & fares",
-      "support": "Complaints & safety",
-      "payments": "Payments",
-      "commission": "Commission & settlements",
-      "payouts": "Driver earnings & payouts",
-      "invoices": "Invoices & tax",
-      "promotions": "Promotions",
+      "documents": "Pending Documents",
+      "rides": "Rides Management",
+      "pricing": "Pricing & Fares",
+      "support": "Support Tickets & SOS",
+      "payments": "Transaction History",
+      "commission": "Commission & Settlements",
+      "payouts": "Driver Payouts",
+      "invoices": "Invoices & Taxes",
+      "promotions": "Promotions & Coupons",
       "notifications": "Notifications",
-      "reports": "Reports & analytics",
-      "admins": "Admin users & roles",
-      "audit": "Audit logs",
-      "settings": "Settings & GDPR"
+      "reports": "Reports",
+      "admins": "Admin Management",
+      "audit": "Activity Logs",
+      "settings": "Global Settings"
     }
   },
   "shell": {
     "skipToContent": "Skip to content",
     "mainMenu": "Main menu",
     "openMenu": "Open menu",
-    "breadcrumb": "Breadcrumb",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "search": "Search…",
@@ -77,8 +121,6 @@
     "searchDescription": "Jump to a module",
     "searchPlaceholder": "Search modules…",
     "language": "Language",
-    "lightMode": "Switch to light mode",
-    "darkMode": "Switch to dark mode",
     "notifications": "Notifications",
     "notificationsLabel": "Notifications ({count} new)",
     "newCount": "{count} new",
@@ -93,7 +135,10 @@
       "payouts": "Weekly payout batch ready to approve"
     },
     "sampleData": "Sample data",
-    "sampleDataHint": "This page still shows sample data — it isn't connected to the API yet. Customers, drivers, fleet managers, vehicles and documents are live."
+    "sampleDataHint": "This page still shows sample data — it isn't connected to the API yet. Customers, drivers, fleet managers, vehicles and documents are live.",
+    "searchMenu": "Search menu…",
+    "sos": "Emergency SOS — support tickets & safety",
+    "footer": "© {year} <em>Ride Admin</em> Dashboard"
   },
   "roles": {
     "SUPER_ADMIN": "Super Admin",
@@ -233,10 +278,52 @@
     "home": "Go to the dashboard"
   },
   "dashboard": {
-    "subtitle": "An overview of the whole operation.",
-    "subtitlePeriod": "Showing {from} – {to}. Live counts (ongoing, scheduled, pending) are always right now.",
-    "period": "Period",
-    "exportFile": "dashboard",
+    "alerts": {
+      "title": "Operational alerts",
+      "description": "Most urgent first",
+      "critical": "{count} critical",
+      "emptyTitle": "All clear",
+      "emptyBody": "No incidents or problems need attention right now.",
+      "SOS_ACTIVE": "{count, plural, one {SOS in progress — ride {ref}} other {# SOS alerts in progress}}",
+      "STALE_LOCATIONS": "{count, plural, one {# live ride without a recent location} other {# live rides without a recent location}}",
+      "PAYOUTS_FAILED": "{count, plural, one {# payout failed} other {# payouts failed}}",
+      "DOCUMENTS_PENDING": "{count, plural, one {# document waiting for review} other {# documents waiting for review}}",
+      "DOCUMENTS_EXPIRING": "{count, plural, one {# document expires within 30 days} other {# documents expire within 30 days}}",
+      "FLEET_PENDING": "{count, plural, one {# fleet manager waiting for approval} other {# fleet managers waiting for approval}}",
+      "VEHICLES_PENDING": "{count, plural, one {# vehicle waiting for approval} other {# vehicles waiting for approval}}",
+      "INVOICES_FAILED": "{count, plural, one {# invoice failed to issue} other {# invoices failed to issue}}"
+    },
+    "approvals": {
+      "title": "Pending approvals",
+      "description": "Waiting for someone on the team",
+      "emptyTitle": "Nothing to approve",
+      "emptyBody": "Every request has been reviewed.",
+      "drivers": "{count, plural, one {# driver waiting for verification} other {# drivers waiting for verification}}"
+    },
+    "charts": {
+      "rides": "rides",
+      "completed": "Completed",
+      "cancelled": "Cancelled or expired",
+      "revenue": "Revenue",
+      "commission": "Commission",
+      "ridesTitle": "Rides over time",
+      "ridesDescription": "Completed versus cancelled",
+      "ridesLabel": "Rides over time: {completed} completed and {cancelled} cancelled or expired in this period",
+      "revenueTitle": "Revenue and commission",
+      "revenueDescription": "What riders paid and what the platform kept",
+      "revenueLabel": "Revenue and commission over time for this period",
+      "categoryTitle": "Rides by category",
+      "categoryDescription": "Economy, Comfort and Premium",
+      "categoryLabel": "Share of rides by category for this period",
+      "emptyTitle": "No rides in this period",
+      "emptyBody": "Choose another period to see the trend."
+    },
+    "delta": {
+      "vsPrevious": "vs previous period",
+      "up": "Up {percent} versus the previous period",
+      "down": "Down {percent} versus the previous period",
+      "same": "Same as the previous period"
+    },
     "export": {
       "period": "Period",
       "rides": "Rides",
@@ -245,18 +332,8 @@
       "revenue": "Revenue (€)",
       "commission": "Commission (€)"
     },
-    "delta": {
-      "vsPrevious": "vs previous period",
-      "up": "Up {percent} versus the previous period",
-      "down": "Down {percent} versus the previous period",
-      "same": "Same as the previous period"
-    },
-    "sections": {
-      "people": "People and fleets",
-      "rides": "Rides",
-      "money": "Money",
-      "attention": "Support"
-    },
+    "exportFile": "dashboard",
+    "hello": "Hello, {name}",
     "kpi": {
       "customers": {
         "label": "Customers",
@@ -319,46 +396,7 @@
         "sub": "SOS alerts in progress"
       }
     },
-    "charts": {
-      "rides": "rides",
-      "completed": "Completed",
-      "cancelled": "Cancelled or expired",
-      "revenue": "Revenue",
-      "commission": "Commission",
-      "ridesTitle": "Rides over time",
-      "ridesDescription": "Completed versus cancelled",
-      "ridesLabel": "Rides over time: {completed} completed and {cancelled} cancelled or expired in this period",
-      "revenueTitle": "Revenue and commission",
-      "revenueDescription": "What riders paid and what the platform kept",
-      "revenueLabel": "Revenue and commission over time for this period",
-      "categoryTitle": "Rides by category",
-      "categoryDescription": "Economy, Comfort and Premium",
-      "categoryLabel": "Share of rides by category for this period",
-      "emptyTitle": "No rides in this period",
-      "emptyBody": "Choose another period to see the trend."
-    },
-    "approvals": {
-      "title": "Pending approvals",
-      "description": "Waiting for someone on the team",
-      "emptyTitle": "Nothing to approve",
-      "emptyBody": "Every request has been reviewed.",
-      "drivers": "{count, plural, one {# driver waiting for verification} other {# drivers waiting for verification}}"
-    },
-    "alerts": {
-      "title": "Operational alerts",
-      "description": "Most urgent first",
-      "critical": "{count} critical",
-      "emptyTitle": "All clear",
-      "emptyBody": "No incidents or problems need attention right now.",
-      "SOS_ACTIVE": "{count, plural, one {SOS in progress — ride {ref}} other {# SOS alerts in progress}}",
-      "STALE_LOCATIONS": "{count, plural, one {# live ride without a recent location} other {# live rides without a recent location}}",
-      "PAYOUTS_FAILED": "{count, plural, one {# payout failed} other {# payouts failed}}",
-      "DOCUMENTS_PENDING": "{count, plural, one {# document waiting for review} other {# documents waiting for review}}",
-      "DOCUMENTS_EXPIRING": "{count, plural, one {# document expires within 30 days} other {# documents expire within 30 days}}",
-      "FLEET_PENDING": "{count, plural, one {# fleet manager waiting for approval} other {# fleet managers waiting for approval}}",
-      "VEHICLES_PENDING": "{count, plural, one {# vehicle waiting for approval} other {# vehicles waiting for approval}}",
-      "INVOICES_FAILED": "{count, plural, one {# invoice failed to issue} other {# invoices failed to issue}}"
-    },
+    "period": "Period",
     "recentRides": {
       "title": "Recent rides",
       "description": "The latest bookings, live and finished",
@@ -374,6 +412,12 @@
         "DRIVER": "Driver",
         "FLEET": "Fleet"
       }
+    },
+    "sections": {
+      "people": "People and fleets",
+      "rides": "Rides",
+      "money": "Money",
+      "attention": "Support"
     },
     "shortcuts": {
       "title": "Shortcuts",
@@ -393,10 +437,12 @@
         "label": "Send announcement",
         "hint": "Notify customers or drivers"
       }
-    }
+    },
+    "subtitle": "An overview of the whole operation.",
+    "subtitlePeriod": "Showing {from} – {to}. Live counts (ongoing, scheduled, pending) are always right now."
   },
   "live": {
-    "title": "Live monitoring",
+    "title": "Live Driver Tracking",
     "subtitle": "Active rides and available drivers, refreshed every 5 seconds.",
     "updated": "Updated",
     "connectionLost": "Connection lost. Showing the last known positions; retrying every 5 seconds.",
@@ -774,7 +820,7 @@
     }
   },
   "pricing": {
-    "title": "Pricing & fares",
+    "title": "Pricing & Fares",
     "subtitle": "The fares in force per ride category, zone surcharges and every earlier version.",
     "readOnly": "You can view the fares but not change them.",
     "notRecalculated": "A new fare applies from its start date. Rides already completed are never recalculated.",
@@ -865,7 +911,7 @@
       "editDraft": "Edit draft",
       "withdraw": "Withdraw",
       "withdrawTitle": "Withdraw {category} version {n}?",
-      "withdrawBody": "It will never take effect. The reason is saved in the audit log.",
+      "withdrawBody": "It will never take effect. The reason is saved in the activity logs.",
       "withdrawn": "{category} version {n} withdrawn."
     },
     "diff": {
@@ -974,8 +1020,8 @@
       "firstVersion": "There is no earlier version.",
       "publish": "Publish",
       "confirmTitle": "Publish the new {category} fare?",
-      "confirmNow": "It takes effect immediately. Say why; it is saved in the audit log.",
-      "confirmLater": "It is scheduled for {date}. Say why; it is saved in the audit log.",
+      "confirmNow": "It takes effect immediately. Say why; it is saved in the activity logs.",
+      "confirmLater": "It is scheduled for {date}. Say why; it is saved in the activity logs.",
       "publishedNow": "{category} version {n} is now in force.",
       "publishedLater": "{category} version {n} is scheduled for {date}.",
       "dateInPast": "Choose a date and time that are not in the past."
@@ -983,7 +1029,7 @@
   },
   "support": {},
   "payments": {
-    "title": "Payments",
+    "title": "Transaction History",
     "subtitle": "Every transaction, refunds, payment methods and the match with the gateway's files.",
     "readOnly": "You can view payments. Refunds and reconciliation are done by the Finance team.",
     "tabs": {
@@ -1159,7 +1205,7 @@
     }
   },
   "commission": {
-    "title": "Commission & settlements",
+    "title": "Commission & Settlements",
     "subtitle": "The commission the platform keeps per ride category, and the weekly settlements paid to drivers and fleets.",
     "readOnly": "You can view commission and settlements. Changing rates and adjusting settlements is done by the Finance team.",
     "tabs": {
@@ -1388,11 +1434,8 @@
   "settings": {},
   "data": {
     "rowsPerPage": "Rows per page",
-    "range": "{from}–{to} of {total}",
-    "firstPage": "First page",
     "previousPage": "Previous page",
     "nextPage": "Next page",
-    "lastPage": "Last page",
     "page": "Page {page} of {pages}",
     "columns": "Columns",
     "selectAll": "Select all on this page",
@@ -1401,7 +1444,11 @@
     "clearSelection": "Clear selection",
     "rowActions": "Row actions",
     "sortBy": "Sort by {column}",
-    "updating": "Updating…"
+    "updating": "Updating…",
+    "pageOf": "Page <b>{page}</b> of {pages}",
+    "perPage": "{size} / page",
+    "pages": "Pages",
+    "goToPage": "Page {page}"
   },
   "dates": {
     "any": "Any date",
@@ -1434,7 +1481,7 @@
   },
   "dialogs": {
     "reasonLabel": "Reason",
-    "reasonPlaceholder": "Explain why — it is saved in the audit log.",
+    "reasonPlaceholder": "Explain why — it is saved in the activity logs.",
     "reasonCount": "{count}/{min} characters minimum",
     "reasonTooShort": "Write at least {min} characters.",
     "working": "Working…"
@@ -1777,7 +1824,10 @@
       "expiresIn": "Link valid for about {seconds} s",
       "imageAlt": "{name}",
       "imageFailed": "The image didn't load. The link may have expired.",
-      "privacy": "Private file. Don't share or save this link."
+      "privacy": "Private file. Don't share or save this link.",
+      "view": "View",
+      "privateTile": "Private file — click to view",
+      "pdfTile": "PDF document — click to open"
     },
     "error": {
       "conflict": "This changed in the meantime or isn't allowed now. Reload and check.",
@@ -1808,9 +1858,6 @@
       "review": "Review",
       "noExpiry": "Expiry not recorded",
       "expires": "Expires {date}",
-      "page": "Page {page} of {pages}",
-      "prev": "Previous",
-      "next": "Next",
       "panel": {
         "company": "Company",
         "contact": "Contact person",
@@ -1822,7 +1869,9 @@
         "docExpires": "expires {date}",
         "filesHint": "If a file doesn't open, the file storage isn't serving it yet.",
         "apiGap": "The API doesn't give admins this operator's address, bank details or signature.",
-        "submittedAt": "Submitted {date}"
+        "submittedAt": "Submitted {date}",
+        "back": "Back to Pending Approvals",
+        "notFound": "This application is no longer waiting for a decision."
       },
       "field": {
         "legalName": "Legal company name",
@@ -1899,13 +1948,10 @@
       },
       "review": "Review",
       "open": "Open",
-      "notSent": "Not sent yet",
-      "page": "Page {page} of {pages} · {total} in total",
-      "prev": "Previous",
-      "next": "Next"
+      "notSent": "Not sent yet"
     },
     "registration": {
-      "back": "Back to driver requests",
+      "back": "Back to Pending Approvals",
       "notFound": "This registration was not found.",
       "subtitle": "Registration {id}",
       "identityLocked": "Identity locked",
@@ -1918,7 +1964,9 @@
         "done": "Done",
         "now": "Now",
         "later": "Later",
-        "docsCount": "{verified} of 5 verified"
+        "docsCount": "{verified} of 5 verified",
+        "next": "Next step",
+        "allDone": "Nothing left to do — KYC is approved."
       },
       "outOfOrder": "KYC was approved before this registration was completed. Check the documents, then complete the registration.",
       "notSubmitted": "This registration hasn't been submitted yet. The driver is still filling it in, so there is nothing to decide.",
@@ -2054,9 +2102,6 @@
       "expired": "Expired",
       "open": "Go to registration",
       "noRegistration": "No registration yet",
-      "page": "Page {page} of {pages} · {total} in total",
-      "prev": "Previous",
-      "next": "Next",
       "navCount": "{count} waiting"
     },
     "block": {
@@ -2073,13 +2118,21 @@
     },
     "requests": {
       "driversBody": "Drivers who sent their registration. Check the documents, complete the registration, then decide KYC — in that order.",
-      "fleetBody": "TVDE operators who sent their registration. Check the company and documents, record the IMT licence expiry, then approve or reject."
+      "fleetBody": "TVDE operators who sent their registration. Check the company and documents, record the IMT licence expiry, then approve or reject.",
+      "documentsBody": "Driver documents waiting for a check, across all drivers."
+    },
+    "search": {
+      "drivers": "Search name, e-mail or phone",
+      "operators": "Search name, company, NIF, e-mail or phone",
+      "documents": "Search driver or document",
+      "noMatch": "Nothing matches “{q}”.",
+      "capped": "Showing the first {shown} of {total}. Search covers these {shown} only."
     }
   },
   "people": {
     "drivers": {
       "title": "Drivers",
-      "body": "Every driver account, live from DeliGo. Registrations waiting for review are on Driver requests.",
+      "body": "Every driver account, live from DeliGo. Registrations waiting for review are in Drivers → Pending Approvals.",
       "search": "Search name, e-mail, phone, licence or plate",
       "status": "Account",
       "kyc": "KYC",
@@ -2087,12 +2140,9 @@
       "any": "All",
       "onlineYes": "Online",
       "onlineNo": "Offline",
-      "refresh": "Refresh",
       "loadFailed": "Couldn't load the drivers.",
-      "retry": "Try again",
       "empty": "No drivers yet.",
       "noMatch": "No driver matches these filters.",
-      "clear": "Clear filters",
       "count": "{shown} of {total} drivers",
       "col": {
         "driver": "Driver",
@@ -2109,10 +2159,7 @@
       "noVehicle": "No vehicle",
       "noLicence": "—",
       "openRegistration": "Open registration",
-      "noRegistration": "No registration",
-      "page": "Page {page} of {pages}",
-      "prev": "Previous",
-      "next": "Next"
+      "noRegistration": "No registration"
     },
     "driver": {
       "back": "Back to drivers",
@@ -2174,12 +2221,9 @@
       "search": "Search name, e-mail, phone or address",
       "status": "Account",
       "any": "All",
-      "refresh": "Refresh",
       "loadFailed": "Couldn't load the customers.",
-      "retry": "Try again",
       "empty": "No customers yet.",
       "noMatch": "No customer matches these filters.",
-      "clear": "Clear filters",
       "count": "{shown} of {total} customers",
       "col": {
         "customer": "Customer",
@@ -2189,10 +2233,7 @@
         "address": "Home address"
       },
       "noRating": "New",
-      "noAddress": "—",
-      "page": "Page {page} of {pages}",
-      "prev": "Previous",
-      "next": "Next"
+      "noAddress": "—"
     },
     "customer": {
       "back": "Back to customers",
@@ -2216,8 +2257,8 @@
       "viewOnly": "View only: the API lets admins block drivers and fleet managers, not customers. Changing a customer's account status is planned for later."
     },
     "fleet": {
-      "title": "Fleet managers",
-      "body": "TVDE operators and fleet manager accounts, live from DeliGo. Applications waiting for approval are on Fleet manager requests.",
+      "title": "Fleet Managers",
+      "body": "TVDE operators and fleet manager accounts, live from DeliGo. Applications waiting for approval are in Fleet Managers → Pending Approvals.",
       "search": "Search e-mail, name or company",
       "role": "Role",
       "status": "Account",
@@ -2226,12 +2267,9 @@
         "TVDE_OPERATOR": "TVDE operator",
         "FLEET_MANAGER": "Fleet manager"
       },
-      "refresh": "Refresh",
       "loadFailed": "Couldn't load the fleet managers.",
-      "retry": "Try again",
       "empty": "No fleet managers yet.",
       "noMatch": "No fleet manager matches these filters.",
-      "clear": "Clear filters",
       "count": "{shown} of {total} fleet managers",
       "col": {
         "name": "Fleet manager",
@@ -2240,10 +2278,7 @@
         "company": "Company"
       },
       "waiting": "Waiting for approval",
-      "noCompany": "—",
-      "page": "Page {page} of {pages}",
-      "prev": "Previous",
-      "next": "Next"
+      "noCompany": "—"
     },
     "fleetManager": {
       "back": "Back to fleet managers",
@@ -2260,8 +2295,8 @@
       },
       "company": {
         "title": "Company",
-        "waiting": "This operator is waiting for approval. Review the company and documents on Fleet manager requests.",
-        "review": "Open Fleet manager requests",
+        "waiting": "This operator is waiting for approval. Review the company and documents in Fleet Managers → Pending Approvals.",
+        "review": "Open Pending Approvals",
         "apiGap": "The API doesn't give admins the company details of an operator once the application has left the queue.",
         "legalName": "Legal company name",
         "tradingName": "Commercial name",
@@ -2278,12 +2313,9 @@
       "search": "Search plate, make, model or driver",
       "status": "Status",
       "any": "All",
-      "refresh": "Refresh",
       "loadFailed": "Couldn't load the vehicles.",
-      "retry": "Try again",
       "empty": "No vehicles yet.",
       "noMatch": "No vehicle matches these filters.",
-      "clear": "Clear filters",
       "count": "{shown} of {total} vehicles",
       "col": {
         "vehicle": "Vehicle",
@@ -2297,10 +2329,7 @@
       "operator": "TVDE operator",
       "noOwner": "—",
       "noDate": "Not given",
-      "expired": "Expired",
-      "page": "Page {page} of {pages}",
-      "prev": "Previous",
-      "next": "Next"
+      "expired": "Expired"
     },
     "vehicle": {
       "back": "Back to vehicles",

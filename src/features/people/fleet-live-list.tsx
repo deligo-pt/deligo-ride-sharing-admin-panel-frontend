@@ -1,14 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw, Search, X } from "lucide-react";
+import { Building2, CircleCheck, Settings2, UserRound, UserCog } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
-import { InlineAlert } from "@/components/feedback/inline-alert";
+import { EmptyState, ErrorState } from "@/components/feedback/states";
+import {
+  ListCard,
+  ListToolbar,
+  TableRowsSkeleton,
+  useClientPaging,
+  useMenuTitle,
+} from "@/components/page/list-parts";
+import { PageBanner } from "@/components/page/page-banner";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -25,22 +30,34 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { operatorQueueKey } from "@/features/reviews/operator-review-card";
 import { Link } from "@/i18n/navigation";
 import { ACCOUNT_STATUSES } from "@/lib/api/review-types";
 import type { PlatformUser } from "@/services/people";
-import { FLEET_ROLES, fleetHref, useFleetAccounts, useWaitingOperators } from "./fleet-data";
+import {
+  FLEET_ROLES,
+  fleetHref,
+  fleetKey,
+  useFleetAccounts,
+  useWaitingOperators,
+} from "./fleet-data";
+import { PersonRowMenu } from "./person-row-menu";
+import { useUrlFilter } from "./use-url-filter";
 
-const PAGE_SIZE = 20;
 const ALL = "ALL";
 
-/** Fleet accounts from the real API (admin_plan.md R13); search / filters run here. */
+/**
+ * Fleet accounts from the real API (admin_plan.md R13); search / filters run
+ * here. Deligo Food layout (design_plan.md X5). Only TVDE operators can be
+ * blocked, as on the detail page.
+ */
 export function FleetLiveList() {
   const t = useTranslations("people.fleet");
+  const tCommon = useTranslations("common");
   const tStatus = useTranslations("status");
   const [search, setSearch] = useState("");
   const [role, setRole] = useState<string>(ALL);
-  const [account, setAccount] = useState<string>(ALL);
-  const [page, setPage] = useState(1);
+  const [account, setAccount] = useUrlFilter("account", ALL, () => undefined);
   const query = useFleetAccounts();
   const waiting = useWaitingOperators();
 
@@ -62,20 +79,17 @@ export function FleetLiveList() {
     });
   }, [query.data, waiting.data, search, role, account]);
 
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const filtering = !!search || role !== ALL || account !== ALL;
-  const reset = (apply: () => void) => {
-    apply();
-    setPage(1);
+  const paging = useClientPaging(filtered.length, `${search}|${role}|${account}`);
+  const rows = paging.pageOf(filtered);
+  const reset = (apply: () => void) => apply();
+  const clear = () => {
+    setSearch("");
+    setRole(ALL);
+    setAccount(ALL);
   };
-  const clear = () =>
-    reset(() => {
-      setSearch("");
-      setRole(ALL);
-      setAccount(ALL);
-    });
+  const refresh = () => void Promise.all([query.refetch(), waiting.refetch()]);
+  const title = useMenuTitle() ?? t("title");
 
   const filterSelect = (
     label: string,
@@ -102,7 +116,10 @@ export function FleetLiveList() {
     u.role === "TVDE_OPERATOR" || u.role === "FLEET_MANAGER" ? t(`roles.${u.role}`) : u.role;
   const Name = ({ u }: { u: PlatformUser }) => (
     <div className="min-w-0">
-      <Link href={fleetHref(u.id)} className="block truncate font-medium hover:underline">
+      <Link
+        href={fleetHref(u.id)}
+        className="block truncate font-medium hover:text-primary hover:underline"
+      >
         {u.name}
       </Link>
       <div className="text-muted-foreground truncate text-xs">
@@ -125,44 +142,31 @@ export function FleetLiveList() {
     );
   };
 
+  const Menu = ({ u }: { u: PlatformUser }) => (
+    <PersonRowMenu
+      userId={u.id}
+      name={company(u) || u.name}
+      accountStatus={u.accountStatus}
+      viewHref={fleetHref(u.id)}
+      module="fleet"
+      invalidate={[fleetKey, operatorQueueKey]}
+      canBlock={u.role === "TVDE_OPERATOR"}
+    />
+  );
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-page-title">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("body")}</p>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-muted-foreground text-sm font-normal">
-            {query.data ? t("count", { shown: filtered.length, total: query.data.length }) : " "}
-          </CardTitle>
-          <CardAction>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("refresh")}
-              onClick={() => void Promise.all([query.refetch(), waiting.refetch()])}
-              disabled={query.isFetching}
-            >
-              <RefreshCw aria-hidden className={query.isFetching ? "animate-spin" : undefined} />
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="relative sm:w-80">
-              <Search
-                aria-hidden
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-              />
-              <Input
-                value={search}
-                onChange={(e) => reset(() => setSearch(e.target.value))}
-                placeholder={t("search")}
-                aria-label={t("search")}
-                className="pl-8"
-              />
-            </div>
+    <div className="flex flex-col gap-5">
+      <PageBanner title={title} subtitle={t("body")} />
+      <ListToolbar
+        search={search}
+        onSearch={setSearch}
+        placeholder={t("search")}
+        onRefresh={refresh}
+        refreshing={query.isFetching}
+        hasFilters={filtering}
+        onClear={clear}
+        filters={
+          <>
             {filterSelect(
               t("role"),
               role,
@@ -175,111 +179,103 @@ export function FleetLiveList() {
               setAccount,
               ACCOUNT_STATUSES.map((s) => ({ value: s, label: tStatus(`userAccount.${s}`) })),
             )}
-            {filtering && (
-              <Button variant="ghost" size="sm" onClick={clear}>
-                <X aria-hidden />
-                {t("clear")}
-              </Button>
-            )}
-          </div>
-
-          {query.isPending ? (
-            <div className="flex flex-col gap-2" aria-busy>
-              {Array.from({ length: 4 }, (_, i) => (
-                <Skeleton key={i} className="h-12 w-full" />
-              ))}
-            </div>
-          ) : query.isError ? (
-            <InlineAlert tone="danger">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span>{t("loadFailed")}</span>
-                <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-                  {t("retry")}
-                </Button>
-              </div>
-            </InlineAlert>
-          ) : rows.length === 0 ? (
-            <div className="text-muted-foreground flex flex-col items-center gap-2 py-10 text-sm">
-              {filtering ? t("noMatch") : t("empty")}
-              {filtering && (
-                <Button variant="outline" size="sm" onClick={clear}>
-                  {t("clear")}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="max-md:hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("col.name")}</TableHead>
-                      <TableHead>{t("col.role")}</TableHead>
-                      <TableHead>{t("col.account")}</TableHead>
-                      <TableHead>{t("col.company")}</TableHead>
+          </>
+        }
+      />
+      <ListCard
+        caption={
+          query.data ? t("count", { shown: filtered.length, total: query.data.length }) : undefined
+        }
+        footer={rows.length > 0 ? paging.footer : null}
+      >
+        {query.isPending ? (
+          <TableRowsSkeleton />
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={refresh} title={t("loadFailed")} />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            filtered={filtering}
+            onClearFilters={clear}
+            title={filtering ? t("noMatch") : t("empty")}
+          />
+        ) : (
+          <>
+            <div className="max-md:hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-12 text-center">#</TableHead>
+                    <TableHead>
+                      <UserRound aria-hidden />
+                      {t("col.name")}
+                    </TableHead>
+                    <TableHead>
+                      <UserCog aria-hidden />
+                      {t("col.role")}
+                    </TableHead>
+                    <TableHead>
+                      <CircleCheck aria-hidden />
+                      {t("col.account")}
+                    </TableHead>
+                    <TableHead>
+                      <Building2 aria-hidden />
+                      {t("col.company")}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <Settings2 aria-hidden />
+                      {tCommon("actions")}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((u, index) => (
+                    <TableRow key={u.id}>
+                      <TableCell className="text-center text-muted-foreground tabular-nums">
+                        {paging.number(index)}
+                      </TableCell>
+                      <TableCell className="max-w-80">
+                        <Name u={u} />
+                      </TableCell>
+                      <TableCell>{roleLabel(u)}</TableCell>
+                      <TableCell>
+                        <StatusBadge kind="userAccount" value={u.accountStatus} />
+                      </TableCell>
+                      <TableCell className="max-w-72">
+                        <Company u={u} />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Menu u={u} />
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.map((u) => (
-                      <TableRow key={u.id}>
-                        <TableCell className="max-w-80">
-                          <Name u={u} />
-                        </TableCell>
-                        <TableCell>{roleLabel(u)}</TableCell>
-                        <TableCell>
-                          <StatusBadge kind="userAccount" value={u.accountStatus} />
-                        </TableCell>
-                        <TableCell className="max-w-72">
-                          <Company u={u} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              <ul className="flex flex-col gap-2 md:hidden">
-                {rows.map((u) => (
-                  <li key={u.id} className="flex flex-col gap-2 rounded-lg border p-3">
-                    <div className="flex items-start justify-between gap-2">
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <ul className="flex flex-col divide-y md:hidden">
+              {rows.map((u, index) => (
+                <li key={u.id} className="flex flex-col gap-2 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 gap-2">
+                      <span className="text-sm text-muted-foreground tabular-nums">
+                        {paging.number(index)}
+                      </span>
                       <Name u={u} />
+                    </div>
+                    <div className="flex items-center gap-1">
                       <StatusBadge kind="userAccount" value={u.accountStatus} />
+                      <Menu u={u} />
                     </div>
-                    <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                      <span>{roleLabel(u)}</span>
-                      {company(u) && <Company u={u} />}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              {pages > 1 && (
-                <div className="flex items-center justify-end gap-2 text-sm">
-                  <span className="text-muted-foreground">
-                    {t("page", { page: current, pages })}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("prev")}
-                    disabled={current <= 1}
-                    onClick={() => setPage(current - 1)}
-                  >
-                    <ChevronLeft aria-hidden />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("next")}
-                    disabled={current >= pages}
-                    onClick={() => setPage(current + 1)}
-                  >
-                    <ChevronRight aria-hidden />
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span>{roleLabel(u)}</span>
+                    {company(u) && <Company u={u} />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </ListCard>
     </div>
   );
 }

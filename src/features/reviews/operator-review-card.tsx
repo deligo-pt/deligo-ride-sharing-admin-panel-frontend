@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ClipboardCheck, RefreshCw } from "lucide-react";
+import {
+  Building2,
+  CircleCheck,
+  ClipboardCheck,
+  FileBadge,
+  Hash,
+  Mail,
+  RefreshCw,
+  Send,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { StatusBadge } from "@/components/badges/status-badge";
@@ -25,12 +34,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useClientPaging } from "@/components/page/list-parts";
+import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
 import { listOperatorApplicants, type OperatorApplicant } from "@/services/registration-review";
-import { OperatorReviewSheet } from "./operator-review-sheet";
+import { operatorHref } from "./operator-review-page";
+import { QUEUE_LIMIT, QueueSearch, matchesSearch } from "./queue-search";
 
 export const operatorQueueKey = ["review", "operators"] as const;
-const PAGE_SIZE = 20;
 
 /** Trading name, else legal name, else the person, else the e-mail. */
 export const operatorTitle = (o: OperatorApplicant) =>
@@ -44,16 +55,28 @@ export const operatorTitle = (o: OperatorApplicant) =>
 export function OperatorReviewCard() {
   const t = useTranslations("review.operator");
   const format = useFormat();
-  const [page, setPage] = useState(1);
-  const [openId, setOpenId] = useState<string | null>(null);
   const query = useQuery({
-    queryKey: [...operatorQueueKey, page],
-    queryFn: () => listOperatorApplicants(page, PAGE_SIZE),
+    queryKey: [...operatorQueueKey, "all"],
+    queryFn: () => listOperatorApplicants(1, QUEUE_LIMIT),
     placeholderData: keepPreviousData,
   });
   const data = query.data;
-  // The panel keeps the item it opened with (the API has no single-operator read).
-  const open = data?.items.find((o) => o.userId === openId) ?? null;
+  const [search, setSearch] = useState("");
+  const tSearch = useTranslations("review.search");
+  const found = (data?.items ?? []).filter((o) =>
+    matchesSearch(
+      search,
+      o.name,
+      o.email,
+      o.phone,
+      o.company.tradingName,
+      o.company.legalName,
+      o.company.nif,
+      o.company.contactEmail,
+    ),
+  );
+  const paging = useClientPaging(found.length, `${search}`);
+  const rows = paging.pageOf(found);
 
   return (
     <Card>
@@ -76,7 +99,14 @@ export function OperatorReviewCard() {
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-3">
+        <QueueSearch
+          value={search}
+          onChange={setSearch}
+          placeholder={tSearch("operators")}
+          loaded={data?.items.length}
+          total={data?.total}
+        />
         {query.isPending ? (
           <div className="flex flex-col gap-2" aria-busy>
             <Skeleton className="h-12 w-full" />
@@ -91,8 +121,10 @@ export function OperatorReviewCard() {
               </Button>
             </div>
           </InlineAlert>
-        ) : data!.items.length === 0 ? (
-          <p className="text-muted-foreground py-6 text-center text-sm">{t("empty")}</p>
+        ) : rows.length === 0 ? (
+          <p className="text-muted-foreground py-6 text-center text-sm">
+            {search ? tSearch("noMatch", { q: search }) : t("empty")}
+          </p>
         ) : (
           <>
             {/* Desktop: table. Phone: one card per operator. */}
@@ -100,18 +132,40 @@ export function OperatorReviewCard() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t("col.company")}</TableHead>
-                    <TableHead>{t("col.contact")}</TableHead>
-                    <TableHead>{t("col.nif")}</TableHead>
-                    <TableHead>{t("col.licence")}</TableHead>
-                    <TableHead>{t("col.submitted")}</TableHead>
-                    <TableHead>{t("col.status")}</TableHead>
+                    <TableHead className="w-12 text-center">#</TableHead>
+                    <TableHead>
+                      <Building2 aria-hidden />
+                      {t("col.company")}
+                    </TableHead>
+                    <TableHead>
+                      <Mail aria-hidden />
+                      {t("col.contact")}
+                    </TableHead>
+                    <TableHead>
+                      <Hash aria-hidden />
+                      {t("col.nif")}
+                    </TableHead>
+                    <TableHead>
+                      <FileBadge aria-hidden />
+                      {t("col.licence")}
+                    </TableHead>
+                    <TableHead>
+                      <Send aria-hidden />
+                      {t("col.submitted")}
+                    </TableHead>
+                    <TableHead>
+                      <CircleCheck aria-hidden />
+                      {t("col.status")}
+                    </TableHead>
                     <TableHead className="w-0" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data!.items.map((o) => (
+                  {rows.map((o, index) => (
                     <TableRow key={o.userId}>
+                      <TableCell className="text-center text-muted-foreground tabular-nums">
+                        {paging.number(index)}
+                      </TableCell>
                       <TableCell>
                         <div className="font-medium">{operatorTitle(o)}</div>
                         {o.company.legalName && o.company.legalName !== operatorTitle(o) && (
@@ -140,8 +194,8 @@ export function OperatorReviewCard() {
                         <StatusBadge kind="operator" value={o.company.status} />
                       </TableCell>
                       <TableCell>
-                        <Button size="sm" onClick={() => setOpenId(o.userId)}>
-                          {t("review")}
+                        <Button size="sm" asChild>
+                          <Link href={operatorHref(o.userId)}>{t("review")}</Link>
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -150,7 +204,7 @@ export function OperatorReviewCard() {
               </Table>
             </div>
             <ul className="flex flex-col gap-2 md:hidden">
-              {data!.items.map((o) => (
+              {rows.map((o) => (
                 <li key={o.userId} className="flex flex-col gap-2 rounded-lg border p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -165,41 +219,18 @@ export function OperatorReviewCard() {
                     {t("col.nif")}: {o.company.nif || "—"} · {t("col.licence")}:{" "}
                     {o.company.imtLicenceNumber || "—"}
                   </div>
-                  <Button size="sm" onClick={() => setOpenId(o.userId)}>
-                    {t("review")}
+                  <Button size="sm" asChild>
+                    <Link href={operatorHref(o.userId)}>{t("review")}</Link>
                   </Button>
                 </li>
               ))}
             </ul>
-            {data!.totalPages > 1 && (
-              <div className="mt-3 flex items-center justify-end gap-2 text-sm">
-                <span className="text-muted-foreground">
-                  {t("page", { page: data!.page, pages: data!.totalPages })}
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("prev")}
-                  disabled={page <= 1 || query.isFetching}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  <ChevronLeft aria-hidden />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("next")}
-                  disabled={page >= data!.totalPages || query.isFetching}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  <ChevronRight aria-hidden />
-                </Button>
-              </div>
+            {paging.footer && (
+              <div className="-mx-(--card-spacing) mt-3 -mb-(--card-spacing)">{paging.footer}</div>
             )}
           </>
         )}
       </CardContent>
-      <OperatorReviewSheet operator={open} onClose={() => setOpenId(null)} />
     </Card>
   );
 }

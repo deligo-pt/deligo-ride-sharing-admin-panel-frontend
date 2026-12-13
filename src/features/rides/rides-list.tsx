@@ -23,6 +23,8 @@ import { Can, usePermission } from "@/components/session/permissions";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMenuTitle } from "@/components/page/list-parts";
+import { PageBanner } from "@/components/page/page-banner";
 import { useCustomers } from "@/hooks/queries/customers";
 import { useDrivers } from "@/hooks/queries/drivers";
 import { useFleetManagers } from "@/hooks/queries/fleet";
@@ -320,12 +322,19 @@ export function RidesList() {
             ? ["SCHEDULED"]
             : STATUSES;
 
+  const menuTitle = useMenuTitle();
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-page-title">{t("nav.items.rides")}</h1>
-        <p className="text-dense text-muted-foreground">{t("rides.subtitle")}</p>
-      </div>
+      <PageBanner
+        title={menuTitle ?? t("nav.items.rides")}
+        subtitle={t("rides.subtitle")}
+        action={
+          <Can module="rides" action="export">
+            <ExportButton filename={t("rides.exportFile")} getData={getExport} />
+          </Can>
+        }
+      />
 
       <Tabs value={tab} onValueChange={goToTab}>
         <TabsList className="max-w-full overflow-x-auto">
@@ -333,7 +342,10 @@ export function RidesList() {
             <TabsTrigger key={key} value={key}>
               {t(`rides.tabs.${key}`)}
               {counts.data && (
-                <Badge variant="neutral" className="tabular h-5 px-1.5">
+                <Badge
+                  variant="neutral"
+                  className="tabular h-5 min-w-7 rounded-full px-2 in-data-active:bg-white/25 in-data-active:text-white"
+                >
                   {f.number(counts.data[key])}
                 </Badge>
               )}
@@ -342,15 +354,7 @@ export function RidesList() {
         </TabsList>
       </Tabs>
 
-      <FilterBar
-        hasFilters={list.hasFilters}
-        onClear={list.clearFilters}
-        actions={
-          <Can module="rides" action="export">
-            <ExportButton filename={t("rides.exportFile")} getData={getExport} />
-          </Can>
-        }
-      >
+      <FilterBar hasFilters={list.hasFilters} onClear={list.clearFilters}>
         <SearchInput
           value={q}
           onChange={(v) => list.setFilters({ q: v })}
@@ -428,7 +432,7 @@ export function RidesList() {
         onPageChange={(p) => list.set({ page: p })}
         onPageSizeChange={(s) => list.set({ size: s, page: null })}
         getRowId={(r) => r.id}
-        onOpenRow={(r) => router.push(`/rides/${r.id}`)}
+        rowHref={(r) => `/rides/${r.id}`}
         filtered={list.hasFilters}
         onClearFilters={list.clearFilters}
         emptyTitle={t(`rides.empty.${tab}`)}

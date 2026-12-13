@@ -3,7 +3,6 @@ import { BadgeCheck, Radar, WalletCards } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
 import { Logo } from "@/components/shell/logo";
-import { ThemeToggle } from "@/components/shell/theme-toggle";
 
 /**
  * Sign-in pages (P6): no shell. Brand panel on the left from 1024 px; the
@@ -46,7 +45,6 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
           <Logo className="lg:invisible" />
           <div className="flex items-center gap-1">
             <LanguageSwitcher />
-            <ThemeToggle />
           </div>
         </header>
         <main

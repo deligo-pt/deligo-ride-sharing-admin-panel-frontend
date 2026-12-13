@@ -71,7 +71,7 @@ type Kpi = {
 };
 
 const TONE_ICON: Record<Tone, string> = {
-  default: "bg-accent text-accent-foreground",
+  default: "bg-brand-50 text-primary",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-destructive",
 };
@@ -136,12 +136,12 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
         <p className="text-dense font-medium text-muted-foreground">{t(`${kpi.id}.label`)}</p>
         <span
           aria-hidden
-          className={cn("grid size-8 shrink-0 place-items-center rounded-lg", TONE_ICON[tone])}
+          className={cn("grid size-10 shrink-0 place-items-center rounded-full", TONE_ICON[tone])}
         >
-          <kpi.icon className="size-4" />
+          <kpi.icon className="size-5" />
         </span>
       </div>
-      <p className="tabular text-3xl font-bold tracking-tight">{kpi.value}</p>
+      <p className="tabular text-3xl font-bold tracking-tight text-gray-900">{kpi.value}</p>
       <div className="text-caption flex min-h-4 flex-wrap items-center gap-x-2 gap-y-0.5">
         {kpi.delta && <Delta {...kpi.delta} />}
         {kpi.sub && <span>{kpi.sub}</span>}

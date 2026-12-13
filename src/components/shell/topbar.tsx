@@ -1,22 +1,28 @@
-import { Breadcrumbs } from "./breadcrumbs";
 import { CommandPalette } from "./command-palette";
 import { LanguageSwitcher } from "./language-switcher";
+import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { NotificationsBell } from "./notifications-bell";
 import { SampleDataBadge } from "./sample-data-badge";
-import { ThemeToggle } from "./theme-toggle";
+import { SosButton } from "./sos-button";
 import { UserMenu } from "./user-menu";
 
+/**
+ * White top bar like the Deligo Food panels (design_plan.md X1): language,
+ * red SOS, notifications and the account menu on the right. On phones the
+ * menu button and the DeliGo mark sit on the left; search is in the sidebar
+ * (desktop) or behind the search icon (phone).
+ */
 export function Topbar() {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 sm:gap-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card px-4 sm:gap-3 sm:px-6">
       <MobileNav />
-      <Breadcrumbs />
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+      <Logo compact className="lg:hidden" />
+      <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
         <SampleDataBadge />
-        <CommandPalette />
+        <CommandPalette className="lg:hidden" />
         <LanguageSwitcher />
-        <ThemeToggle />
+        <SosButton />
         <NotificationsBell />
         <UserMenu />
       </div>

@@ -7,7 +7,6 @@ import {
   ChartColumn,
   CreditCard,
   FileCheck2,
-  Gauge,
   History,
   IdCard,
   LayoutDashboard,
@@ -17,24 +16,22 @@ import {
   Percent,
   ReceiptText,
   Route,
-  Rocket,
   Settings,
-  SlidersHorizontal,
   ShieldCheck,
   Tag,
   TicketPercent,
   UserCheck,
   Users,
-  UsersRound,
   Wallet,
-  Workflow,
 } from "lucide-react";
 
 /**
- * The admin menu — single source for the sidebar, the mobile drawer, the
- * breadcrumbs and the ⌘K command palette. Order = order on screen.
+ * The admin menu — single source for the sidebar, the mobile drawer and the
+ * ⌘K command palette. Order = order on screen. Groups, order and wording
+ * follow Deligo Food's admin menu (design_plan.md D.1, X2).
  *
- * Labels live in messages: `nav.groups.<group key>` and `nav.items.<key>`.
+ * Labels live in messages: `nav.groups.<group key>`, `nav.menu.<key>` (the
+ * menu wording, "All Drivers") and `nav.items.<key>` (the page title).
  * `key` doubles as the permission module name (§E). `phase` is the
  * ride_plan.md phase that builds the page.
  */
@@ -65,16 +62,55 @@ export type ModuleKey =
  * (admin_plan.md R9) are extra entries that belong to an existing module's
  * permissions (`module`), so roles need no new rows.
  */
-export type NavKey = ModuleKey | "driverRequests" | "fleetRequests";
+/**
+ * A menu entry's own key. Most entries are a module; the others belong to an
+ * existing module's permissions (`module`), so roles need no new rows: the
+ * request pages (admin_plan.md R9) and food-style status links that open a
+ * list already filtered (design_plan.md X2, `query`).
+ */
+export type NavKey =
+  | ModuleKey
+  | "driverRequests"
+  | "fleetRequests"
+  | "fleetActive"
+  | "fleetSuspended"
+  | "customersActive"
+  | "customersBlocked"
+  | "driversActive"
+  | "driversSuspended"
+  | "vehiclesPending"
+  | "vehiclesSuspended"
+  | "ridesScheduled"
+  | "ridesOngoing"
+  | "ridesCompleted"
+  | "ridesCancelled";
 
-export type NavGroupKey = "overview" | "people" | "operations" | "finance" | "growth" | "system";
+/** Pages with their own title (`nav.items.<key>`); status links reuse their list's page. */
+export type PageKey = ModuleKey | "driverRequests" | "fleetRequests";
+
+/** Deligo Food's menu groups, in food's order (design_plan.md D.1). */
+export type NavGroupKey =
+  | "dashboard"
+  | "fleet"
+  | "customers"
+  | "drivers"
+  | "vehicles"
+  | "rides"
+  | "payments"
+  | "promotions"
+  | "admins"
+  | "support"
+  | "reports"
+  | "settings";
 
 export type NavItem = {
   key: NavKey;
   /** The permission module, when `key` is not one itself. */
   module?: ModuleKey;
   href: `/${string}`;
-  /** Other path prefixes that belong to this entry (breadcrumbs, highlight). */
+  /** Filters the link sets on the list (`/drivers?account=ACTIVE`); the list reads them from the URL. */
+  query?: Record<string, string>;
+  /** Other path prefixes that belong to this entry (highlight, permissions). */
   also?: `/${string}`[];
   /** Needs the real API (real sign-in); hidden in the demo. */
   apiOnly?: boolean;
@@ -86,50 +122,115 @@ export type NavItem = {
   keywords?: string[];
 };
 
-/** `icon` heads the group's drawer in the sidebar and stands for it on the icon rail. */
+/**
+ * `icon` heads the group in the sidebar and stands for it on the icon rail.
+ * A group with a single entry is shown as a plain link (Dashboard, Reports…).
+ */
 export type NavGroup = { key: NavGroupKey; icon: LucideIcon; items: NavItem[] };
+
+/** A status link: the same page as `base`, opened with a filter. */
+const status = (
+  base: NavItem,
+  key: NavKey,
+  query: Record<string, string>,
+  keywords: string[] = [],
+): NavItem => ({
+  ...base,
+  key,
+  module: moduleOf(base),
+  query,
+  also: undefined,
+  keywords,
+});
+
+const customers: NavItem = {
+  key: "customers",
+  live: true,
+  href: "/customers",
+  icon: Users,
+  phase: "P9",
+  keywords: ["riders", "passageiros", "clientes"],
+};
+const drivers: NavItem = {
+  key: "drivers",
+  live: true,
+  href: "/drivers",
+  icon: IdCard,
+  phase: "P10",
+  keywords: ["tvde", "licence", "carta", "motoristas", "riders", "estafetas"],
+};
+const fleet: NavItem = {
+  key: "fleet",
+  live: true,
+  href: "/fleet-managers",
+  icon: Building2,
+  phase: "P11",
+  keywords: ["frota", "partners", "operador"],
+};
+const vehicles: NavItem = {
+  key: "vehicles",
+  live: true,
+  href: "/vehicles",
+  icon: Car,
+  phase: "P12",
+  keywords: ["insurance", "seguro", "inspeção", "veículos"],
+};
+const rides: NavItem = {
+  key: "rides",
+  href: "/rides",
+  icon: Route,
+  phase: "P13",
+  keywords: ["trips", "corridas", "viagens", "orders", "encomendas"],
+};
 
 export const NAV: NavGroup[] = [
   {
-    key: "overview",
-    icon: Gauge,
+    key: "dashboard",
+    icon: LayoutDashboard,
     items: [
       {
         key: "dashboard",
         href: "/dashboard",
         icon: LayoutDashboard,
         phase: "P8",
-        keywords: ["kpi", "home", "início"],
-      },
-      {
-        key: "live",
-        href: "/live",
-        icon: MapPinned,
-        phase: "P15",
-        keywords: ["map", "mapa", "tracking"],
+        keywords: ["kpi", "home", "início", "painel"],
       },
     ],
   },
   {
-    key: "people",
-    icon: UsersRound,
+    key: "fleet",
+    icon: Building2,
     items: [
+      fleet,
+      status(fleet, "fleetActive", { account: "ACTIVE" }, ["ativos", "active"]),
       {
-        key: "customers",
+        key: "fleetRequests",
         live: true,
-        href: "/customers",
-        icon: Users,
-        phase: "P9",
-        keywords: ["riders", "passageiros"],
+        module: "fleet",
+        href: "/fleet-managers/requests",
+        apiOnly: true,
+        icon: BadgeCheck,
+        phase: "R9",
+        keywords: ["tvde", "operator", "operador", "approval", "aprovação", "pedidos", "requests"],
       },
-      {
-        key: "drivers",
-        live: true,
-        href: "/drivers",
-        icon: IdCard,
-        phase: "P10",
-        keywords: ["tvde", "licence", "carta"],
-      },
+      status(fleet, "fleetSuspended", { account: "SUSPENDED" }, ["blocked", "bloqueados"]),
+    ],
+  },
+  {
+    key: "customers",
+    icon: Users,
+    items: [
+      customers,
+      status(customers, "customersActive", { account: "ACTIVE" }, ["ativos", "active"]),
+      status(customers, "customersBlocked", { account: "SUSPENDED" }, ["suspended", "suspensos"]),
+    ],
+  },
+  {
+    key: "drivers",
+    icon: IdCard,
+    items: [
+      drivers,
+      status(drivers, "driversActive", { account: "ACTIVE" }, ["ativos", "active"]),
       {
         key: "driverRequests",
         live: true,
@@ -139,33 +240,15 @@ export const NAV: NavGroup[] = [
         apiOnly: true,
         icon: UserCheck,
         phase: "R9",
-        keywords: ["registration", "registo", "onboarding", "approval", "aprovação", "kyc"],
-      },
-      {
-        key: "fleet",
-        live: true,
-        href: "/fleet-managers",
-        icon: Building2,
-        phase: "P11",
-        keywords: ["frota", "partners"],
-      },
-      {
-        key: "fleetRequests",
-        live: true,
-        module: "fleet",
-        href: "/fleet-managers/requests",
-        apiOnly: true,
-        icon: BadgeCheck,
-        phase: "R9",
-        keywords: ["tvde", "operator", "operador", "approval", "aprovação"],
-      },
-      {
-        key: "vehicles",
-        live: true,
-        href: "/vehicles",
-        icon: Car,
-        phase: "P12",
-        keywords: ["insurance", "seguro", "inspeção"],
+        keywords: [
+          "registration",
+          "registo",
+          "onboarding",
+          "approval",
+          "aprovação",
+          "kyc",
+          "pedidos",
+        ],
       },
       {
         key: "documents",
@@ -173,39 +256,40 @@ export const NAV: NavGroup[] = [
         href: "/documents",
         icon: FileCheck2,
         phase: "P24",
-        keywords: ["verification", "verificação", "kyc"],
+        keywords: ["verification", "verificação", "kyc", "documentos"],
+      },
+      status(drivers, "driversSuspended", { account: "SUSPENDED" }, ["blocked", "bloqueados"]),
+      {
+        key: "live",
+        href: "/live",
+        icon: MapPinned,
+        phase: "P15",
+        keywords: ["map", "mapa", "tracking", "rastreio", "monitoring"],
       },
     ],
   },
   {
-    key: "operations",
-    icon: Workflow,
+    key: "vehicles",
+    icon: Car,
     items: [
-      {
-        key: "rides",
-        href: "/rides",
-        icon: Route,
-        phase: "P13",
-        keywords: ["trips", "corridas", "scheduled", "agendadas"],
-      },
-      {
-        key: "pricing",
-        href: "/pricing",
-        icon: Tag,
-        phase: "P16",
-        keywords: ["surge", "zones", "zonas", "dinâmico"],
-      },
-      {
-        key: "support",
-        href: "/support",
-        icon: LifeBuoy,
-        phase: "P21",
-        keywords: ["tickets", "sos", "incidents", "incidentes"],
-      },
+      vehicles,
+      status(vehicles, "vehiclesPending", { status: "PENDING_REVIEW" }, ["approval", "aprovação"]),
+      status(vehicles, "vehiclesSuspended", { status: "SUSPENDED" }, ["blocked", "bloqueados"]),
     ],
   },
   {
-    key: "finance",
+    key: "rides",
+    icon: Route,
+    items: [
+      rides,
+      status(rides, "ridesScheduled", { tab: "scheduled" }, ["agendadas"]),
+      status(rides, "ridesOngoing", { tab: "ongoing" }, ["live", "em curso"]),
+      status(rides, "ridesCompleted", { tab: "completed" }, ["concluídas", "done"]),
+      status(rides, "ridesCancelled", { tab: "cancelled" }, ["canceladas"]),
+    ],
+  },
+  {
+    key: "payments",
     icon: Wallet,
     items: [
       {
@@ -213,14 +297,14 @@ export const NAV: NavGroup[] = [
         href: "/payments",
         icon: CreditCard,
         phase: "P17",
-        keywords: ["refunds", "reembolsos", "transactions"],
+        keywords: ["refunds", "reembolsos", "transactions", "transações"],
       },
       {
         key: "commission",
         href: "/commission",
         icon: Percent,
         phase: "P18",
-        keywords: ["settlements", "liquidações"],
+        keywords: ["settlements", "liquidações", "earnings", "ganhos"],
       },
       {
         key: "payouts",
@@ -234,20 +318,60 @@ export const NAV: NavGroup[] = [
         href: "/invoices",
         icon: ReceiptText,
         phase: "P25",
-        keywords: ["saft", "e-fatura", "iva", "vat"],
+        keywords: ["saft", "e-fatura", "iva", "vat", "taxes"],
       },
     ],
   },
   {
-    key: "growth",
-    icon: Rocket,
+    key: "promotions",
+    icon: TicketPercent,
     items: [
       {
         key: "promotions",
         href: "/promotions",
         icon: TicketPercent,
         phase: "P20",
-        keywords: ["promo codes", "códigos", "discounts", "descontos"],
+        keywords: ["promo codes", "códigos", "discounts", "descontos", "offers", "coupons"],
+      },
+      {
+        key: "pricing",
+        href: "/pricing",
+        icon: Tag,
+        phase: "P16",
+        keywords: ["surge", "zones", "zonas", "dinâmico", "fares"],
+      },
+    ],
+  },
+  {
+    key: "admins",
+    icon: ShieldCheck,
+    items: [
+      {
+        key: "admins",
+        href: "/admin-users",
+        icon: ShieldCheck,
+        phase: "P26",
+        keywords: ["permissions", "permissões", "roles", "funções"],
+      },
+      {
+        key: "audit",
+        href: "/audit-logs",
+        icon: History,
+        phase: "P27",
+        keywords: ["logs", "histórico", "audit", "auditoria"],
+      },
+    ],
+  },
+  {
+    key: "support",
+    icon: LifeBuoy,
+    items: [
+      {
+        key: "support",
+        href: "/support",
+        icon: LifeBuoy,
+        phase: "P21",
+        keywords: ["tickets", "sos", "incidents", "incidentes", "complaints", "reclamações"],
       },
       {
         key: "notifications",
@@ -256,39 +380,31 @@ export const NAV: NavGroup[] = [
         phase: "P22",
         keywords: ["announcements", "broadcast", "avisos"],
       },
+    ],
+  },
+  {
+    key: "reports",
+    icon: ChartColumn,
+    items: [
       {
         key: "reports",
         href: "/reports",
         icon: ChartColumn,
         phase: "P23",
-        keywords: ["export", "exportar", "csv", "analytics"],
+        keywords: ["export", "exportar", "csv", "analytics", "análises", "insights"],
       },
     ],
   },
   {
-    key: "system",
-    icon: SlidersHorizontal,
+    key: "settings",
+    icon: Settings,
     items: [
-      {
-        key: "admins",
-        href: "/admin-users",
-        icon: ShieldCheck,
-        phase: "P26",
-        keywords: ["permissions", "permissões", "roles"],
-      },
-      {
-        key: "audit",
-        href: "/audit-logs",
-        icon: History,
-        phase: "P27",
-        keywords: ["logs", "histórico"],
-      },
       {
         key: "settings",
         href: "/settings",
         icon: Settings,
         phase: "P28",
-        keywords: ["privacy", "privacidade", "gdpr", "rgpd"],
+        keywords: ["privacy", "privacidade", "gdpr", "rgpd", "global"],
       },
     ],
   },
@@ -297,7 +413,9 @@ export const NAV: NavGroup[] = [
 export const NAV_ITEMS: NavItem[] = NAV.flatMap((group) => group.items);
 
 /** The permission module an entry belongs to. */
-export const moduleOf = (item: NavItem): ModuleKey => item.module ?? (item.key as ModuleKey);
+export function moduleOf(item: NavItem): ModuleKey {
+  return item.module ?? (item.key as ModuleKey);
+}
 
 /** The nav entry for a (locale-free) pathname — the longest matching path wins. */
 export function findNavItem(pathname: string): {
@@ -316,4 +434,25 @@ export function findNavItem(pathname: string): {
     }
   }
   return best;
+}
+
+/**
+ * The menu entry to highlight: the page's entry, or the status link whose
+ * filters the URL carries (`/drivers?account=ACTIVE` → Active Drivers).
+ */
+export function findActiveNavKey(pathname: string, params: URLSearchParams): NavKey | undefined {
+  const base = findNavItem(pathname);
+  if (!base) return undefined;
+  const match = base.group.items.find(
+    (item) =>
+      item.query &&
+      item.href === base.matched &&
+      Object.entries(item.query).every(([k, v]) => params.get(k) === v),
+  );
+  return (match ?? base.item).key;
+}
+
+/** The link of an entry, filters included (`/drivers?account=ACTIVE`). */
+export function navHref(item: NavItem): string {
+  return item.query ? `${item.href}?${new URLSearchParams(item.query)}` : item.href;
 }

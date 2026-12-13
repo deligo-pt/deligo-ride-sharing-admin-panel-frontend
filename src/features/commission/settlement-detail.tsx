@@ -1,12 +1,21 @@
 "use client";
 
-import { Banknote, CheckCircle2, CircleDollarSign, ExternalLink, Percent, SlidersHorizontal, Wallet } from "lucide-react";
+import {
+  Banknote,
+  CheckCircle2,
+  CircleDollarSign,
+  ExternalLink,
+  Percent,
+  SlidersHorizontal,
+  Wallet,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Settlement } from "@/types/finance";
 import { StatusBadge } from "@/components/badges/status-badge";
 import { ExportButton, type ExportCell, type ExportTable } from "@/components/data/export-button";
 import { MetricCard } from "@/components/data/metric-card";
-import { DetailHeader, KeyValueGrid } from "@/components/detail/detail-parts";
+import { KeyValueGrid } from "@/components/detail/detail-parts";
+import { DetailPage } from "@/components/detail/food-detail";
 import { DetailSkeleton, EmptyState, ErrorState } from "@/components/feedback/states";
 import { Can, usePermission } from "@/components/session/permissions";
 import { Button } from "@/components/ui/button";
@@ -62,7 +71,10 @@ export function SettlementDetailView({ id }: { id: string }) {
   const pending = s.status === "PENDING";
   const adjustments = s.adjustmentsCents ?? 0;
   const averageRate = s.grossCents > 0 ? s.commissionCents / s.grossCents : 0;
-  const payeeHref = s.payeeType === "DRIVER" ? (`/drivers/${s.payeeId}` as const) : (`/fleet-managers/${s.payeeId}` as const);
+  const payeeHref =
+    s.payeeType === "DRIVER"
+      ? (`/drivers/${s.payeeId}` as const)
+      : (`/fleet-managers/${s.payeeId}` as const);
   const canOpenPayee = allowed(s.payeeType === "DRIVER" ? "drivers" : "fleet", "view");
 
   const getStatement = async (): Promise<ExportTable> => {
@@ -110,47 +122,55 @@ export function SettlementDetailView({ id }: { id: string }) {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
-        <DetailHeader
-          backHref="/commission"
-          backLabel={t("back")}
-          title={t("title", { id: s.id })}
-          subtitle={`${s.payeeName} · ${week(s.periodFrom, s.periodTo)}`}
-          badges={<StatusBadge kind="settlement" value={s.status} />}
-          actions={
-            <>
-              <Can module="commission" action="export">
-                <ExportButton filename={`${t("statementFile")}-${s.id}`} getData={getStatement} />
-              </Can>
-              <Can module="commission" action="edit">
-                {pending && (
-                  <Button variant="outline" size="sm" onClick={() => adjust.open(s)}>
-                    <SlidersHorizontal />
-                    {t("adjustments.add")}
-                  </Button>
-                )}
-              </Can>
-              <Can module="payouts" action="approve">
-                {pending && (
-                  <Button size="sm" onClick={() => approve.open([s])}>
-                    <CheckCircle2 />
-                    {t("approve")}
-                  </Button>
-                )}
-              </Can>
-            </>
-          }
-        />
-
+      <DetailPage
+        back={{ href: "/commission", label: t("back") }}
+        title={t("title", { id: s.id })}
+        icon={Wallet}
+        lines={[s.payeeName, week(s.periodFrom, s.periodTo)]}
+        badges={<StatusBadge kind="settlement" value={s.status} />}
+        actions={
+          <>
+            <Can module="commission" action="export">
+              <ExportButton filename={`${t("statementFile")}-${s.id}`} getData={getStatement} />
+            </Can>
+            <Can module="commission" action="edit">
+              {pending && (
+                <Button variant="outline" onClick={() => adjust.open(s)}>
+                  <SlidersHorizontal />
+                  {t("adjustments.add")}
+                </Button>
+              )}
+            </Can>
+            <Can module="payouts" action="approve">
+              {pending && (
+                <Button variant="success" onClick={() => approve.open([s])}>
+                  <CheckCircle2 />
+                  {t("approve")}
+                </Button>
+              )}
+            </Can>
+          </>
+        }
+      >
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <MetricCard icon={CircleDollarSign} label={t("summary.gross")} value={f.eur(s.grossCents)} sub={t("summary.grossHint")} />
+          <MetricCard
+            icon={CircleDollarSign}
+            label={t("summary.gross")}
+            value={f.eur(s.grossCents)}
+            sub={t("summary.grossHint")}
+          />
           <MetricCard
             icon={Percent}
             label={t("summary.commission")}
             value={f.eur(s.commissionCents)}
             sub={t("summary.commissionHint", { rate: f.percent(averageRate, 1) })}
           />
-          <MetricCard icon={Banknote} label={t("summary.deductions")} value={f.eur(s.deductionsCents)} sub={t("summary.deductionsHint")} />
+          <MetricCard
+            icon={Banknote}
+            label={t("summary.deductions")}
+            value={f.eur(s.deductionsCents)}
+            sub={t("summary.deductionsHint")}
+          />
           <MetricCard
             icon={SlidersHorizontal}
             tone={adjustments < 0 ? "danger" : adjustments > 0 ? "success" : "default"}
@@ -158,7 +178,13 @@ export function SettlementDetailView({ id }: { id: string }) {
             value={`${adjustments > 0 ? "+" : ""}${f.eur(adjustments)}`}
             sub={t("summary.adjustmentsHint")}
           />
-          <MetricCard icon={Wallet} tone="success" label={t("summary.net")} value={f.eur(s.netCents)} sub={t("summary.netHint")} />
+          <MetricCard
+            icon={Wallet}
+            tone="success"
+            label={t("summary.net")}
+            value={f.eur(s.netCents)}
+            sub={t("summary.netHint")}
+          />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
@@ -173,7 +199,10 @@ export function SettlementDetailView({ id }: { id: string }) {
                   {
                     label: t("payee"),
                     value: canOpenPayee ? (
-                      <Link href={payeeHref} className="inline-flex items-center gap-1 text-primary hover:underline">
+                      <Link
+                        href={payeeHref}
+                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                      >
                         {s.payeeName}
                         <ExternalLink aria-hidden className="size-3" />
                         <span className="sr-only">{t("openPayee", { name: s.payeeName })}</span>
@@ -182,7 +211,10 @@ export function SettlementDetailView({ id }: { id: string }) {
                       s.payeeName
                     ),
                   },
-                  { label: t("payeeType"), value: `${tAll(`commission.payeeType.${s.payeeType}`)} · ${s.payeeId}` },
+                  {
+                    label: t("payeeType"),
+                    value: `${tAll(`commission.payeeType.${s.payeeType}`)} · ${s.payeeId}`,
+                  },
                   { label: t("week"), value: week(s.periodFrom, s.periodTo) },
                   { label: t("createdAt"), value: f.dateTime(s.createdAt) },
                 ]}
@@ -208,12 +240,19 @@ export function SettlementDetailView({ id }: { id: string }) {
                 <ul className="flex flex-col divide-y rounded-lg border">
                   {s.adjustments.map((a) => (
                     <li key={a.id} className="flex flex-col gap-0.5 px-3 py-2">
-                      <span className={`tabular text-dense font-semibold ${a.amountCents < 0 ? "text-destructive" : "text-success"}`}>
+                      <span
+                        className={`tabular text-dense font-semibold ${a.amountCents < 0 ? "text-destructive" : "text-success"}`}
+                      >
                         {a.amountCents > 0 ? "+" : ""}
                         {f.eur(a.amountCents)}
                       </span>
                       <span className="text-dense">{a.reason}</span>
-                      <span className="text-caption">{t("adjustments.by", { name: a.adminName ?? a.adminId, date: f.dateTime(a.createdAt) })}</span>
+                      <span className="text-caption">
+                        {t("adjustments.by", {
+                          name: a.adminName ?? a.adminId,
+                          date: f.dateTime(a.createdAt),
+                        })}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -226,7 +265,7 @@ export function SettlementDetailView({ id }: { id: string }) {
         </div>
 
         <SettlementRides id={s.id} showDriver={s.payeeType === "FLEET"} />
-      </div>
+      </DetailPage>
       {approve.dialog}
       {adjust.dialog}
     </>
@@ -238,9 +277,17 @@ function PayoutPanel({ settlement: s }: { settlement: Settlement }) {
   const t = useTranslations("commission.detail.payout");
   const allowed = usePermission();
   if (!s.payoutId) {
-    return <p className="text-dense text-muted-foreground">{s.status !== "PENDING" || s.netCents <= 0 ? t("noNet") : t("none")}</p>;
+    return (
+      <p className="text-dense text-muted-foreground">
+        {s.status !== "PENDING" || s.netCents <= 0 ? t("noNet") : t("none")}
+      </p>
+    );
   }
-  return allowed("payouts", "view") ? <PayoutDetails id={s.payoutId} /> : <p className="tabular text-dense">{s.payoutId}</p>;
+  return allowed("payouts", "view") ? (
+    <PayoutDetails id={s.payoutId} />
+  ) : (
+    <p className="tabular text-dense">{s.payoutId}</p>
+  );
 }
 
 function PayoutDetails({ id }: { id: string }) {
@@ -257,8 +304,13 @@ function PayoutDetails({ id }: { id: string }) {
         { label: "ID", value: <span className="tabular">{p.id}</span> },
         { label: t("amount"), value: f.eur(p.amountCents) },
         { label: t("statusLabel"), value: <StatusBadge kind="payout" value={p.status} /> },
-        { label: t("reference"), value: p.reference ? <span className="tabular">{p.reference}</span> : null },
-        ...(p.failureReason ? [{ label: "", value: <span className="text-destructive">{p.failureReason}</span> }] : []),
+        {
+          label: t("reference"),
+          value: p.reference ? <span className="tabular">{p.reference}</span> : null,
+        },
+        ...(p.failureReason
+          ? [{ label: "", value: <span className="text-destructive">{p.failureReason}</span> }]
+          : []),
       ]}
     />
   );

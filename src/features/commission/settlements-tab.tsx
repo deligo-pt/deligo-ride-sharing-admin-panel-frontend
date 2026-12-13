@@ -8,7 +8,12 @@ import type { Settlement, SettlementPayeeType, SettlementStatus } from "@/types/
 import { StatusBadge, statusValues } from "@/components/badges/status-badge";
 import { DataTable } from "@/components/data/data-table";
 import { ExportButton } from "@/components/data/export-button";
-import { DateRangeFilter, FilterBar, MultiSelectFilter, SearchInput } from "@/components/data/filter-bar";
+import {
+  DateRangeFilter,
+  FilterBar,
+  MultiSelectFilter,
+  SearchInput,
+} from "@/components/data/filter-bar";
 import { MetricCard, MetricCardSkeleton } from "@/components/data/metric-card";
 import { dateRangeParsers, enumList, useListState } from "@/components/data/use-list-state";
 import { Can, usePermission } from "@/components/session/permissions";
@@ -68,7 +73,11 @@ export function SettlementsTab() {
     () => [
       {
         id: "id",
-        meta: { label: t("commission.columns.id"), alwaysVisible: true, className: "tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("commission.columns.id"),
+          alwaysVisible: true,
+          className: "tabular-nums whitespace-nowrap",
+        },
         header: t("commission.columns.id"),
         cell: ({ row }) => <span className="font-medium">{row.original.id}</span>,
       },
@@ -104,30 +113,45 @@ export function SettlementsTab() {
       {
         id: "grossCents",
         enableSorting: true,
-        meta: { label: t("commission.columns.gross"), className: "text-right tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("commission.columns.gross"),
+          className: "text-right tabular-nums whitespace-nowrap",
+        },
         header: t("commission.columns.gross"),
         cell: ({ row }) => f.eur(row.original.grossCents),
       },
       {
         id: "commissionCents",
         enableSorting: true,
-        meta: { label: t("commission.columns.commission"), className: "text-right tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("commission.columns.commission"),
+          className: "text-right tabular-nums whitespace-nowrap",
+        },
         header: t("commission.columns.commission"),
         cell: ({ row }) => f.eur(row.original.commissionCents),
       },
       {
         id: "deductions",
-        meta: { label: t("commission.columns.deductions"), className: "text-right tabular-nums whitespace-nowrap", defaultHidden: true },
+        meta: {
+          label: t("commission.columns.deductions"),
+          className: "text-right tabular-nums whitespace-nowrap",
+          defaultHidden: true,
+        },
         header: t("commission.columns.deductions"),
         cell: ({ row }) => f.eur(row.original.deductionsCents),
       },
       {
         id: "adjustments",
-        meta: { label: t("commission.columns.adjustments"), className: "text-right tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("commission.columns.adjustments"),
+          className: "text-right tabular-nums whitespace-nowrap",
+        },
         header: t("commission.columns.adjustments"),
         cell: ({ row }) =>
           row.original.adjustmentsCents ? (
-            <span className={row.original.adjustmentsCents < 0 ? "text-destructive" : "text-success"}>
+            <span
+              className={row.original.adjustmentsCents < 0 ? "text-destructive" : "text-success"}
+            >
               {row.original.adjustmentsCents > 0 ? "+" : ""}
               {f.eur(row.original.adjustmentsCents)}
             </span>
@@ -138,7 +162,10 @@ export function SettlementsTab() {
       {
         id: "netCents",
         enableSorting: true,
-        meta: { label: t("commission.columns.net"), className: "text-right tabular-nums whitespace-nowrap" },
+        meta: {
+          label: t("commission.columns.net"),
+          className: "text-right tabular-nums whitespace-nowrap",
+        },
         header: t("commission.columns.net"),
         cell: ({ row }) => <span className="font-semibold">{f.eur(row.original.netCents)}</span>,
       },
@@ -201,7 +228,10 @@ export function SettlementsTab() {
               tone={s.pendingCount > 0 ? "warning" : "default"}
               label={t("commission.kpi.pending")}
               value={f.number(s.pendingCount)}
-              sub={t("commission.kpi.pendingSub", { count: s.pendingCount, amount: f.eur(s.pendingNetCents) })}
+              sub={t("commission.kpi.pendingSub", {
+                count: s.pendingCount,
+                amount: f.eur(s.pendingNetCents),
+              })}
               onClick={() => filterStatus(["PENDING"])}
             />
             <MetricCard
@@ -251,7 +281,11 @@ export function SettlementsTab() {
           </Can>
         }
       >
-        <SearchInput value={q} onChange={(v) => changeFilters({ q: v })} placeholder={t("commission.searchPlaceholder")} />
+        <SearchInput
+          value={q}
+          onChange={(v) => changeFilters({ q: v })}
+          placeholder={t("commission.searchPlaceholder")}
+        />
         <MultiSelectFilter
           label={t("commission.filters.status")}
           options={STATUSES.map((v) => ({ value: v, label: t(`status.settlement.${v}`) }))}
@@ -264,13 +298,26 @@ export function SettlementsTab() {
           value={payee}
           onChange={(v) => changeFilters({ payee: v })}
         />
-        <DateRangeFilter label={t("commission.filters.date")} preset={range} from={from} to={to} onChange={(v) => changeFilters(v)} />
+        <DateRangeFilter
+          label={t("commission.filters.date")}
+          preset={range}
+          from={from}
+          to={to}
+          onChange={(v) => changeFilters(v)}
+        />
       </FilterBar>
 
       {canApprove && selected.length > 0 && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border bg-accent/40 px-3 py-2">
-          <span className="text-dense font-medium">{t("commission.approve.selected", { count: selected.length })}</span>
-          {hasNonPending && <span className="text-caption">{t("commission.approve.onlyPending")}</span>}
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-lg border bg-accent/40 px-3 py-2"
+        >
+          <span className="text-dense font-medium">
+            {t("commission.approve.selected", { count: selected.length })}
+          </span>
+          {hasNonPending && (
+            <span className="text-caption">{t("commission.approve.onlyPending")}</span>
+          )}
           <div className="ml-auto flex gap-2">
             <Button variant="ghost" size="sm" onClick={() => setSelection({})}>
               {t("common.cancel")}
@@ -298,7 +345,7 @@ export function SettlementsTab() {
         onPageChange={(p) => (setSelection({}), list.set({ page: p }))}
         onPageSizeChange={(n) => (setSelection({}), list.set({ size: n, page: null }))}
         getRowId={(r) => r.id}
-        onOpenRow={(r) => router.push(`/commission/${r.id}`)}
+        rowHref={(r) => `/commission/${r.id}`}
         selection={canApprove ? selection : undefined}
         onSelectionChange={canApprove ? setSelection : undefined}
         filtered={list.hasFilters}

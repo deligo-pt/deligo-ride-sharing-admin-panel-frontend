@@ -23,7 +23,7 @@ import { useFormat } from "@/lib/use-format";
 /**
  * The dashboard charts (§4). Only `lazy-charts.tsx` imports this file, so
  * recharts stays out of every page's first-load JS (§G). Colours are the
- * theme's chart tokens (light and dark), never hex.
+ * theme's chart tokens, never hex.
  */
 const C = {
   rides: "var(--chart-1)",

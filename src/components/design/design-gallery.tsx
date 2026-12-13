@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { useTheme } from "next-themes";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Bell, Car, Moon, Search, Sun, Trash2 } from "lucide-react";
+import { Ban, Bell, Car, Check, Download, FileText, Search, Trash2, UserRound } from "lucide-react";
+import { PageBanner, bannerButtonClass } from "@/components/page/page-banner";
 import { Button } from "@/components/ui/button";
 import { ReviewGallery } from "@/features/reviews/review-gallery";
 import { Input } from "@/components/ui/input";
@@ -88,10 +88,13 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { KeyValueGrid } from "@/components/detail/detail-parts";
+import { DetailSection } from "@/components/detail/food-detail";
+import { DocumentTile } from "@/features/reviews/document-tile";
 
 /**
- * Design reference (dev only). Every primitive in DeliGo styling, light and
- * dark, plus the colour tokens and the type scale. Copy from here — never
+ * Design reference (dev only). Every primitive in DeliGo styling (light
+ * only, Deligo Food look), plus the colour tokens and the type scale. Copy from here — never
  * restyle a primitive inside a feature.
  */
 
@@ -143,36 +146,26 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function DesignGallery() {
-  const { resolvedTheme, setTheme } = useTheme();
-  // The server cannot know the visitor's theme; render the toggle's icon only
-  // once mounted so server and client HTML match.
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
   const [date, setDate] = useState<Date | undefined>(new Date(2026, 9, 18));
-  const isDark = mounted && resolvedTheme === "dark";
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-micro text-primary">DeliGo · Ride Admin</p>
-          <h1 className="text-page-title">Design system</h1>
-          <p className="text-caption mt-1">
-            Dev-only reference (ride_plan.md §F). 404 in production.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          onClick={() => setTheme(isDark ? "light" : "dark")}
-          disabled={!mounted}
-        >
-          {mounted ? isDark ? <Sun /> : <Moon /> : <span className="size-4" />}
-          {mounted ? (isDark ? "Light theme" : "Dark theme") : "Theme"}
-        </Button>
-      </header>
+      <PageBanner
+        title="Design system"
+        subtitle="Dev-only reference (ride_plan.md §F). 404 in production. Deligo Food look: design_plan.md X1."
+        action={
+          <button type="button" className={bannerButtonClass}>
+            <Download aria-hidden />
+            Export
+          </button>
+        }
+      />
+      <PageBanner
+        compact
+        back={{ href: "/dashboard", label: "Back" }}
+        title="Compact banner with a back button"
+        subtitle="For busy list pages and detail pages."
+      />
 
       <Section title="Brand scale (#DC3173 = 600)">
         <div className="grid grid-cols-6 gap-2 sm:grid-cols-11">
@@ -214,14 +207,45 @@ export function DesignGallery() {
         </Card>
       </Section>
 
+      <Section title="Detail page parts (food, X6b)">
+        <div className="flex flex-col gap-4 rounded-2xl bg-gray-50 p-4">
+          <DetailSection title="Personal details" icon={UserRound}>
+            <KeyValueGrid
+              items={[
+                { label: "Full name", value: "Ana Silva" },
+                { label: "E-mail", value: "ana@example.com" },
+              ]}
+            />
+          </DetailSection>
+          <DetailSection title="Documents" icon={FileText} defaultOpen={false}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <DocumentTile
+                label="Private file"
+                file={{ label: "Identity · Front", fileId: "demo" }}
+              />
+              <DocumentTile
+                label="PDF"
+                file={{ label: "Licence", url: "https://example.com/licence.pdf" }}
+              />
+            </div>
+          </DetailSection>
+        </div>
+      </Section>
+
       <Section title="Buttons">
         <div className="flex flex-wrap items-center gap-3">
-          <Button>Approve driver</Button>
+          <Button>Complete registration</Button>
+          <Button variant="success">
+            <Check /> Approve
+          </Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="outline">Outline</Button>
           <Button variant="ghost">Ghost</Button>
+          <Button variant="warning">
+            <Ban /> Block
+          </Button>
           <Button variant="destructive">
-            <Trash2 /> Suspend
+            <Trash2 /> Delete
           </Button>
           <Button variant="link">Link</Button>
           <Button size="sm">Small</Button>
