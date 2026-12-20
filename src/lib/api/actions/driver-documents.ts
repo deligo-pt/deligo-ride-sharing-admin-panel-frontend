@@ -4,8 +4,8 @@ import { ServiceError } from "@/lib/service-error";
 import { actionError, type ActionResult } from "../action-result";
 import { adminFetch, adminFetchPage, pageOf, queryOf, seg } from "../admin-request";
 import {
-  DRIVER_DOCUMENT_TYPES,
   NOTE_MAX,
+  RECORD_TYPES,
   documentRecordOf,
   fileLinkOf,
   isoDateOf,
@@ -16,6 +16,7 @@ import {
   type Outcome,
   type Paged,
 } from "../review-types";
+import { adminFetchStepUp } from "../step-up-request";
 
 /**
  * Private driver documents, guide §4. Postman "06 - Admin Panel > Driver
@@ -29,7 +30,7 @@ export async function listDriverDocumentsAction(
   options: { type?: string; reconciliationRequired?: boolean; page?: number; limit?: number } = {},
 ): Promise<ActionResult<Paged<DocumentRecord>>> {
   try {
-    const type = (DRIVER_DOCUMENT_TYPES as readonly string[]).includes(options.type ?? "")
+    const type = (RECORD_TYPES as readonly string[]).includes(options.type ?? "")
       ? options.type
       : undefined;
     const q = queryOf({
@@ -71,12 +72,15 @@ export async function listPendingDocumentsAction(
 /**
  * A link to one private file, asked for when the file is opened. It lasts
  * about 2 minutes; the screen uses it as returned and never keeps it.
- * 409 LEGACY_FILE → open the record's `legacyUrl` instead.
+ * 409 LEGACY_FILE → open the record's `legacyUrl` instead. Needs step-up.
  */
 export async function fileLinkAction(fileId: string): Promise<ActionResult<FileLink>> {
   try {
     const link = fileLinkOf(
-      await adminFetch(`/driver-documents/files/${seg(fileId)}/download-url`),
+      await adminFetchStepUp(
+        `/driver-documents/files/${seg(fileId)}/download-url`,
+        "SENSITIVE_DATA_ACCESS",
+      ),
     );
     if (!/^https:\/\//.test(link.url))
       throw new ServiceError("NETWORK", "No download link returned");

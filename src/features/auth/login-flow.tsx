@@ -3,12 +3,12 @@
 import { useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, MailCheck } from "lucide-react";
+import { ArrowLeft, MailCheck, Smartphone } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNow, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import * as z from "zod/mini";
-import type { OtpChallenge, SessionData } from "@/types/auth";
+import type { MfaSetup, OtpChallenge, SessionData } from "@/types/auth";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { FormField } from "@/components/forms/form-field";
 import { OtpInput } from "@/components/forms/otp-input";
@@ -22,13 +22,13 @@ import { writeSessionCookie } from "@/lib/session";
 import { DEMO_OTP, resendOtp, signIn, verifyOtp } from "@/services/auth";
 import { AuthHeading } from "./auth-heading";
 import { DemoAccounts } from "./demo-accounts";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { MfaSetupStep } from "./mfa-setup-step";
+import { RateLimited } from "./rate-limited";
 import { isApiAuth } from "@/lib/api/config";
-import { useSecondTick } from "@/lib/use-ticker";
 
 /** Banner on the first step: from the URL (expired session, password changed) or from the OTP step. */
-export type LoginNotice = "expired" | "reset" | "invited" | "otpExpired" | "otpLocked";
+export type LoginNotice =
+  "expired" | "reset" | "invited" | "otpExpired" | "otpLocked" | "mfaExpired";
 
 const DEMO_PASSWORD = "demo-password";
 
@@ -47,6 +47,7 @@ export function LoginFlow({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [challenge, setChallenge] = useState<OtpChallenge | null>(null);
+  const [setup, setSetup] = useState<MfaSetup | null>(null);
   const [notice, setNotice] = useState(initialNotice);
   const [email, setEmail] = useState("");
 
@@ -71,6 +72,19 @@ export function LoginFlow({
     );
   }
 
+  if (setup) {
+    return (
+      <MfaSetupStep
+        setup={setup}
+        onDone={finish}
+        onBack={(reason) => {
+          setSetup(null);
+          setNotice(reason);
+        }}
+      />
+    );
+  }
+
   return (
     <CredentialsStep
       defaultEmail={email}
@@ -81,6 +95,11 @@ export function LoginFlow({
         setNotice(null);
         setChallenge(c);
       }}
+      onSetup={(s) => {
+        setEmail(s.email);
+        setNotice(null);
+        setSetup(s);
+      }}
     />
   );
 }
@@ -90,11 +109,14 @@ function CredentialsStep({
   notice,
   onSignedIn,
   onOtp,
+  onSetup,
 }: {
   defaultEmail: string;
   notice: LoginNotice | null;
   onSignedIn: (session: SessionData) => void;
   onOtp: (challenge: OtpChallenge, email: string) => void;
+  /** An admin without an authenticator app yet (real sign-in). */
+  onSetup: (setup: MfaSetup) => void;
 }) {
   const t = useTranslations();
   const api = isApiAuth();
@@ -102,7 +124,6 @@ function CredentialsStep({
   const [problem, setProblem] = useState<string | null>(null);
   /** Real sign-in: "too many attempts" until this time (Retry-After). */
   const [limitedUntil, setLimitedUntil] = useState<number | null>(null);
-  const [remember, setRemember] = useState(false);
 
   const schema = useMemo(() => {
     const required = t("auth.login.errors.required");
@@ -121,10 +142,13 @@ function CredentialsStep({
   });
 
   const mutation = useServiceMutation({
-    mutationFn: (v: Values) => signIn({ ...v, rememberMe: remember }),
+    mutationFn: (v: Values) => signIn(v),
     invalidate: [],
-    onSuccess: (result, v) =>
-      result.status === "SIGNED_IN" ? onSignedIn(result.session) : onOtp(result.challenge, v.email),
+    onSuccess: (result, v) => {
+      if (result.status === "SIGNED_IN") onSignedIn(result.session);
+      else if (result.status === "MFA_SETUP_REQUIRED") onSetup(result.setup);
+      else onOtp(result.challenge, v.email);
+    },
     onError: (error) => {
       if (api) setValue("password", "");
       if (isServiceError(error) && error.code === "RATE_LIMITED") {
@@ -194,20 +218,8 @@ function CredentialsStep({
             />
           )}
         </FormField>
-        {api ? (
-          // No forgot-password endpoint yet (api_plan.md D8): the link is hidden.
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="remember"
-              checked={remember}
-              onCheckedChange={(v) => setRemember(v === true)}
-              disabled={pending}
-            />
-            <Label htmlFor="remember" className="text-dense font-normal">
-              {t("auth.login.remember")}
-            </Label>
-          </div>
-        ) : (
+        {/* No forgot-password page for the real sign-in yet (api_plan.md D8). */}
+        {!api && (
           <Link
             href="/forgot-password"
             className="text-dense -mt-1 self-end font-medium text-primary hover:underline"
@@ -221,19 +233,6 @@ function CredentialsStep({
       </form>
       {!api && <DemoAccounts onPick={pick} />}
     </>
-  );
-}
-
-/** Real sign-in: the API's rate limit, counting down the minutes. */
-function RateLimited({ until }: { until: number }) {
-  const t = useTranslations("auth.login.errors");
-  const now = useSecondTick();
-  const left = now ? until - now : 60_000;
-  if (left <= 0) return null;
-  return (
-    <InlineAlert tone="danger">
-      {t("rateLimited", { minutes: Math.max(1, Math.ceil(left / 60_000)) })}
-    </InlineAlert>
   );
 }
 
@@ -254,14 +253,26 @@ function OtpStep({
   const [challenge, setChallenge] = useState(initial);
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  /** Real sign-in: "too many attempts" until this time (Retry-After). */
+  const [limitedUntil, setLimitedUntil] = useState<number | null>(null);
+  /** Phone lost: one of the recovery codes instead of the app's code. */
+  const [recovery, setRecovery] = useState(false);
+  // The code comes from the admin's app: nothing is sent, so nothing to resend.
+  const fromApp = challenge.method === "TOTP";
 
   // Expired / locked challenges send the admin back to step 1 with a banner.
   const handleError = (error: unknown) => {
     if (isServiceError(error)) {
-      if (error.field === "expired") return onBack("otpExpired");
+      if (error.field === "expired") return onBack(fromApp ? "mfaExpired" : "otpExpired");
       if (error.field === "tooManyAttempts") return onBack("otpLocked");
+      if (error.code === "RATE_LIMITED") {
+        setCode("");
+        return setLimitedUntil(Date.now() + Number(error.details?.retryAfter ?? 900) * 1000);
+      }
       if (error.field === "code") {
         setCode("");
+        if (recovery) return setProblem(t("auth.otp.recovery.wrong"));
+        if (fromApp) return setProblem(t("auth.otp.app.wrong"));
         return setProblem(t("auth.otp.wrong", { count: Number(error.details?.attemptsLeft ?? 0) }));
       }
     }
@@ -269,7 +280,7 @@ function OtpStep({
   };
 
   const verify = useServiceMutation({
-    mutationFn: (value: string) => verifyOtp(challenge.id, value),
+    mutationFn: (value: string) => verifyOtp(challenge.id, value, recovery),
     invalidate: [],
     onSuccess: onVerified,
     onError: handleError,
@@ -287,12 +298,16 @@ function OtpStep({
   });
 
   const submit = (value: string) => {
-    if (value.length < 6) return setProblem(t("auth.otp.incomplete"));
+    if (recovery ? !value.trim() : value.length < 6)
+      return setProblem(t(recovery ? "auth.login.errors.required" : "auth.otp.incomplete"));
     setProblem(null);
+    setLimitedUntil(null);
     verify.mutate(value);
   };
 
-  const resendIn = Math.max(0, Math.ceil((Date.parse(challenge.resendAt) - now.getTime()) / 1000));
+  const resendIn = challenge.resendAt
+    ? Math.max(0, Math.ceil((Date.parse(challenge.resendAt) - now.getTime()) / 1000))
+    : 0;
   const busy = verify.isPending || resend.isPending;
 
   return (
@@ -301,11 +316,16 @@ function OtpStep({
         className="mb-4 grid size-12 place-items-center rounded-full bg-accent text-accent-foreground"
         aria-hidden
       >
-        <MailCheck className="size-6" />
+        {fromApp ? <Smartphone className="size-6" /> : <MailCheck className="size-6" />}
       </span>
       <AuthHeading
-        title={t("auth.otp.title")}
-        subtitle={t("auth.otp.body", { email: challenge.sentTo })}
+        title={t(
+          recovery ? "auth.otp.recovery.title" : fromApp ? "auth.otp.app.title" : "auth.otp.title",
+        )}
+        subtitle={t(
+          recovery ? "auth.otp.recovery.body" : fromApp ? "auth.otp.app.body" : "auth.otp.body",
+          { email: challenge.sentTo },
+        )}
       />
       <form
         onSubmit={(event) => {
@@ -316,23 +336,50 @@ function OtpStep({
         noValidate
       >
         {problem && <InlineAlert tone="danger">{problem}</InlineAlert>}
-        <FormField label={t("auth.otp.label")} hint={t("auth.otp.demoCode", { code: DEMO_OTP })}>
-          {(p) => (
-            <OtpInput
-              {...p}
-              aria-invalid={problem ? true : p["aria-invalid"]}
-              value={code}
-              autoFocus
-              disabled={verify.isPending}
-              onChange={(value) => {
-                setCode(value);
-                setProblem(null);
-                // Typing or pasting the last digit submits.
-                if (value.length === 6 && !busy) submit(value);
-              }}
-            />
-          )}
-        </FormField>
+        {limitedUntil && <RateLimited until={limitedUntil} />}
+        {recovery ? (
+          <FormField label={t("auth.otp.recovery.label")} hint={t("auth.otp.recovery.hint")}>
+            {(p) => (
+              <Input
+                {...p}
+                aria-invalid={problem ? true : p["aria-invalid"]}
+                value={code}
+                autoFocus
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={64}
+                className="h-10 font-mono"
+                disabled={verify.isPending}
+                onChange={(event) => {
+                  setCode(event.target.value);
+                  setProblem(null);
+                }}
+              />
+            )}
+          </FormField>
+        ) : (
+          <FormField
+            label={t("auth.otp.label")}
+            hint={fromApp ? t("auth.otp.app.hint") : t("auth.otp.demoCode", { code: DEMO_OTP })}
+          >
+            {(p) => (
+              <OtpInput
+                {...p}
+                aria-invalid={problem ? true : p["aria-invalid"]}
+                value={code}
+                autoFocus
+                disabled={verify.isPending}
+                onChange={(value) => {
+                  setCode(value);
+                  setProblem(null);
+                  // Typing or pasting the last digit submits.
+                  if (value.length === 6 && !busy) submit(value);
+                }}
+              />
+            )}
+          </FormField>
+        )}
         <Button type="submit" size="lg" className="h-10" disabled={busy}>
           {verify.isPending ? t("auth.otp.verifying") : t("auth.otp.submit")}
         </Button>
@@ -347,16 +394,32 @@ function OtpStep({
             <ArrowLeft aria-hidden />
             {t("auth.otp.back")}
           </Button>
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => resend.mutate(undefined)}
-            disabled={busy || resendIn > 0}
-          >
-            {resendIn > 0
-              ? t("auth.otp.resendIn", { time: clock(resendIn) })
-              : t("auth.otp.resend")}
-          </Button>
+          {fromApp && (
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => {
+                setRecovery(!recovery);
+                setCode("");
+                setProblem(null);
+              }}
+              disabled={verify.isPending}
+            >
+              {t(recovery ? "auth.otp.recovery.useApp" : "auth.otp.recovery.use")}
+            </Button>
+          )}
+          {!fromApp && (
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => resend.mutate(undefined)}
+              disabled={busy || resendIn > 0}
+            >
+              {resendIn > 0
+                ? t("auth.otp.resendIn", { time: clock(resendIn) })
+                : t("auth.otp.resend")}
+            </Button>
+          )}
         </div>
       </form>
     </>

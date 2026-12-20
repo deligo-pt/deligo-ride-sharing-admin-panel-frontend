@@ -1,6 +1,7 @@
 import type { AdminUser } from "@/types/admin";
 import type {
   DemoAccount,
+  MfaSetupDone,
   OtpChallenge,
   PasswordResetRequest,
   ResetTokenInfo,
@@ -101,6 +102,7 @@ function startSession(b: Backend, admin: AdminUser): SessionData {
 function challengeView(c: Challenge, admin: AdminUser): OtpChallenge {
   return {
     id: c.id,
+    method: "EMAIL",
     sentTo: maskEmail(admin.email),
     expiresAt: new Date(c.expiresAt).toISOString(),
     resendAt: new Date(c.resendAt).toISOString(),
@@ -117,14 +119,12 @@ function challengeView(c: Challenge, admin: AdminUser): OtpChallenge {
 export async function signIn(input: SignInInput): Promise<SignInResult> {
   if (isApiAuth()) {
     const { signInAction } = await actions();
-    const session = unwrap(
+    return unwrap(
       await signInAction({
         email: input.email,
         password: input.password,
-        rememberMe: input.rememberMe ?? false,
       }),
     );
-    return { status: "SIGNED_IN", session };
   }
   const b = await publicBackend();
   const email = input.email.trim();
@@ -185,9 +185,18 @@ function liveChallenge(b: Backend, id: string): { challenge: Challenge; admin: A
  * Step 2: the 6-digit code. A wrong code is VALIDATION on `code` with
  * `details.attemptsLeft`; after 5 wrong codes the challenge is dropped
  * (CONFLICT `tooManyAttempts`) and the admin starts again.
- * // API: POST /admin/auth/otp/verify (❌)
+ * `recovery`: `code` is one of the 10 recovery codes (real sign-in only).
+ * // API: POST /auth/login/mfa (real sign-in; it doesn't say how many tries are left)
  */
-export async function verifyOtp(challengeId: string, code: string): Promise<SessionData> {
+export async function verifyOtp(
+  challengeId: string,
+  code: string,
+  recovery = false,
+): Promise<SessionData> {
+  if (isApiAuth()) {
+    const { verifyMfaAction } = await actions();
+    return unwrap(await verifyMfaAction({ challengeToken: challengeId, code, recovery }));
+  }
   const b = await publicBackend();
   const { challenge, admin } = liveChallenge(b, challengeId);
   const by = { id: admin.id, name: admin.name };
@@ -218,6 +227,18 @@ export async function verifyOtp(challengeId: string, code: string): Promise<Sess
 
   challenges.delete(challengeId);
   return startSession(b, admin);
+}
+
+/**
+ * The first code of a new authenticator app: turns it on, signs in and gives
+ * the recovery codes. // API: POST /security/mfa/verify (real sign-in only)
+ */
+export async function confirmMfaSetup(
+  enrollmentToken: string,
+  code: string,
+): Promise<MfaSetupDone> {
+  const { confirmMfaSetupAction } = await actions();
+  return unwrap(await confirmMfaSetupAction({ enrollmentToken, code }));
 }
 
 /** A new code (same demo value); allowed 30 s after the last one. // API: POST /admin/auth/otp/resend (❌) */

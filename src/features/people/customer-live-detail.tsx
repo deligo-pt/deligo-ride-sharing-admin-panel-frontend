@@ -6,15 +6,15 @@ import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
 import { KeyValueGrid } from "@/components/detail/detail-parts";
 import { BackLink, DetailPage, DetailSection } from "@/components/detail/food-detail";
-import { InlineAlert } from "@/components/feedback/inline-alert";
 import { DetailSkeleton, EmptyState, ErrorState } from "@/components/feedback/states";
 
-import { customersQuery } from "./queries";
+import { customersKey, customersQuery } from "./queries";
+import { StatusControl } from "./status-control";
 
 /**
  * One customer from the real API (admin_plan.md R12). No `GET /users/:id`:
- * the account comes from the cached customer list. View only — the API's
- * block is for drivers and operators; status changes wait for Q5.
+ * the account comes from the cached customer list. Suspend / Reactivate /
+ * Deactivate (plan PA1); there is no Block for customers.
  */
 export function CustomerLiveDetail({ id }: { id: string }) {
   const t = useTranslations("people.customer");
@@ -47,7 +47,16 @@ export function CustomerLiveDetail({ id }: { id: string }) {
       avatarText={user.name}
       lines={[user.name !== user.email ? user.email : null, user.phone]}
       badges={<StatusBadge kind="userAccount" value={user.accountStatus} />}
-      notice={<InlineAlert tone="info">{t("viewOnly")}</InlineAlert>}
+      actions={
+        <StatusControl
+          userId={user.id}
+          name={user.name}
+          role={user.role}
+          accountStatus={user.accountStatus}
+          module="customers"
+          invalidate={[customersKey]}
+        />
+      }
     >
       <DetailSection title={t("account.title")} icon={UserRound}>
         <KeyValueGrid

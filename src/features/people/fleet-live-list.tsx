@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/table";
 import { operatorQueueKey } from "@/features/reviews/operator-review-card";
 import { Link } from "@/i18n/navigation";
-import { ACCOUNT_STATUSES } from "@/lib/api/review-types";
+import { accountOptions } from "./account-options";
 import type { PlatformUser } from "@/services/people";
 import {
   FLEET_ROLES,
@@ -146,6 +146,7 @@ export function FleetLiveList() {
     <PersonRowMenu
       userId={u.id}
       name={company(u) || u.name}
+      role={u.role}
       accountStatus={u.accountStatus}
       viewHref={fleetHref(u.id)}
       module="fleet"
@@ -177,7 +178,7 @@ export function FleetLiveList() {
               t("status"),
               account,
               setAccount,
-              ACCOUNT_STATUSES.map((s) => ({ value: s, label: tStatus(`userAccount.${s}`) })),
+              accountOptions(query.data, (s) => tStatus(`userAccount.${s}`)),
             )}
           </>
         }

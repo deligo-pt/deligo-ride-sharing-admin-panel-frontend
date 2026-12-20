@@ -1,16 +1,16 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { ServiceError, isServiceError } from "@/lib/service-error";
 import { actionError, type ActionResult } from "../action-result";
 import { clientIp } from "../admin-session";
 import { apiFetch } from "../client";
-import { ACCESS_COOKIE } from "../config";
+import { adminFetchStepUp } from "../step-up-request";
 
 /**
- * Admin invitations (api_plan.md A4, Auth.md §8): any admin invites a
- * regular admin, only a super-admin invites a super-admin; the invited
- * person chooses a password from the e-mailed link.
+ * Admin invitations (admin auth doc of 19 Dec 2026, §4): only a Super Admin
+ * invites, with a fresh authenticator code (`ADMIN_PERMISSION_CHANGE`) when
+ * the API asks for one; the invited person chooses a password from the
+ * e-mailed link.
  */
 
 export type InviteAdminInput = {
@@ -27,25 +27,24 @@ export async function inviteAdminAction(
   input: InviteAdminInput,
 ): Promise<ActionResult<{ email: string }>> {
   try {
-    const accessToken = (await cookies()).get(ACCESS_COOKIE)?.value;
-    if (!accessToken) throw new ServiceError("UNAUTHORIZED", "Not signed in");
     const email = input.email.trim().toLowerCase();
-    await apiFetch("/auth/admin/create", {
+    await adminFetchStepUp("/auth/admin/create", "ADMIN_PERMISSION_CHANGE", {
       body: {
         firstName: input.firstName.trim(),
         lastName: input.lastName.trim(),
         email,
         role: input.role,
       },
-      accessToken,
-      clientIp: await clientIp(),
     });
     return { ok: true, data: { email } };
   } catch (error) {
     if (!isServiceError(error)) return actionError(error);
     if (error.code === "CONFLICT")
       return actionError(new ServiceError("CONFLICT", error.message, "email", error.details));
-    if (error.code === "FORBIDDEN" && /SUPER_ADMIN/i.test(error.message))
+    if (
+      error.details?.apiCode === "RBAC_PERMISSION_DENIED" ||
+      (error.code === "FORBIDDEN" && /SUPER_ADMIN/i.test(error.message))
+    )
       return actionError(new ServiceError("FORBIDDEN", error.message, "superOnly", error.details));
     if (error.details?.apiCode === "EMAIL_DELIVERY_FAILED")
       return actionError(new ServiceError("NETWORK", error.message, "emailFailed", error.details));

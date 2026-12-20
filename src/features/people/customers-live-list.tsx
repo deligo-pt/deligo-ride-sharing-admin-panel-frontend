@@ -9,7 +9,6 @@ import { EmptyState, ErrorState } from "@/components/feedback/states";
 import {
   ListCard,
   ListToolbar,
-  RowMenu,
   TableRowsSkeleton,
   useClientPaging,
   useMenuTitle,
@@ -31,9 +30,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
-import { ACCOUNT_STATUSES } from "@/lib/api/review-types";
 import { type PlatformUser } from "@/services/people";
-import { customersQuery } from "./queries";
+import { accountOptions } from "./account-options";
+import { PersonRowMenu } from "./person-row-menu";
+import { customersKey, customersQuery } from "./queries";
 import { useUrlFilter } from "./use-url-filter";
 
 export const customerHref = (id: string) => `/customers/${encodeURIComponent(id)}` as const;
@@ -48,7 +48,6 @@ const ALL = "ALL";
 export function CustomersLiveList() {
   const t = useTranslations("people.customers");
   const tCommon = useTranslations("common");
-  const tData = useTranslations("data");
   const tStatus = useTranslations("status");
   const [search, setSearch] = useState("");
   const [account, setAccount] = useUrlFilter("account", ALL, () => undefined);
@@ -98,7 +97,16 @@ export function CustomersLiveList() {
       <span className="text-muted-foreground">{t("noRating")}</span>
     );
   const Menu = ({ u }: { u: PlatformUser }) => (
-    <RowMenu viewHref={customerHref(u.id)} label={tData("rowActions")} />
+    <PersonRowMenu
+      userId={u.id}
+      name={u.name}
+      role={u.role}
+      accountStatus={u.accountStatus}
+      viewHref={customerHref(u.id)}
+      module="customers"
+      invalidate={[customersKey]}
+      canBlock={false}
+    />
   );
 
   return (
@@ -120,9 +128,9 @@ export function CustomersLiveList() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{t("any")}</SelectItem>
-              {ACCOUNT_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {tStatus(`userAccount.${s}`)}
+              {accountOptions(query.data, (s) => tStatus(`userAccount.${s}`)).map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
                 </SelectItem>
               ))}
             </SelectContent>

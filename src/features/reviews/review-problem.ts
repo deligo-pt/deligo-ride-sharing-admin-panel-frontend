@@ -24,6 +24,8 @@ export function useReviewProblem() {
     const code = apiCode(error);
     const base = { issues: [] as ReviewProblem["issues"], reload: false, legacyFile: false };
     if (!isServiceError(error)) return { ...base, message: t("failed") };
+    if (code === "STEP_UP_CANCELLED" || code.startsWith("AUTH_STEP_UP"))
+      return { ...base, message: t("stepUp") };
     if (code === "LEGACY_FILE") return { ...base, message: t("legacy"), legacyFile: true };
     if (code === "PRIVATE_STORAGE_UNAVAILABLE") return { ...base, message: t("storage") };
     if (code === "REGISTRATION_INCOMPLETE")

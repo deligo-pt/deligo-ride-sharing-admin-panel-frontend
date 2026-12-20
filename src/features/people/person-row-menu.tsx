@@ -8,16 +8,26 @@ import { usePermission } from "@/components/session/permissions";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import type { ModuleKey } from "@/config/nav";
 import { BlockControl, isBlocked } from "@/features/reviews/block-control";
-import type { AccountStatus } from "@/lib/api/review-types";
+import type { AccountStatus, StatusChange, UserRole } from "@/lib/api/review-types";
+import { StatusControl, useStatusChanges } from "./status-control";
+
+const ITEM_CLASS: Record<StatusChange, string | undefined> = {
+  SUSPENDED: "text-orange-600 focus:text-orange-700",
+  DEACTIVATED: "text-destructive focus:text-destructive",
+  ACTIVE: undefined,
+};
+const ITEM_KEY = { SUSPENDED: "suspend", DEACTIVATED: "deactivate", ACTIVE: "reactivate" } as const;
 
 /**
  * A person's ⋮ menu on a live list (design_plan.md X5), as on Deligo Food:
- * View details · Block (or Unblock). Block opens the same confirm dialog as
- * the detail page; it lives outside the menu so it survives the menu closing.
+ * View details · Block (or Unblock) · Suspend / Deactivate / Reactivate
+ * (plan PA1). Each item opens the same confirm dialog as the detail page; the
+ * dialogs live outside the menu so they survive the menu closing.
  */
 export function PersonRowMenu({
   userId,
   name,
+  role,
   accountStatus,
   viewHref,
   module,
@@ -26,6 +36,7 @@ export function PersonRowMenu({
 }: {
   userId: string;
   name: string;
+  role: UserRole;
   accountStatus: AccountStatus;
   viewHref: `/${string}`;
   module: ModuleKey;
@@ -35,7 +46,12 @@ export function PersonRowMenu({
   const t = useTranslations();
   const allowed = usePermission();
   const [blockOpen, setBlockOpen] = useState(false);
-  const showBlock = canBlock && allowed(module, "suspend");
+  const [change, setChange] = useState<StatusChange | null>(null);
+  const mayChange = allowed(module, "suspend");
+  // Never Block a deactivated account: it is reactivated instead.
+  const showBlock = canBlock && mayChange && accountStatus !== "DEACTIVATED";
+  const changes = useStatusChanges({ id: userId, role, accountStatus });
+  const showStatus = mayChange && changes.length > 0;
   const blocked = isBlocked(accountStatus);
   return (
     <>
@@ -48,6 +64,12 @@ export function PersonRowMenu({
             {t(blocked ? "review.block.unblock" : "review.block.block")}
           </DropdownMenuItem>
         )}
+        {showStatus &&
+          changes.map((c) => (
+            <DropdownMenuItem key={c} onSelect={() => setChange(c)} className={ITEM_CLASS[c]}>
+              {t(`people.status.${ITEM_KEY[c]}`)}
+            </DropdownMenuItem>
+          ))}
       </RowMenu>
       {showBlock && (
         <BlockControl
@@ -59,6 +81,19 @@ export function PersonRowMenu({
           open={blockOpen}
           onOpenChange={setBlockOpen}
           trigger={false}
+        />
+      )}
+      {showStatus && (
+        <StatusControl
+          userId={userId}
+          name={name}
+          role={role}
+          accountStatus={accountStatus}
+          module={module}
+          invalidate={invalidate}
+          trigger={false}
+          change={change}
+          onChangeDone={() => setChange(null)}
         />
       )}
     </>

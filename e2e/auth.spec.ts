@@ -46,7 +46,10 @@ test("sign in, refresh, two tabs, sign out", async ({ page, context }) => {
   await expect(second).toHaveURL(HOME);
   await logOut(page);
   expect(await authCookies(context)).toHaveLength(0);
-  await expect(second.getByText("Your session has ended")).toBeVisible({ timeout: 10_000 });
+  // The dialog's heading: the page behind it repeats the text in its error states.
+  await expect(second.getByRole("heading", { name: "Your session has ended" })).toBeVisible({
+    timeout: 10_000,
+  });
   // A protected page (a pending fleet's /onboarding is also the public signup page).
   await second.goto("/en/dashboard");
   await expect(second).toHaveURL(/\/login/);

@@ -24,8 +24,20 @@ import { isApiAuth } from "@/lib/api/config";
 const LAST_ACTIVE_KEY = "deligo-ride-admin:last-active";
 const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
 
+/** The API counts requests, not mouse moves: an active admin sends one this often. */
+const KEEP_ALIVE_MS = 5 * 60_000;
+
+/** Real sign-in: any request as the admin restarts the API's 15 idle minutes. */
+const keepAlive = () => {
+  if (!isApiAuth()) return;
+  void import("@/lib/api/actions/profile")
+    .then((m) => m.getMyProfileAction())
+    .catch(() => undefined);
+};
+
 const TIMING = {
-  normal: { idleMs: 30 * 60_000, warnMs: 60_000 },
+  /** The API ends an admin session after 15 idle minutes too. */
+  normal: { idleMs: 15 * 60_000, warnMs: 60_000 },
   /** Demo setting: see the whole flow in a minute. */
   short: { idleMs: 60_000, warnMs: 20_000 },
 };
@@ -51,7 +63,7 @@ const clock = (seconds: number) =>
 
 /**
  * Idle timeout (requirements §3 "automatic handling of expired sessions"):
- * after 30 minutes without activity in any tab — a warning with a countdown
+ * after 15 minutes without activity in any tab — a warning with a countdown
  * first — the session ends and a dialog sends the admin to the login page,
  * back to the same page afterwards. The same dialog opens when a call comes
  * back UNAUTHORIZED or the session ended in another tab.
@@ -73,6 +85,7 @@ export function SessionWatcher() {
     lastActive.current = start;
     writeLastActive(start);
     let lastWrite = start;
+    let lastPing = start;
 
     const onActivity = () => {
       // While the warning is up, only "Stay signed in" counts.
@@ -82,6 +95,10 @@ export function SessionWatcher() {
       if (now - lastWrite > 5_000) {
         lastWrite = now;
         writeLastActive(now);
+      }
+      if (now - lastPing > KEEP_ALIVE_MS) {
+        lastPing = now;
+        keepAlive();
       }
     };
     const onStorage = (event: StorageEvent) => {
@@ -135,6 +152,7 @@ export function SessionWatcher() {
     writeLastActive(now);
     warning.current = false;
     setSecondsLeft(null);
+    keepAlive();
   };
 
   const signInAgain = () => {

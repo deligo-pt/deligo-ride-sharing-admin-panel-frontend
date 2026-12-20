@@ -10,14 +10,18 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
-import type {
-  DocumentRecord,
-  DriverDocumentType,
-  Paged,
-  RegistrationDetail,
+import {
+  isQualification,
+  type DocumentRecord,
+  type DriverDocumentType,
+  type Paged,
+  type RegistrationDetail,
 } from "@/services/registration-review";
 import { DocumentTile } from "./document-tile";
 import { type ViewerFile } from "./file-viewer";
+
+export const driverDocumentsKey = (driverProfileId: string) =>
+  ["review", "driver-documents", driverProfileId] as const;
 
 /** R5's buttons for one version; `latest` is the newest upload of its type. */
 export type DecisionSlot = (record: DocumentRecord, latest: boolean) => React.ReactNode;
@@ -67,7 +71,8 @@ export function RegistrationDocuments({
   );
 }
 
-function DocumentType({
+/** One document type: its state, the newest version, the one in force, and older ones. */
+export function DocumentType({
   type,
   state,
   records,
@@ -83,7 +88,10 @@ function DocumentType({
   const t = useTranslations("review.registration.documents");
   const tDoc = useTranslations("review.docType");
   const [showOlder, setShowOlder] = useState(false);
-  const [latest, ...older] = records;
+  const [latest, ...rest] = records;
+  // While a replacement waits, the verified version stays in force: never hide it.
+  const inForce = rest.find((r) => r.isCurrent);
+  const older = rest.filter((r) => r !== inForce);
 
   return (
     <section className="rounded-lg border border-gray-200 bg-white" aria-label={tDoc(type)}>
@@ -102,6 +110,7 @@ function DocumentType({
         ) : (
           <>
             <Version record={latest} label={tDoc(type)} actions={actions} latest />
+            {inForce && <Version record={inForce} label={tDoc(type)} actions={actions} muted />}
             {older.length > 0 && (
               <>
                 <Button
@@ -156,10 +165,12 @@ function Version({
     const key = role.toUpperCase() as "FRONT";
     return tRole.has(key) ? tRole(key) : role;
   };
+  const certificate = isQualification(r.type);
   const facts: [string, string | null][] = [
     [t("number"), r.documentNumber],
-    [t("issued"), r.issuedAt ? format.date(r.issuedAt) : null],
-    [t("expires"), r.expiresAt ? format.date(r.expiresAt) : null],
+    // A certificate shows its dates large, below.
+    [t("issued"), r.issuedAt && !certificate ? format.date(r.issuedAt) : null],
+    [t("expires"), r.expiresAt && !certificate ? format.date(r.expiresAt) : null],
     [t("submitted"), r.submittedAt ? format.dateTime(r.submittedAt) : null],
     [t("reviewed"), r.reviewedAt ? format.dateTime(r.reviewedAt) : null],
   ];
@@ -182,6 +193,23 @@ function Version({
             </div>
           ))}
       </dl>
+      {certificate && (
+        <dl className="grid grid-cols-2 gap-3 rounded-lg border border-brand-100 bg-brand-50/70 px-3 py-2">
+          {(
+            [
+              [t("issued"), r.issuedAt, false],
+              [t("expires"), r.expiresAt, r.isExpired],
+            ] as const
+          ).map(([k, value, bad]) => (
+            <div key={k}>
+              <dt className="text-xs text-gray-500">{k}</dt>
+              <dd className={cn("text-base font-semibold", (bad || !value) && "text-destructive")}>
+                {value ? format.date(value) : t("dateMissing")}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {r.rejectionReason && (
         <p className="text-sm">
           <span className="text-muted-foreground">{t("reason")}: </span>

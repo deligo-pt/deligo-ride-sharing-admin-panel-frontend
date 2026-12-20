@@ -19,17 +19,17 @@ export async function adminFetch<T>(path: string, request: ApiRequest = {}): Pro
   return apiFetch<T>(path, { ...request, ...(await adminContext()) });
 }
 
-/** A list answer `{ data: { [key]: [...] }, meta }` → `Paged`, each item mapped. */
+/** A list answer `{ data: { [key]: [...] }, meta }` or `{ data: [...], meta }` → `Paged`, each item mapped. */
 export async function adminFetchPage<T>(
   path: string,
   key: string,
   map: (item: unknown) => T,
 ): Promise<Paged<T>> {
   let meta: ApiMeta | null = null;
-  const data = await adminFetch<Record<string, unknown> | null>(path, {
+  const data = await adminFetch<Record<string, unknown> | unknown[] | null>(path, {
     onMeta: (m) => (meta = m as ApiMeta | null),
   });
-  const raw = data?.[key];
+  const raw = Array.isArray(data) ? data : data?.[key];
   return pagedOf(Array.isArray(raw) ? raw.map(map) : [], meta);
 }
 

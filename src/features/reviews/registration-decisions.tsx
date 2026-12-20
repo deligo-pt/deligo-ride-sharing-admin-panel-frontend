@@ -21,9 +21,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useServiceMutation } from "@/hooks/queries/use-service-mutation";
 import { NOTE_MAX } from "@/lib/api/review-types";
+import { useFormat } from "@/lib/use-format";
 import {
   completeRegistration,
   isAwaitingReview,
+  isQualification,
   reconcileDocument,
   reviewDocument,
   reviewDriverKyc,
@@ -39,15 +41,21 @@ import { useReviewProblem, type ReviewProblem } from "./review-problem";
 import { ReviewProblemAlert } from "./review-problem-alert";
 
 /** Everything a decision changes: the page, its document versions and the queue. */
-const keysOf = (d: RegistrationDetail) => [
-  ["review", "registration", d.registration.id],
+type Target = { driverProfileId: string; registrationId?: string };
+const keysOf = (d: Target) => [
+  ...(d.registrationId ? [["review", "registration", d.registrationId]] : []),
   ["review", "driver-documents", d.driverProfileId],
   [...registrationQueueKey],
   [...pendingDocumentsKey],
 ];
 
+const targetOf = (d: RegistrationDetail): Target => ({
+  driverProfileId: d.driverProfileId,
+  registrationId: d.registration.id,
+});
+
 /** Shared dialog state: which one is open and what the API said last. */
-function useDecision<T extends string>(d: RegistrationDetail) {
+function useDecision<T extends string>(d: Target) {
   const problemOf = useReviewProblem();
   const queryClient = useQueryClient();
   const keys = keysOf(d);
@@ -82,14 +90,18 @@ const driverName = (d: RegistrationDetail) => d.personalInfo.name || d.personalI
 /**
  * Approve / Reject for the newest version waiting for review, Reconcile for
  * a flagged one (admin_plan.md R5, guide §4.4–4.5). Returns the per-version
- * buttons for `RegistrationDocuments` plus the dialogs to render once.
+ * buttons for `RegistrationDocuments` plus the dialogs to render once. The
+ * certificates (GROUP_2, CMTVDE) use it too, with their own wording.
  */
-export function useDocumentDecisions(d: RegistrationDetail) {
+export function useDocumentDecisions(d: Target) {
   const t = useTranslations("review.decide.doc");
   const tDoc = useTranslations("review.docType");
   const can = useCanDecide();
   const s = useDecision<"approve" | "reject" | "reconcile">(d);
   const [record, setRecord] = useState<DocumentRecord | null>(null);
+  const format = useFormat();
+  const day = (v?: string | null) => (v ? format.date(v) : "—");
+  const certificate = !!record && isQualification(record.type);
   const name = (r: DocumentRecord | null) => (r && r.type !== "UNKNOWN" ? tDoc(r.type) : "");
 
   const done = (
@@ -152,7 +164,14 @@ export function useDocumentDecisions(d: RegistrationDetail) {
       <ReasonDialog
         open={s.open === "approve"}
         title={t("approveTitle", { name: name(record) })}
-        description={t("approveBody", { name: name(record), version: record?.version ?? 0 })}
+        description={
+          certificate
+            ? t("approveCertificateBody", {
+                issued: day(record.issuedAt),
+                expires: day(record.expiresAt),
+              })
+            : t("approveBody", { name: name(record), version: record?.version ?? 0 })
+        }
         confirmLabel={t("approve")}
         tone="success"
         pending={review.isPending}
@@ -163,7 +182,7 @@ export function useDocumentDecisions(d: RegistrationDetail) {
       <ReasonDialog
         open={s.open === "reject"}
         title={t("rejectTitle", { name: name(record) })}
-        description={t("rejectBody")}
+        description={t(certificate ? "rejectCertificateBody" : "rejectBody")}
         confirmLabel={t("reject")}
         tone="destructive"
         needsReason
@@ -308,7 +327,7 @@ function WithReason({ reason, children }: { reason: string | null; children: Rea
 export function useCompleteAction(d: RegistrationDetail) {
   const t = useTranslations("review.decide.complete");
   const can = useCanDecide();
-  const s = useDecision<"complete">(d);
+  const s = useDecision<"complete">(targetOf(d));
   const complete = useServiceMutation({
     mutationFn: () => completeRegistration(d.registration.id),
     invalidate: s.keys,
@@ -357,7 +376,7 @@ export function useCompleteAction(d: RegistrationDetail) {
 export function useKycActions(d: RegistrationDetail) {
   const t = useTranslations("review.decide.kyc");
   const can = useCanDecide();
-  const s = useDecision<"approve" | "reject">(d);
+  const s = useDecision<"approve" | "reject">(targetOf(d));
   const name = driverName(d);
   const decide = useServiceMutation({
     mutationFn: (v: { decision: "APPROVED" | "REJECTED"; reason?: string; note?: string }) =>

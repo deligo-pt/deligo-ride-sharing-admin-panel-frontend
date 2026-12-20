@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { FileLink } from "@/lib/api/review-types";
 import { getFileLink } from "@/services/registration-review";
 import { useReviewProblem } from "./review-problem";
 import { ReviewProblemAlert } from "./review-problem-alert";
@@ -62,10 +63,13 @@ export function OpenFileButton({
 export function FileViewerDialog({
   file,
   open,
+  getLink,
   onClose,
 }: {
   file: ViewerFile;
   open: boolean;
+  /** How to ask for the link of a private file that isn't a driver's. */
+  getLink?: () => Promise<FileLink>;
   onClose: () => void;
 }) {
   const t = useTranslations("review.file");
@@ -83,19 +87,23 @@ export function FileViewerDialog({
         </DialogHeader>
         {/* Mounted only while open: closing drops the link. */}
         {open &&
-          (file.fileId ? <PrivateFile file={file} /> : <FileBody file={file} url={file.url!} />)}
+          (file.fileId ? (
+            <PrivateFile file={file} getLink={getLink} />
+          ) : (
+            <FileBody file={file} url={file.url!} />
+          ))}
       </DialogContent>
     </Dialog>
   );
 }
 
-function PrivateFile({ file }: { file: ViewerFile }) {
+function PrivateFile({ file, getLink }: { file: ViewerFile; getLink?: () => Promise<FileLink> }) {
   const t = useTranslations("review.file");
   const problemOf = useReviewProblem();
   // The link is never kept: no cache time, no retry, and a new one on "Open again".
   const query = useQuery({
     queryKey: ["review-file-link", file.fileId],
-    queryFn: () => getFileLink(file.fileId!),
+    queryFn: () => (getLink ? getLink() : getFileLink(file.fileId!)),
     gcTime: 0,
     staleTime: 0,
     retry: false,

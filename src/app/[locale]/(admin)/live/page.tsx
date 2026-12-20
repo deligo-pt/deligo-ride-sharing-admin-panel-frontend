@@ -1,8 +1,8 @@
 import { moduleMetadata } from "@/components/feedback/module-placeholder";
-import { LiveView } from "@/features/live/live-view";
+import { LivePage } from "@/features/live/live-page";
 
 export const generateMetadata = moduleMetadata("live");
 
-export default function LivePage() {
-  return <LiveView />;
+export default function Page() {
+  return <LivePage />;
 }

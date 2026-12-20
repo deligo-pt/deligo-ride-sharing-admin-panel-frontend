@@ -1,11 +1,12 @@
 "use client";
 
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ROLE_IDS, type RoleId } from "@/config/roles";
 import { useSession } from "@/components/session/session-provider";
 import { initials } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
 import { isApiAuth } from "@/lib/api/config";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,13 @@ export function UserMenu() {
           <span className="text-dense font-semibold text-foreground">{adminName}</span>
           <span className="text-caption font-normal">{email}</span>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/settings">
+            <UserRound />
+            {t("shell.myAccount")}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {canPreview && (
           <DropdownMenuSub>

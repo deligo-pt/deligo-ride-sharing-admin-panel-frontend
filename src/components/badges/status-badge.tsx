@@ -115,6 +115,14 @@ const TONES = {
     SUSPENDED: "danger",
     UNKNOWN: "neutral",
   },
+  // IMT licence renewal requests (plan PA4).
+  licenceRenewal: {
+    PENDING: "warning",
+    APPROVED: "success",
+    REJECTED: "danger",
+    SUPERSEDED: "neutral",
+    UNKNOWN: "neutral",
+  },
   userAccount: {
     PENDING_VERIFICATION: "warning",
     ACTIVE: "success",
@@ -128,6 +136,7 @@ const TONES = {
     PENDING_REVIEW: "info",
     APPROVED: "success",
     REJECTED: "danger",
+    EXPIRED: "danger",
     SUSPENDED: "danger",
     DEACTIVATED: "neutral",
     UNKNOWN: "neutral",

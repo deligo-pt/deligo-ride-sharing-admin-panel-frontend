@@ -43,7 +43,8 @@ import {
 import { Link } from "@/i18n/navigation";
 import { useRegistrationIndex } from "@/features/reviews/pending-documents-card";
 import { registrationHref } from "@/features/reviews/registration-queue-card";
-import { ACCOUNT_STATUSES, KYC_STATUSES } from "@/lib/api/review-types";
+import { KYC_STATUSES } from "@/lib/api/review-types";
+import { accountOptions } from "./account-options";
 import { type PlatformUser } from "@/services/people";
 import { PersonRowMenu } from "./person-row-menu";
 import { driversKey, driversQuery } from "./queries";
@@ -183,7 +184,7 @@ export function DriversLiveList() {
               t("status"),
               account,
               setAccount,
-              ACCOUNT_STATUSES.map((s) => ({ value: s, label: tStatus(`userAccount.${s}`) })),
+              accountOptions(query.data, (s) => tStatus(`userAccount.${s}`)),
             )}
             {filterSelect(
               t("kyc"),
@@ -301,6 +302,7 @@ export function DriversLiveList() {
                         <PersonRowMenu
                           userId={u.id}
                           name={u.name}
+                          role={u.role}
                           accountStatus={u.accountStatus}
                           viewHref={driverHref(u.id)}
                           module="drivers"
@@ -337,6 +339,7 @@ export function DriversLiveList() {
                       <PersonRowMenu
                         userId={u.id}
                         name={u.name}
+                        role={u.role}
                         accountStatus={u.accountStatus}
                         viewHref={driverHref(u.id)}
                         module="drivers"

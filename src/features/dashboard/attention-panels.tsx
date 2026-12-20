@@ -24,6 +24,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
+import { isApiAuth } from "@/lib/api/config";
 import { cn } from "@/lib/utils";
 
 type Query<T> = { data: T | undefined; isPending: boolean; error: unknown; refetch: () => unknown };
@@ -245,7 +246,10 @@ const SHORTCUTS: Shortcut[] = [
 export function ShortcutsCard() {
   const t = useTranslations("dashboard.shortcuts");
   const allowed = usePermission();
-  const visible = SHORTCUTS.filter((s) => allowed(s.module, s.action));
+  // The live map is not in the menu on a real sign-in (nav.ts `demoOnly`).
+  const visible = SHORTCUTS.filter(
+    (s) => allowed(s.module, s.action) && !(s.id === "liveMap" && isApiAuth()),
+  );
   if (visible.length === 0) return null;
 
   return (

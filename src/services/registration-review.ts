@@ -6,6 +6,7 @@ import type {
   DocumentRecord,
   FileLink,
   KycDecisionResult,
+  LicenceRenewal,
   LicenceExpiryResult,
   OperatorApplicant,
   Outcome,
@@ -13,6 +14,7 @@ import type {
   RegistrationDetail,
   RegistrationSummary,
 } from "@/lib/api/review-types";
+import { withStepUp } from "@/stores/step-up";
 
 export type { RegistrationFilter } from "@/lib/api/actions/driver-registrations";
 export type { ReconcileInput } from "@/lib/api/actions/driver-documents";
@@ -43,16 +45,16 @@ export const listOperatorApplicants = async (
   run((await operators()).listOperatorApplicantsAction(page, limit));
 
 export const acceptOperator = async (userId: string): Promise<null> =>
-  run((await operators()).acceptOperatorAction(userId));
+  withStepUp(async () => run((await operators()).acceptOperatorAction(userId)));
 
 export const rejectOperator = async (v: { userId: string; reason: string }): Promise<null> =>
-  run((await operators()).rejectOperatorAction(v.userId, v.reason));
+  withStepUp(async () => run((await operators()).rejectOperatorAction(v.userId, v.reason)));
 
 export const setOperatorLicenceExpiry = async (v: {
   userId: string;
   day: string;
 }): Promise<LicenceExpiryResult> =>
-  run((await operators()).setOperatorLicenceExpiryAction(v.userId, v.day));
+  withStepUp(async () => run((await operators()).setOperatorLicenceExpiryAction(v.userId, v.day)));
 
 // ── Driver registrations ──────────────────────────────────────────────────
 
@@ -67,7 +69,7 @@ export const getRegistration = async (id: string): Promise<RegistrationDetail> =
 export const completeRegistration = async (
   id: string,
 ): Promise<{ outcome: Outcome; detail: RegistrationDetail }> =>
-  run((await registrations()).completeRegistrationAction(id));
+  withStepUp(async () => run((await registrations()).completeRegistrationAction(id)));
 
 // ── Driver documents ──────────────────────────────────────────────────────
 
@@ -83,8 +85,15 @@ export const listPendingDocuments = async (
 ): Promise<Paged<DocumentRecord>> =>
   run((await documents()).listPendingDocumentsAction(page, limit));
 
-/** Ask only when the file is opened; don't cache or log the URL. */
-export const getFileLink = async (fileId: string): Promise<FileLink> =>
+/**
+ * Ask only when the file is opened; don't cache or log the URL. Asks for a
+ * code when the API wants step-up.
+ */
+export const getFileLink = (fileId: string): Promise<FileLink> =>
+  withStepUp(() => getFilePreviewLink(fileId));
+
+/** For pictures that load by themselves: no code question, the file stays locked. */
+export const getFilePreviewLink = async (fileId: string): Promise<FileLink> =>
   run((await documents()).fileLinkAction(fileId));
 
 export const reviewDocument = async (v: {
@@ -108,15 +117,34 @@ export const reviewDriverKyc = async (v: {
   reason?: string;
   note?: string;
 }): Promise<KycDecisionResult> =>
-  run(
-    (await kyc()).reviewDriverKycAction(v.driverProfileId, v.decision, {
-      reason: v.reason,
-      note: v.note,
-    }),
+  withStepUp(async () =>
+    run(
+      (await kyc()).reviewDriverKycAction(v.driverProfileId, v.decision, {
+        reason: v.reason,
+        note: v.note,
+      }),
+    ),
   );
 
-export const blockUser = async (userId: string): Promise<BlockResult> =>
-  run((await kyc()).blockUserAction(userId));
+export const blockUser = async (userId: string, reason: string): Promise<BlockResult> =>
+  withStepUp(async () => run((await kyc()).blockUserAction(userId, reason)));
 
-export const unblockUser = async (userId: string): Promise<BlockResult> =>
-  run((await kyc()).unblockUserAction(userId));
+export const unblockUser = async (userId: string, reason: string): Promise<BlockResult> =>
+  withStepUp(async () => run((await kyc()).unblockUserAction(userId, reason)));
+
+// ── IMT licence renewals (plan PA4) ─────────────────────────────────────────
+
+const renewals = () => import("@/lib/api/actions/licence-renewals");
+
+export const listLicenceRenewals = async (
+  filter: { status?: string; page?: number; limit?: number } = {},
+): Promise<Paged<LicenceRenewal>> => run((await renewals()).listLicenceRenewalsAction(filter));
+
+export const reviewLicenceRenewal = async (v: {
+  id: string;
+  decision: "APPROVED" | "REJECTED";
+  reason?: string;
+}): Promise<LicenceRenewal> =>
+  withStepUp(async () =>
+    run((await renewals()).reviewLicenceRenewalAction(v.id, v.decision, v.reason)),
+  );

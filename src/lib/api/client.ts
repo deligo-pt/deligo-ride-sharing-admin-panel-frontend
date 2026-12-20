@@ -17,6 +17,11 @@ export type ApiRequest = {
   clientIp?: string | null;
   /** Sent as `X-Auth-Portal` (sign-in, refresh, logout, signup code). */
   portal?: string;
+  /**
+   * Sent as `X-Step-Up-Token` (files, block, status changes); see
+   * `step-up-request.ts`.
+   */
+  stepUpToken?: string;
   /** Sees the list `meta` (page, total…) of a successful answer. */
   onMeta?: (meta: Record<string, unknown> | null) => void;
   /** Sees the response headers, e.g. to read a `Set-Cookie`. */
@@ -32,6 +37,7 @@ export async function apiFetch<T>(path: string, request: ApiRequest = {}): Promi
     accessToken,
     clientIp,
     portal,
+    stepUpToken,
   } = request;
 
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -39,6 +45,7 @@ export async function apiFetch<T>(path: string, request: ApiRequest = {}): Promi
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   if (clientIp) headers["X-Forwarded-For"] = clientIp;
   if (portal) headers["X-Auth-Portal"] = portal;
+  if (stepUpToken) headers["X-Step-Up-Token"] = stepUpToken;
 
   let response: Response;
   try {

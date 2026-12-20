@@ -179,5 +179,6 @@ export async function inviteAdminByEmail(
 ): Promise<{ email: string }> {
   const { inviteAdminAction } = await import("@/lib/api/actions/admins");
   const { unwrap } = await import("@/lib/api/action-result");
-  return unwrap(await inviteAdminAction(input));
+  const { withStepUp } = await import("@/stores/step-up");
+  return withStepUp(async () => unwrap(await inviteAdminAction(input)));
 }

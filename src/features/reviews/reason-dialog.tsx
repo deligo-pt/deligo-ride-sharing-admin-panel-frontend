@@ -35,7 +35,12 @@ export function ReasonDialog({
   confirmLabel,
   tone = "default",
   needsReason = false,
+  reasonHint,
+  optionalReason,
   withNote = false,
+  noteText,
+  children,
+  ready = true,
   warning,
   pending = false,
   problem = null,
@@ -49,7 +54,22 @@ export function ReasonDialog({
   /** Button colour: food uses red for Reject, orange for Block. */
   tone?: "default" | "destructive" | "warning" | "success";
   needsReason?: boolean;
+  /** Replaces the "shown to the applicant" hint of a required reason. */
+  reasonHint?: string;
+  /**
+   * A reason that may be left empty (0–500), e.g. a status change. Its own
+   * hint, because who reads it differs from a rejection.
+   */
+  optionalReason?: {
+    hint: string;
+    /** When something is written, at least 5 characters. */ whole?: boolean;
+  };
   withNote?: boolean;
+  /** Replaces "Internal note — only admins see this", when others can read it. */
+  noteText?: { label: string; hint: string };
+  /** Extra fields above the reason; `ready` = they are filled in. */
+  children?: React.ReactNode;
+  ready?: boolean;
   warning?: React.ReactNode;
   pending?: boolean;
   problem?: ReviewProblem | null;
@@ -62,9 +82,16 @@ export function ReasonDialog({
   const [note, setNote] = useState("");
   const [touched, setTouched] = useState(false);
 
-  const reasonError = needsReason ? reasonProblem(reason) : null;
+  const reasonError = needsReason
+    ? reasonProblem(reason)
+    : optionalReason?.whole && reason.trim()
+      ? reasonProblem(reason)
+      : optionalReason && reason.trim().length > REASON_MAX
+        ? ("tooLong" as const)
+        : null;
+  const showReason = needsReason || !!optionalReason;
   const noteTooLong = note.trim().length > NOTE_MAX;
-  const valid = !reasonError && !noteTooLong;
+  const valid = !reasonError && !noteTooLong && ready;
 
   const close = () => {
     if (pending) return;
@@ -84,9 +111,13 @@ export function ReasonDialog({
 
         {warning && <InlineAlert tone="warning">{warning}</InlineAlert>}
 
-        {needsReason && (
+        {children}
+
+        {showReason && (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-reason`}>{t("reason.label")}</Label>
+            <Label htmlFor={`${id}-reason`}>
+              {t(optionalReason ? "reason.optionalLabel" : "reason.label")}
+            </Label>
             <Textarea
               id={`${id}-reason`}
               value={reason}
@@ -103,7 +134,9 @@ export function ReasonDialog({
               className="text-muted-foreground flex justify-between gap-3 text-xs"
             >
               <span className={cn(touched && reasonError && "text-destructive")}>
-                {touched && reasonError ? t(`reason.${reasonError}`) : t("reason.hint")}
+                {touched && reasonError
+                  ? t(`reason.${reasonError}`)
+                  : (optionalReason?.hint ?? reasonHint ?? t("reason.hint"))}
               </span>
               <span className="tabular-nums">
                 {t("reason.count", { count: reason.trim().length })}
@@ -114,7 +147,7 @@ export function ReasonDialog({
 
         {withNote && (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-note`}>{t("reason.note")}</Label>
+            <Label htmlFor={`${id}-note`}>{noteText?.label ?? t("reason.note")}</Label>
             <Textarea
               id={`${id}-note`}
               value={note}
@@ -123,7 +156,9 @@ export function ReasonDialog({
               rows={2}
               disabled={pending}
             />
-            <p className="text-muted-foreground text-xs">{t("reason.noteHint")}</p>
+            <p className="text-muted-foreground text-xs">
+              {noteText?.hint ?? t("reason.noteHint")}
+            </p>
           </div>
         )}
 

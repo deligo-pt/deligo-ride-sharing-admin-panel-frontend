@@ -56,7 +56,7 @@
       "fleetSuspended": "Gestores de Frota Suspensos / Bloqueados",
       "customers": "Todos os Clientes",
       "customersActive": "Clientes Ativos",
-      "customersBlocked": "Clientes Bloqueados",
+      "customersBlocked": "Clientes Suspensos",
       "drivers": "Todos os Motoristas",
       "driversActive": "Motoristas Ativos",
       "driverRequests": "Aprovações Pendentes",
@@ -82,7 +82,15 @@
       "support": "Pedidos de Suporte e SOS",
       "notifications": "Notificações",
       "reports": "Relatórios",
-      "settings": "Definições Globais"
+      "settings": "Definições Globais",
+      "fleetDeactivated": "Gestores de Frota Desativados",
+      "customersDeactivated": "Clientes Desativados",
+      "driversDeactivated": "Motoristas Desativados",
+      "fleetLicences": "Renovações de Licença",
+      "driverEligibility": "Elegibilidade de Motoristas",
+      "driverAssociations": "Associações",
+      "fleetTeam": "Membros da Equipa",
+      "vehiclesExpired": "Veículos Expirados"
     },
     "items": {
       "dashboard": "Painel",
@@ -106,7 +114,11 @@
       "reports": "Relatórios",
       "admins": "Gestão de Administradores",
       "audit": "Registos de Atividade",
-      "settings": "Definições Globais"
+      "settings": "Definições Globais",
+      "fleetLicences": "Renovações de Licença IMT",
+      "driverEligibility": "Elegibilidade de Motoristas",
+      "driverAssociations": "Associações",
+      "fleetTeam": "Membros da Equipa"
     }
   },
   "shell": {
@@ -138,7 +150,8 @@
     "sampleDataHint": "Esta página ainda mostra dados de exemplo — ainda não está ligada à API. Clientes, motoristas, gestores de frota, veículos e documentos são dados reais.",
     "searchMenu": "Pesquisar menu…",
     "sos": "SOS de emergência — pedidos de suporte e segurança",
-    "footer": "© {year} Painel <em>Ride Admin</em>"
+    "footer": "© {year} Painel <em>Ride Admin</em>",
+    "myAccount": "A minha conta"
   },
   "roles": {
     "SUPER_ADMIN": "Super Administrador",
@@ -188,10 +201,10 @@
         "expired": "A sua sessão terminou. Inicie sessão novamente para continuar onde estava.",
         "reset": "Palavra-passe alterada. Inicie sessão com a nova palavra-passe.",
         "otpExpired": "O código expirou. Inicie sessão novamente para receber um novo.",
+        "mfaExpired": "Demorou demasiado tempo. Inicie sessão novamente e introduza um novo código.",
         "otpLocked": "Demasiados códigos errados. Inicie sessão novamente para receber um novo.",
         "invited": "Palavra-passe definida. Já pode iniciar sessão."
-      },
-      "remember": "Manter sessão iniciada durante 30 dias"
+      }
     },
     "otp": {
       "title": "Verifique o seu e-mail",
@@ -205,7 +218,51 @@
       "wrong": "{count, plural, one {Código errado — resta # tentativa.} other {Código errado — restam # tentativas.}}",
       "incomplete": "Introduza os 6 dígitos.",
       "back": "Usar outra conta",
-      "demoCode": "Código de demonstração: {code}"
+      "demoCode": "Código de demonstração: {code}",
+      "app": {
+        "title": "Introduza o código de 6 dígitos",
+        "body": "Abra a sua aplicação de autenticação e introduza o código de {email}.",
+        "hint": "O código muda a cada 30 segundos.",
+        "wrong": "O código está errado ou já foi usado. Introduza o próximo código da aplicação."
+      },
+      "recovery": {
+        "use": "Usar um código de recuperação",
+        "useApp": "Usar o código da aplicação",
+        "title": "Introduza um código de recuperação",
+        "body": "Perdeu o telemóvel? Introduza um dos códigos de recuperação que guardou para {email}.",
+        "label": "Código de recuperação",
+        "hint": "Cada código de recuperação só funciona uma vez.",
+        "wrong": "Esse código de recuperação está errado ou já foi usado."
+      }
+    },
+    "setup": {
+      "title": "Configure a sua aplicação de autenticação",
+      "body": "Só tem de o fazer uma vez para {email}. Depois, cada início de sessão pede um código da aplicação.",
+      "install": "Instale o Google Authenticator (ou uma aplicação semelhante) no telemóvel.",
+      "scan": "Na aplicação, toque em + e leia este código QR.",
+      "qrLabel": "Código QR com a sua chave",
+      "manual": "Não consegue ler? Escolha “Introduzir chave de configuração” e escreva:",
+      "copyKey": "Copiar chave",
+      "enter": "Introduza o código de 6 dígitos que a aplicação mostra.",
+      "submit": "Ativar e continuar",
+      "copied": "Copiado.",
+      "copyFailed": "Não foi possível copiar. Selecione o texto e copie-o.",
+      "codesTitle": "Guarde os seus códigos de recuperação",
+      "codesBody": "A sua aplicação de autenticação está ativa. Se perder o telemóvel, vai precisar de um destes códigos.",
+      "codesOnce": "Só vê estes códigos agora. Guarde-os num local seguro e não os partilhe.",
+      "copyCodes": "Copiar códigos",
+      "download": "Transferir",
+      "fileTitle": "Códigos de recuperação DeliGo Ride Admin de {email}",
+      "codesSaved": "Guardei os meus códigos de recuperação",
+      "continue": "Ir para o painel"
+    },
+    "stepUp": {
+      "title": "Confirme a sua identidade",
+      "body": "Esta é uma ação sensível. Introduza o código de 6 dígitos da sua aplicação de autenticação para continuar.",
+      "hint": "Acabou de usar um código? Aguarde pelo próximo; cada código só funciona uma vez.",
+      "submit": "Confirmar",
+      "cancel": "Cancelar",
+      "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}."
     },
     "demo": {
       "title": "Contas de demonstração",
@@ -213,7 +270,7 @@
       "mfa": "2 passos",
       "errorCases": "Casos de erro",
       "shortSessions": "Terminar sessão após 1 minuto sem atividade",
-      "shortSessionsHint": "Mostra rapidamente o fluxo de sessão expirada (normalmente 30 minutos)."
+      "shortSessionsHint": "Mostra rapidamente o fluxo de sessão expirada (normalmente 15 minutos)."
     },
     "forgot": {
       "metaTitle": "Recuperar palavra-passe",
@@ -519,6 +576,12 @@
       "detailsUnavailable": "Não foi possível carregar os detalhes da viagem.",
       "openDetails": "Abrir detalhes da viagem",
       "noRideAccess": "O seu perfil não pode abrir os detalhes da viagem."
+    },
+    "notReady": {
+      "subtitle": "Veja onde estão os motoristas neste momento.",
+      "title": "A localização em direto ainda não está disponível",
+      "body": "O mapa vai mostrar motoristas reais quando o servidor da DeliGo puder enviar as posições.",
+      "action": "Ver todos os motoristas"
     }
   },
   "drivers": {
@@ -1425,13 +1488,32 @@
     "sending": "A enviar…",
     "sent": "Convite enviado para {email}.",
     "emailTaken": "Já existe uma conta com este e-mail.",
-    "superOnly": "Só um Super Administrador pode convidar outro Super Administrador.",
+    "superOnly": "Só um Super Administrador pode convidar administradores.",
     "emailFailed": "Não foi possível enviar o e-mail de convite. Tente mais tarde.",
     "required": "Obrigatório.",
     "emailInvalid": "Introduza um endereço de e-mail válido."
   },
   "audit": {},
-  "settings": {},
+  "settings": {
+    "account": {
+      "pageBody": "A sua conta de administrador e, mais tarde, as definições da plataforma.",
+      "title": "A minha conta",
+      "name": "Nome",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "role": "Função",
+      "language": "Idioma",
+      "accountId": "ID da conta",
+      "verified": "Verificado",
+      "notVerified": "Não verificado",
+      "languages": {
+        "en": "Inglês",
+        "pt": "Português"
+      },
+      "readOnly": "Estes dados não podem ser alterados no painel: a DeliGo ainda não permite editar uma conta de administrador. Fale com um programador da DeliGo se algo estiver errado.",
+      "loadFailed": "Não foi possível carregar a sua conta."
+    }
+  },
   "data": {
     "rowsPerPage": "Linhas por página",
     "previousPage": "Página anterior",
@@ -1679,6 +1761,7 @@
       "PENDING_REVIEW": "A aguardar análise",
       "APPROVED": "Aprovado",
       "REJECTED": "Rejeitado",
+      "EXPIRED": "Expirado",
       "SUSPENDED": "Suspenso",
       "DEACTIVATED": "Desativado",
       "UNKNOWN": "Desconhecido"
@@ -1718,6 +1801,13 @@
       "VERIFIED": "Verificado",
       "REJECTED": "Rejeitado",
       "EXPIRED": "Expirado",
+      "SUPERSEDED": "Substituído",
+      "UNKNOWN": "Desconhecido"
+    },
+    "licenceRenewal": {
+      "PENDING": "Pendente",
+      "APPROVED": "Aprovado",
+      "REJECTED": "Rejeitado",
       "SUPERSEDED": "Substituído",
       "UNKNOWN": "Desconhecido"
     }
@@ -1788,6 +1878,8 @@
       "DRIVER_SELFIE": "Selfie",
       "PROOF_OF_ADDRESS": "Comprovativo de morada",
       "TAX_ID": "NIF",
+      "GROUP_2": "Certificado do Grupo 2",
+      "CMTVDE": "Certificado CMTVDE",
       "UNKNOWN": "Outro documento"
     },
     "fileRole": {
@@ -1803,7 +1895,8 @@
       "tooShort": "Escreva pelo menos 5 caracteres.",
       "tooLong": "Use menos de 500 caracteres.",
       "note": "Nota interna (opcional)",
-      "noteHint": "Só os administradores veem. Até 500 caracteres."
+      "noteHint": "Só os administradores veem. Até 500 caracteres.",
+      "optionalLabel": "Motivo (opcional)"
     },
     "actions": {
       "cancel": "Cancelar",
@@ -1830,13 +1923,14 @@
       "pdfTile": "Documento PDF — clique para abrir"
     },
     "error": {
+      "stepUp": "Não confirmado. Tente novamente e introduza o código de 6 dígitos da sua aplicação.",
       "conflict": "Isto mudou entretanto ou não é permitido agora. Recarregue e verifique.",
       "incomplete": "Ainda não está pronto:",
       "validation": "Verifique os campos assinalados.",
       "legacy": "Este é um ficheiro antigo. A abrir a cópia guardada.",
       "notFound": "Não encontrado. Pode ter sido removido.",
       "storage": "Os ficheiros privados estão indisponíveis de momento. Tente mais tarde.",
-      "rateLimited": "Demasiados ficheiros abertos. Aguarde um minuto e tente novamente.",
+      "rateLimited": "Demasiadas tentativas. Aguarde um minuto e tente novamente.",
       "forbidden": "Não tem permissão para fazer isto.",
       "failed": "Não funcionou. Tente novamente."
     },
@@ -1986,7 +2080,10 @@
         "imt": "N.º de registo de motorista IMT",
         "photo": "Fotografia de perfil",
         "accountStatus": "Conta",
-        "method": "Como aderiu"
+        "method": "Como aderiu",
+        "licenceNumber": "N.º da carta de condução",
+        "licenceCategory": "Categoria da carta",
+        "licenceIssued": "Data de emissão da carta"
       },
       "address": {
         "title": "Morada",
@@ -2003,7 +2100,7 @@
         "title": "Lista de verificação",
         "personal": "Dados pessoais completos",
         "address": "Morada completa",
-        "documents": "Todos os documentos verificados",
+        "documents": "Todos os documentos enviados",
         "yes": "Sim",
         "no": "Não"
       },
@@ -2030,7 +2127,8 @@
         "olderVersions": "{count, plural, one {# versão anterior} other {# versões anteriores}}",
         "loadFailed": "Não foi possível carregar as versões dos documentos.",
         "expired": "Expirado",
-        "file": "{role}"
+        "file": "{role}",
+        "dateMissing": "Em falta"
       }
     },
     "decide": {
@@ -2052,7 +2150,9 @@
         "expires": "Validade",
         "note": "Nota (opcional)",
         "save": "Retirar o aviso",
-        "reconciled": "{name} reconciliado."
+        "reconciled": "{name} reconciliado.",
+        "approveCertificateBody": "Confirme as datas com o ficheiro: emitido a {issued}, válido até {expires}. Isto altera apenas a elegibilidade para viagens, nunca o KYC. O motorista é notificado.",
+        "rejectCertificateBody": "O motorista vê o motivo e pode enviar uma nova cópia. Isto altera apenas a elegibilidade para viagens, não o KYC nem o registo."
       },
       "complete": {
         "title": "Concluir registo",
@@ -2102,9 +2202,12 @@
       "expired": "Expirado",
       "open": "Ir para o registo",
       "noRegistration": "Ainda sem registo",
-      "navCount": "{count} a aguardar"
+      "navCount": "{count} a aguardar",
+      "eligibilityTag": "Elegibilidade para viagens",
+      "openDriver": "Abrir motorista"
     },
     "block": {
+      "reasonHint": "5 a 500 caracteres. Seja factual: o utilizador pode vê-lo.",
       "block": "Bloquear",
       "unblock": "Desbloquear",
       "blockTitle": "Bloquear {name}?",
@@ -2127,6 +2230,44 @@
       "documents": "Pesquisar motorista ou documento",
       "noMatch": "Nada corresponde a “{q}”.",
       "capped": "A mostrar os primeiros {shown} de {total}. A pesquisa abrange apenas estes {shown}."
+    },
+    "renewals": {
+      "pageBody": "Datas da licença IMT que os operadores pediram para alterar. Aprovar grava as novas datas no operador.",
+      "title": "Pedidos de renovação de licença",
+      "body": "Os mais antigos primeiro. Abra uma empresa para ver a conta.",
+      "statusLabel": "Estado",
+      "refresh": "Atualizar",
+      "col": {
+        "company": "Empresa",
+        "licence": "Licença IMT",
+        "asked": "Datas pedidas",
+        "file": "Certificado",
+        "submitted": "Enviado",
+        "status": "Estado"
+      },
+      "today": "Validade atual {date}",
+      "noToday": "Sem validade registada",
+      "notGiven": "não indicada",
+      "openFile": "Abrir ficheiro",
+      "noFile": "Sem ficheiro",
+      "approve": "Aprovar",
+      "reject": "Rejeitar",
+      "approveTitle": "Aprovar a renovação da licença de {name}?",
+      "approveBody": "A licença IMT do operador passa a: emitida {issued}, válida até {expires}.",
+      "rejectTitle": "Rejeitar a renovação da licença de {name}?",
+      "rejectBody": "As datas da licença mantêm-se. O operador vê o seu motivo e pode enviar um novo pedido.",
+      "approved": "A licença de {name} foi atualizada.",
+      "rejected": "O pedido de {name} foi rejeitado.",
+      "emptyPending": "Não há renovações de licença à espera.",
+      "empty": "Não há pedidos com este estado.",
+      "loadFailed": "Não foi possível carregar as renovações de licença.",
+      "retry": "Tentar de novo",
+      "detailTitle": "Renovação da licença IMT à espera",
+      "detailBody": "Datas pedidas: emitida {issued}, válida até {expires}."
+    },
+    "qualifications": {
+      "title": "Qualificações",
+      "hint": "Ambos os certificados são necessários antes de o motorista poder ter um veículo ou receber viagens. A sua decisão aqui nunca altera o KYC nem o registo."
     }
   },
   "people": {
@@ -2213,7 +2354,9 @@
       },
       "address": {
         "title": "Morada"
-      }
+      },
+      "eligibility": "Elegibilidade para viagens",
+      "associations": "Associações"
     },
     "customers": {
       "title": "Clientes",
@@ -2253,8 +2396,7 @@
         "ratingValue": "{rating} em 5",
         "rides": "Viagens",
         "address": "Morada"
-      },
-      "viewOnly": "Só consulta: a API permite aos administradores bloquear motoristas e gestores de frota, não clientes. Alterar o estado da conta de um cliente fica para mais tarde."
+      }
     },
     "fleet": {
       "title": "Gestores de Frota",
@@ -2305,82 +2447,707 @@
         "expires": "Validade da licença",
         "noExpiry": "Não registada"
       },
-      "fleetRole": "As contas de gestor de frota não podem ser bloqueadas aqui: o bloqueio da API é para motoristas e operadores TVDE."
+      "fleetRole": "As contas de gestor de frota não podem ser bloqueadas aqui: o bloqueio da API é para motoristas e operadores TVDE.",
+      "associations": "Associações",
+      "vehicles": "Veículos"
     },
     "vehicles": {
       "title": "Veículos",
       "body": "Todos os veículos, dados reais da DeliGo.",
-      "search": "Pesquisar matrícula, marca, modelo ou motorista",
+      "search": "Pesquisar matrícula, marca, modelo ou VIN",
       "status": "Estado",
       "any": "Todos",
       "loadFailed": "Não foi possível carregar os veículos.",
       "empty": "Ainda não há veículos.",
       "noMatch": "Nenhum veículo corresponde a estes filtros.",
-      "count": "{shown} de {total} veículos",
+      "count": "{total, plural, one {# veículo} other {# veículos}}",
       "col": {
         "vehicle": "Veículo",
         "class": "Classe",
         "status": "Estado",
-        "owner": "Motorista / operador",
-        "insurance": "Seguro até",
-        "registration": "Registo até",
-        "added": "Adicionado"
+        "added": "Adicionado",
+        "fleet": "Frota",
+        "driver": "Motorista",
+        "nextEnd": "Termina primeiro"
       },
-      "operator": "Operador TVDE",
       "noOwner": "—",
       "noDate": "Não indicado",
-      "expired": "Expirado"
+      "noDriver": "Sem motorista",
+      "onlyFleet": "A mostrar apenas veículos de {name}.",
+      "onlyOne": "A mostrar apenas uma frota.",
+      "showAll": "Mostrar todos",
+      "end": {
+        "registration": "Registo",
+        "insurance": "Seguro",
+        "inspection": "Inspeção",
+        "tvde": "Registo TVDE",
+        "soon": "Termina em breve",
+        "ended": "Terminou"
+      }
     },
     "vehicle": {
       "back": "Voltar aos veículos",
       "notFound": "Este veículo não foi encontrado.",
       "notFoundBody": "Pode ter sido removido, ou a ligação está errada.",
       "loadFailed": "Não foi possível carregar este veículo.",
-      "vehicle": {
-        "title": "Veículo",
-        "make": "Marca e modelo",
-        "year": "Ano",
-        "color": "Cor",
-        "plate": "Matrícula",
+      "detail": {
+        "vehicle": "Veículo",
         "type": "Tipo",
         "class": "Classe",
-        "capacity": "Lugares",
-        "photos": "Fotos",
-        "photosCount": "{count}",
-        "noPhotos": "Nenhuma"
-      },
-      "owner": {
-        "title": "Motorista / operador",
-        "driver": "Motorista",
-        "openDriver": "Abrir motorista",
-        "operator": "Operador TVDE",
-        "operatorId": "ID do operador",
-        "none": "Não associado a um motorista nem a um operador."
-      },
-      "documents": {
-        "title": "Documentos e validade",
-        "insurance": "Seguro",
-        "registration": "Documento único automóvel (DUA)",
-        "sent": "Enviado",
-        "notSent": "Não enviado",
+        "year": "Ano",
+        "colour": "Cor",
+        "seats": "Lugares",
+        "vin": "VIN",
+        "added": "Adicionado em",
+        "submitted": "Último envio para análise",
+        "approved": "Aprovado em",
+        "registration": "Registo",
+        "number": "Número",
+        "authority": "Emitido por",
+        "issued": "Emitido em",
         "until": "Válido até",
+        "insurance": "Seguro",
+        "insurer": "Seguradora",
+        "policy": "Número da apólice",
+        "start": "Início em",
+        "inspection": "Inspeção",
+        "inspectionType": "Tipo de inspeção",
+        "inspectionDate": "Inspecionado em",
+        "licences": "IMT e TVDE",
+        "imtNumber": "Número IMT",
+        "imtDate": "Data do registo IMT",
+        "tvdeNumber": "Número TVDE",
+        "tvdeDate": "Data do registo TVDE",
+        "tvdeUntil": "TVDE válido até",
+        "photos": "Fotografias",
+        "noPhotos": "Ainda não há fotografias.",
+        "photo": "Fotografia {n}",
+        "photoFailed": "De momento não é possível mostrar esta fotografia.",
+        "history": "Histórico",
+        "noHistory": "Ainda nada.",
+        "showAll": "Mostrar tudo ({total})",
+        "reason": "Motivo",
+        "reviewed": "Última análise em"
+      },
+      "notes": {
+        "DRAFT": "A frota ainda não enviou este veículo para análise.",
+        "REJECTED": "Rejeitado. A frota pode corrigir o problema e voltar a enviá-lo.",
+        "EXPIRED": "Uma data ou um documento terminou. A frota tem de o renovar.",
+        "SUSPENDED": "Suspenso: não pode ser usado em viagens.",
+        "DEACTIVATED": "Desativado: já não está em uso."
+      },
+      "who": {
+        "title": "Frota e motorista",
+        "fleet": "Frota",
+        "driver": "Motorista",
+        "noDriver": "Ainda ninguém conduz este veículo.",
+        "addedBy": "Adicionado por",
+        "reviewedBy": "Última análise por"
+      },
+      "side": {
+        "deligo": "DeliGo",
+        "fleet": "Frota",
+        "system": "sistema"
+      },
+      "file": {
+        "open": "Abrir",
+        "title": "Abrir {name}?",
+        "body": "Este ficheiro é privado. Indique por que precisa dele.",
+        "hint": "5 a 500 caracteres. Fica no registo da DeliGo.",
+        "confirm": "Abrir ficheiro"
+      },
+      "doc": {
+        "title": "Documentos",
+        "missing": "Em falta",
         "expired": "Expirado",
-        "noDate": "Não indicado"
+        "number": "Número",
+        "issued": "Emitido em",
+        "until": "Válido até",
+        "version": "Versão {n}",
+        "earlier": "Versões anteriores ({total})",
+        "reason": "Motivo",
+        "category": {
+          "VEHICLE_REGISTRATION_CERTIFICATE": "Certificado de matrícula",
+          "INSURANCE_CERTIFICATE": "Certificado de seguro",
+          "PERIODIC_INSPECTION_CERTIFICATE": "Certificado de inspeção",
+          "TVDE_REGISTRATION_EVIDENCE": "Comprovativo de registo TVDE",
+          "OTHER": "Outro documento"
+        },
+        "status": {
+          "SUBMITTED": "A aguardar análise",
+          "UNDER_REVIEW": "Em análise",
+          "VERIFIED": "Verificado",
+          "REJECTED": "Rejeitado",
+          "RESUBMISSION_REQUIRED": "Pedido um novo",
+          "EXPIRED": "Expirado",
+          "SUPERSEDED": "Substituído"
+        }
+      },
+      "event": {
+        "CREATED": "Veículo adicionado",
+        "UPDATED": "Dados alterados",
+        "SUBMITTED": "Enviado para análise",
+        "RESUBMITTED": "Enviado de novo para análise",
+        "APPROVED": "Aprovado",
+        "REJECTED": "Rejeitado",
+        "SUSPENDED": "Suspenso",
+        "REINSTATED": "Reposto",
+        "DEACTIVATED": "Desativado",
+        "REACTIVATED": "Reposto para análise",
+        "EXPIRED": "Expirado",
+        "DOCUMENT_ADDED": "Documento adicionado",
+        "DOCUMENT_REPLACED": "Documento substituído",
+        "DOCUMENT_UNDER_REVIEW": "Documento em análise",
+        "DOCUMENT_VERIFIED": "Documento verificado",
+        "DOCUMENT_REJECTED": "Documento rejeitado",
+        "DOCUMENT_EXPIRED": "Documento expirado",
+        "DOCUMENT_RESUBMISSION_REQUIRED": "É preciso um novo documento"
+      },
+      "inspectionType": {
+        "PERIODIC": "Periódica",
+        "EXTRAORDINARY": "Extraordinária",
+        "INITIAL": "Inicial",
+        "OTHER": "Outra"
       },
       "review": {
-        "title": "Análise",
-        "status": "Estado",
-        "reviewedAt": "Analisado",
-        "notReviewed": "Ainda não analisado",
-        "note": "Nota do administrador",
-        "added": "Adicionado",
-        "updated": "Última alteração",
-        "readOnly": "Só consulta por agora. A API tem análise de veículos (verificar documentos, aprovar ou rejeitar, suspender, desativar); será adicionada quando pedir."
+        "waiting": "Este veículo aguarda a sua análise.",
+        "ready": "Os quatro documentos estão verificados. Pode aprovar este veículo.",
+        "leftDocuments": "Documentos por verificar",
+        "leftDates": "Datas que terminaram, a renovar pela frota",
+        "start": "Iniciar análise",
+        "starting": "A iniciar…",
+        "started": "Análise iniciada. A frota vê os documentos como em análise.",
+        "reasonHint": "5 a 500 caracteres. A frota vê este texto.",
+        "document": {
+          "VERIFIED": {
+            "button": "Verificar",
+            "title": "Verificar {name}?",
+            "body": "Confirme que o ficheiro é legível e que o número, as datas e a matrícula correspondem ao veículo.",
+            "done": "Verificado: {name}."
+          },
+          "RESUBMISSION_REQUIRED": {
+            "button": "Pedir um novo",
+            "title": "Pedir um novo ficheiro: {name}?",
+            "body": "A frota pode substituir o documento de imediato. O veículo continua em análise.",
+            "done": "Novo ficheiro pedido: {name}."
+          },
+          "REJECTED": {
+            "button": "Rejeitar",
+            "title": "Rejeitar {name}?",
+            "body": "A frota tem de enviar outro documento. O veículo continua em análise até decidir.",
+            "done": "Rejeitado: {name}."
+          }
+        },
+        "vehicle": {
+          "notYet": "Verifique primeiro os quatro documentos.",
+          "APPROVED": {
+            "button": "Aprovar veículo",
+            "title": "Aprovar {name}?",
+            "body": "A partir de agora, a frota pode usá-lo em viagens.",
+            "done": "Veículo aprovado."
+          },
+          "REJECTED": {
+            "button": "Rejeitar veículo",
+            "title": "Rejeitar {name}?",
+            "body": "A frota pode corrigir o problema e voltar a enviá-lo para análise.",
+            "done": "Veículo rejeitado."
+          }
+        },
+        "problem": {
+          "changed": "Este veículo mudou entretanto. Veja como está agora.",
+          "documentEnded": "Este documento já terminou. Peça um novo à frota.",
+          "notCompliant": "Estes documentos ainda não estão prontos:",
+          "incomplete": "A frota ainda tem de preencher:",
+          "datesEnded": "Algumas datas terminaram. A frota tem de as renovar.",
+          "fleetNotApproved": "A própria frota não está aprovada, por isso os seus veículos não podem ser aprovados.",
+          "noFleet": "Este veículo não pertence a uma frota, por isso não pode ser aprovado.",
+          "forbidden": "Não tem permissão para fazer isto."
+        }
+      },
+      "field": {
+        "registrationNumber": "Número de registo",
+        "registrationAuthority": "Registo emitido por",
+        "registrationDate": "Registo emitido em",
+        "registrationExpiryDate": "Registo válido até",
+        "insuranceProvider": "Seguradora",
+        "insurancePolicyNumber": "Número da apólice",
+        "insuranceStartDate": "Seguro com início em",
+        "insuranceExpiryDate": "Seguro válido até",
+        "inspectionType": "Tipo de inspeção",
+        "inspectionDate": "Inspecionado em",
+        "inspectionExpiryDate": "Inspeção válida até",
+        "tvdeRegistrationExpiryDate": "TVDE válido até"
+      },
+      "status": {
+        "reasonHint": "5 a 500 caracteres. A frota vê este texto.",
+        "noteHint": "Pode deixar em branco. A frota vê este texto.",
+        "effects": "Se alguém conduz este veículo, fica offline.",
+        "suspend": {
+          "button": "Suspender",
+          "title": "Suspender {name}?",
+          "body": "Não pode ser usado em viagens até o repor.",
+          "done": "Veículo suspenso."
+        },
+        "reinstate": {
+          "button": "Repor",
+          "title": "Repor {name}?",
+          "body": "Volta a estar aprovado e pode ser usado em viagens. Os documentos têm de continuar verificados e válidos.",
+          "done": "Veículo reposto. Está novamente aprovado."
+        },
+        "deactivate": {
+          "button": "Desativar",
+          "title": "Desativar {name}?",
+          "body": "Use esta opção quando o veículo já não está em serviço. Para voltar, tem de passar novamente pela análise.",
+          "done": "Veículo desativado."
+        },
+        "reactivate": {
+          "button": "Reativar",
+          "title": "Reativar {name}?",
+          "body": "Volta para análise. A frota pode usá-lo depois de o aprovar.",
+          "done": "Veículo reativado. Aguarda análise."
+        }
       }
     },
     "liveOnly": {
       "title": "Precisa do início de sessão real",
       "body": "As páginas de Pessoas mostram apenas dados reais da DeliGo. Inicie sessão com uma conta de administrador real para as ver."
+    },
+    "status": {
+      "suspend": "Suspender",
+      "deactivate": "Desativar",
+      "reactivate": "Reativar",
+      "suspendTitle": "Suspender {name}?",
+      "suspendBody": "A sessão termina de imediato em todos os dispositivos e não pode entrar até ser reativado.",
+      "deactivateTitle": "Desativar {name}?",
+      "deactivateBody": "Isto fecha a conta: a sessão termina em todos os dispositivos e não pode entrar. Pode reativá-la mais tarde.",
+      "deactivateWarning": "Use para fechar uma conta. Para a pausar durante uma análise, use Suspender (ou Bloquear para motoristas e gestores de frota).",
+      "reactivateTitle": "Reativar {name}?",
+      "reactivateBody": "Pode voltar a entrar. Um motorista só volta a ficar online se o KYC e os documentos o permitirem; um operador volta ao estado anterior.",
+      "reasonHint": "Opcional, até 500 caracteres. Enviado ao utilizador com o aviso da conta.",
+      "suspendDone": "{name} foi suspenso.",
+      "suspendAfter": "As sessões foram terminadas.",
+      "deactivateDone": "{name} foi desativado.",
+      "deactivateAfter": "As sessões foram terminadas.",
+      "reactivateDone": "{name} foi reativado.",
+      "reactivateAfter": "Tem de voltar a entrar.",
+      "landedOn": "A conta está agora: {status}.",
+      "state": {
+        "PENDING_VERIFICATION": "Verificação pendente",
+        "ACTIVE": "Ativa",
+        "SUSPENDED": "Suspensa",
+        "DEACTIVATED": "Desativada",
+        "UNKNOWN": "Desconhecido"
+      }
+    }
+  },
+  "eligibility": {
+    "body": "Quem pode fazer viagens neste momento e o que impede os restantes. Dados reais da DeliGo.",
+    "search": "Pesquisar por nome ou e-mail",
+    "loadFailed": "Não foi possível carregar a elegibilidade dos motoristas.",
+    "empty": "Ainda sem motoristas.",
+    "emptyBody": "Os motoristas aparecem aqui assim que têm conta.",
+    "noMatch": "Nenhum motorista corresponde.",
+    "count": "{total, plural, one {# motorista} other {# motoristas}}",
+    "noReasons": "Nada impede este motorista.",
+    "reasonsMissing": "O servidor não indicou o motivo.",
+    "filter": {
+      "label": "Mostrar",
+      "all": "Todos"
+    },
+    "verdict": {
+      "yes": "Pode conduzir",
+      "no": "Não pode conduzir",
+      "blocked": "Bloqueado para viagens"
+    },
+    "col": {
+      "driver": "Motorista",
+      "verdict": "Viagens",
+      "reasons": "O que o impede",
+      "checked": "Verificado"
+    },
+    "reason": {
+      "DRIVER_MANUALLY_BLOCKED": "Bloqueado para viagens por um administrador",
+      "DRIVER_ACCOUNT_NOT_ACTIVE": "Conta de motorista não ativa",
+      "DRIVER_ACCOUNT_SUSPENDED": "Conta de motorista suspensa",
+      "DRIVER_DOCUMENT_EXPIRED": "Um documento do motorista expirou",
+      "DRIVER_DOCUMENT_EXPIRY_MISSING": "Um documento do motorista não tem data de validade",
+      "DRIVING_LICENCE_EXPIRED": "Carta de condução em falta ou expirada",
+      "OPERATOR_ASSOCIATION_MISSING": "Não está associado a uma frota",
+      "OPERATOR_LICENCE_EXPIRY_MISSING": "A licença IMT da frota não tem data de validade",
+      "VEHICLE_DOCUMENT_EXPIRED": "Um documento do veículo expirou",
+      "VEHICLE_DOCUMENT_EXPIRY_MISSING": "Um documento do veículo não tem data de validade",
+      "VEHICLE_DOCUMENTS_NOT_READY": "Documentos do veículo por concluir",
+      "VEHICLE_NOT_COMPLIANT": "O veículo não cumpre as regras",
+      "COMPLIANCE_RESTRICTION_ACTIVE": "Existe uma restrição de conformidade ativa",
+      "USER_NOT_ACTIVE": "Conta de utilizador não ativa",
+      "USER_ACCOUNT_INACTIVE": "Conta de utilizador não ativa",
+      "DRIVER_ACCOUNT_INACTIVE": "Conta de motorista não ativa",
+      "KYC_NOT_APPROVED": "Verificação de identidade (KYC) ainda não aprovada",
+      "IDENTITY_DOCUMENT_NOT_VERIFIED": "Documento de identidade não verificado",
+      "DRIVER_DOCUMENTS_PENDING": "Documentos à espera de análise",
+      "DRIVER_OPERATOR_ASSOCIATION_INACTIVE": "Não está associado a uma frota",
+      "VEHICLE_ASSIGNMENT_MISSING": "Sem veículo atribuído",
+      "DRIVER_VEHICLE_ASSIGNMENT_MISSING": "Sem veículo atribuído",
+      "REGISTRATION_INCOMPLETE": "Registo por concluir",
+      "PERSONAL_INFORMATION_MISSING": "Faltam dados pessoais",
+      "GROUP_2_QUALIFICATION_INVALID": "Qualificação do Grupo 2 em falta ou inválida",
+      "CMTVDE_CERTIFICATE_INVALID": "Certificado CMTVDE em falta ou inválido",
+      "IMT_REGISTRATION_INVALID": "Registo IMT do motorista em falta, expirado ou por verificar",
+      "CRIMINAL_RECORD_CHECK_REQUIRED": "É necessária a verificação do registo criminal",
+      "DRIVER_DOCUMENTS_MISSING": "Faltam documentos obrigatórios"
+    },
+    "detail": {
+      "back": "Voltar à elegibilidade de motoristas",
+      "driver": "Motorista",
+      "openDriver": "Abrir motorista",
+      "notFound": "Motorista não encontrado",
+      "notFoundBody": "Este motorista não está na lista de elegibilidade. Pode ter sido removido.",
+      "loadFailed": "Não foi possível carregar a elegibilidade deste motorista.",
+      "partFailed": "Não foi possível carregar esta parte.",
+      "retry": "Tentar novamente",
+      "notRecorded": "Não registado",
+      "verdict": {
+        "title": "Pode fazer viagens?",
+        "checked": "Verificado a {date}",
+        "yes": "Este motorista pode fazer viagens agora.",
+        "no": "Este motorista não pode fazer viagens até isto estar resolvido."
+      },
+      "compliance": {
+        "title": "Conformidade",
+        "criminalRecord": "Registo criminal",
+        "criminalRecordUntil": "Registo criminal válido até",
+        "imt": "Validade do registo IMT",
+        "status": {
+          "NOT_REQUIRED": "Não exigido",
+          "PENDING": "A aguardar verificação",
+          "VALID": "Válido",
+          "EXPIRED": "Expirado",
+          "REJECTED": "Rejeitado"
+        },
+        "edit": "Registar verificação",
+        "withdraw": "Retirar verificação IMT",
+        "withdrawTitle": "Retirar a verificação IMT de {name}?",
+        "withdrawBody": "A validade registada, {date}, é removida. Isto pode impedir o motorista de fazer viagens até ser registada uma nova data.",
+        "withdrawn": "Verificação IMT retirada",
+        "saved": "Conformidade guardada",
+        "editTitle": "Registar a verificação de {name}",
+        "editBody": "Indique o que viu nos documentos. Só é guardado o que alterar.",
+        "choose": "Escolha um estado",
+        "until": "Válido até",
+        "imtHint": "Deixe vazio se ainda não verificou.",
+        "imtHintKeep": "Para remover a data, use \"Retirar verificação IMT\".",
+        "imtPast": "Esta data IMT já passou, por isso o registo conta como expirado.",
+        "save": "Guardar",
+        "problem": {
+          "untilMissing": "Escolha a data até à qual o registo é válido.",
+          "untilPast": "Esta data já passou. Escolha uma posterior ou mude o estado para Expirado."
+        }
+      },
+      "overrides": {
+        "title": "Decisões dos administradores",
+        "empty": "Sem bloqueios nem exceções.",
+        "kind": {
+          "BLOCK": "Bloqueado para viagens",
+          "EXEMPTION": "Exceção permitida"
+        },
+        "status": {
+          "ACTIVE": "Em vigor",
+          "REVOKED": "Revogado",
+          "EXPIRED": "Expirado"
+        },
+        "reason": "Motivo",
+        "added": "Adicionado",
+        "covers": "Aplica-se a",
+        "until": "Termina",
+        "note": "Nota",
+        "revoked": "Revogado",
+        "revokeReason": "Motivo da revogação",
+        "block": "Bloquear para viagens",
+        "exempt": "Permitir uma exceção",
+        "revoke": "Revogar",
+        "reasonHint": "5–500 caracteres. A frota do motorista também pode ler.",
+        "noExemption": "Nenhum dos motivos atuais permite uma exceção. Têm de ser resolvidos.",
+        "blockTitle": "Bloquear {name} para viagens?",
+        "blockBody": "Deixa de receber viagens até revogar esta decisão. Não é o bloqueio da conta, que está na página do motorista.",
+        "exemptTitle": "Permitir uma exceção para {name}?",
+        "exemptBody": "Os motivos que escolher deixam de impedir o motorista, até revogar esta decisão. Os outros motivos continuam a contar.",
+        "choose": "Ignorar estes motivos",
+        "revokeBlockTitle": "Revogar o bloqueio de viagens de {name}?",
+        "revokeBlockBody": "O motorista volta a receber viagens se nada mais o impedir.",
+        "revokeExemptTitle": "Revogar a exceção de {name}?",
+        "revokeExemptBody": "Os motivos abrangidos voltam a contar e podem impedir o motorista de receber viagens.",
+        "done": {
+          "BLOCK": "Bloqueado para viagens",
+          "EXEMPTION": "Exceção permitida",
+          "REVOKE": "Revogado"
+        }
+      },
+      "history": {
+        "title": "Histórico",
+        "empty": "Ainda sem alterações.",
+        "changed": "Elegibilidade alterada"
+      },
+      "audit": {
+        "title": "Registo de atividade",
+        "filter": "Mostrar",
+        "all": "Toda a atividade",
+        "empty": "Ainda sem atividade.",
+        "noMatch": "Sem atividade deste tipo.",
+        "action": {
+          "RECHECKED": "Verificado novamente",
+          "OVERRIDE_CREATED": "Bloqueio ou exceção adicionados",
+          "OVERRIDE_REVOKED": "Bloqueio ou exceção revogados",
+          "OVERRIDE_EXPIRED": "Bloqueio ou exceção terminados",
+          "STATUS_CHANGED": "Estado alterado",
+          "COMPLIANCE_VERIFIED": "Conformidade registada",
+          "DISPATCH_RESTRICTED": "Impedido de receber viagens",
+          "ELIGIBILITY_RESTORED": "Pode voltar a receber viagens",
+          "PRE_DISPATCH_REJECTED": "Recusado antes de uma viagem",
+          "REDIS_INVALIDATED": "Resultado guardado limpo"
+        }
+      },
+      "recheck": {
+        "button": "Verificar agora",
+        "title": "Verificar {name} novamente?",
+        "body": "A DeliGo volta a verificar os documentos, o veículo e a frota. Nada mais muda.",
+        "note": "Nota (opcional)",
+        "noteHint": "Fica no registo de atividade, que a frota do motorista também pode ler. Até 500 caracteres.",
+        "doneYes": "Verificado: {name} pode conduzir",
+        "doneNo": "Verificado: {name} não pode conduzir"
+      }
+    }
+  },
+  "associations": {
+    "body": "Que motorista trabalha para que frota, com o contrato entre ambos. Em direto da DeliGo.",
+    "search": "Pesquisar por motorista ou frota",
+    "filter": "Estado",
+    "all": "Todos",
+    "loadFailed": "Não foi possível carregar as associações.",
+    "empty": "Ainda não há associações.",
+    "emptyBody": "Aparecem aqui quando uma frota convida um motorista ou um motorista pede para entrar numa frota.",
+    "noMatch": "Nenhuma associação corresponde.",
+    "count": "{total, plural, one {# associação} other {# associações}}",
+    "onlyFleet": "A mostrar apenas uma frota.",
+    "onlyDriver": "A mostrar apenas um motorista.",
+    "onlyBoth": "A mostrar apenas um motorista numa frota.",
+    "showAll": "Mostrar todas",
+    "fleetBlocked": "Frota não pode operar",
+    "fleetBlockedHint": "A frota não está aprovada, ou a licença IMT está em falta ou expirada.",
+    "col": {
+      "driver": "Motorista",
+      "fleet": "Frota",
+      "status": "Estado",
+      "contract": "Contrato",
+      "startedBy": "Iniciada por",
+      "changed": "Última alteração"
+    },
+    "startedBy": {
+      "OPERATOR": "Frota",
+      "DRIVER": "Motorista"
+    },
+    "status": {
+      "INVITED": "Convidado",
+      "PENDING": "Pendente",
+      "PENDING_ACCEPTANCE": "A aguardar motorista",
+      "PENDING_REVIEW": "A aguardar frota",
+      "ACTIVE": "Ativa",
+      "SUSPENDED": "Suspensa",
+      "TERMINATION_REQUESTED": "A terminar",
+      "REJECTED": "Rejeitada",
+      "TERMINATED": "Terminada"
+    },
+    "contractStatus": {
+      "NOT_PROVIDED": "Sem contrato",
+      "DRAFT": "Rascunho",
+      "PENDING_SIGNATURE": "A aguardar assinatura",
+      "SIGNED": "Assinado",
+      "ACTIVE": "Em vigor",
+      "EXPIRED": "Expirado",
+      "TERMINATED": "Terminado"
+    },
+    "view": "Ver",
+    "viewOf": "Ver a associação de {name}",
+    "detail": {
+      "back": "Voltar às associações",
+      "notFound": "Associação não encontrada",
+      "notFoundBody": "Pode ter outro endereço. Abra-a a partir da lista.",
+      "loadFailed": "Não foi possível carregar esta associação.",
+      "reason": "Motivo",
+      "link": {
+        "title": "Motorista e frota",
+        "city": "Cidade da frota",
+        "requested": "Pedido em",
+        "consent": "Motorista aceitou",
+        "approved": "Frota confirmou",
+        "activated": "Ativa desde",
+        "allOfDriver": "Todas deste motorista",
+        "allOfFleet": "Todas desta frota"
+      },
+      "suspension": {
+        "title": "Suspensão",
+        "at": "Suspensa em"
+      },
+      "rejection": {
+        "title": "Rejeição",
+        "at": "Rejeitada em"
+      },
+      "end": {
+        "title": "Fim da associação",
+        "at": "Terminada em",
+        "reason": "Motivo do fim",
+        "requested": "Pediu para terminar",
+        "requestReason": "Motivo do pedido",
+        "declined": "Pedido recusado em",
+        "declinedReason": "Motivo da recusa"
+      },
+      "contract": {
+        "title": "Contrato",
+        "status": "Estado",
+        "type": "Tipo",
+        "types": {
+          "SERVICE_PROVISION": "Prestação de serviços",
+          "EMPLOYMENT": "Contrato de trabalho",
+          "PARTNERSHIP": "Parceria",
+          "OTHER": "Outro"
+        },
+        "reference": "Referência",
+        "start": "Data de início",
+        "end": "Data de fim",
+        "noEnd": "Sem data de fim",
+        "signed": "Assinado em",
+        "version": "Versão",
+        "open": "Abrir contrato",
+        "noFile": "Sem ficheiro do contrato."
+      },
+      "history": {
+        "title": "Histórico",
+        "empty": "Ainda não há registos.",
+        "changed": "Alterada",
+        "admin": "{name} (administração DeliGo)",
+        "event": {
+          "INVITED": "A frota convidou o motorista",
+          "REQUESTED": "O motorista pediu para entrar",
+          "NOTIFICATION_SENT": "Convite entregue",
+          "ACCEPTED": "O motorista aceitou",
+          "CONFIRMED": "A frota confirmou",
+          "REJECTED": "Rejeitada",
+          "CONTRACT_UPDATED": "Contrato alterado",
+          "SUSPENDED": "Suspensa",
+          "REINSTATED": "Reativada",
+          "TERMINATION_REQUESTED": "Pedido para terminar",
+          "TERMINATION_DECLINED": "Pedido para terminar recusado",
+          "TERMINATED": "Terminada",
+          "TERMINATION_REJECTED": "Pedido para terminar recusado"
+        }
+      },
+      "decide": {
+        "reasonHint": "Pelo menos 5 caracteres. A frota e o motorista podem ver este motivo.",
+        "effects": "O motorista fica offline e perde o veículo atribuído por esta frota.",
+        "changed": "Esta associação mudou entretanto. A página mostra agora o estado atual.",
+        "suspend": {
+          "button": "Suspender",
+          "title": "Suspender {driver} em {fleet}?",
+          "body": "O motorista não pode fazer viagens para esta frota até a associação ser reativada. A frota pode reativá-la.",
+          "done": "{driver} está suspenso em {fleet}."
+        },
+        "terminate": {
+          "button": "Terminar associação",
+          "title": "Terminar a associação de {driver} com {fleet}?",
+          "body": "Não é possível anular. Para voltarem a trabalhar juntos, é preciso um novo convite.",
+          "done": "{driver} já não trabalha para {fleet}."
+        }
+      }
+    }
+  },
+  "team": {
+    "body": "Pessoas que trabalham para uma frota e o que cada uma pode fazer. Em direto da DeliGo.",
+    "filter": "Estado",
+    "all": "Todos",
+    "view": "Ver",
+    "viewOf": "Ver {name}",
+    "showAll": "Mostrar todos",
+    "onlyFleet": "A mostrar apenas uma frota.",
+    "loadFailed": "Não foi possível carregar os membros da equipa.",
+    "empty": "Ainda não há membros da equipa.",
+    "emptyBody": "Aparecem aqui quando o proprietário de uma frota convida alguém.",
+    "noMatch": "Nenhum membro corresponde.",
+    "count": "{total, plural, one {# membro} other {# membros}}",
+    "expired": "Convite expirado",
+    "col": {
+      "member": "Membro",
+      "fleet": "Frota",
+      "status": "Estado",
+      "permissions": "Permissões",
+      "since": "Desde"
+    },
+    "status": {
+      "INVITED": "Convidado",
+      "PENDING_VERIFICATION": "A aguardar verificação",
+      "ACTIVE": "Ativo",
+      "SUSPENDED": "Suspenso",
+      "DEACTIVATED": "Desativado",
+      "REMOVED": "Removido"
+    },
+    "group": {
+      "drivers": "Motoristas",
+      "vehicles": "Veículos",
+      "assignments": "Atribuições de veículos"
+    },
+    "permission": {
+      "DRIVER_VIEW": "Ver motoristas e a sua elegibilidade",
+      "DRIVER_INVITE": "Convidar motoristas e alterar contratos",
+      "ASSOCIATION_REVIEW": "Confirmar ou recusar motoristas",
+      "ASSOCIATION_SUSPEND": "Suspender motoristas",
+      "ASSOCIATION_REINSTATE": "Reativar motoristas",
+      "ASSOCIATION_TERMINATE": "Pedir a saída de um motorista",
+      "ASSOCIATION_TERMINATION_CONFIRM": "Responder ao pedido de saída de um motorista",
+      "ASSOCIATION_MANAGE": "Gerir associações (ainda sem efeito)",
+      "CONTRACT_UPLOAD": "Carregar contratos (ainda sem efeito)",
+      "CONTRACT_ACCEPT": "Aceitar contratos (ainda sem efeito)",
+      "VEHICLE_VIEW": "Ver veículos",
+      "VEHICLE_CREATE": "Adicionar veículos",
+      "VEHICLE_UPDATE": "Alterar veículos",
+      "VEHICLE_DOCUMENT_MANAGE": "Gerir documentos de veículos",
+      "VEHICLE_SUSPEND": "Suspender veículos",
+      "VEHICLE_DEACTIVATE": "Desativar veículos",
+      "ASSIGNMENT_VIEW": "Ver atribuições de veículos",
+      "ASSIGNMENT_CREATE": "Atribuir veículos",
+      "ASSIGNMENT_UPDATE": "Alterar atribuições",
+      "ASSIGNMENT_SUSPEND": "Suspender atribuições",
+      "ASSIGNMENT_REACTIVATE": "Reativar atribuições",
+      "ASSIGNMENT_TERMINATE": "Terminar atribuições"
+    },
+    "sheet": {
+      "noFleet": "Frota não indicada",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "invited": "Convidado em",
+      "activated": "Ativo desde",
+      "suspended": "Suspenso em",
+      "removed": "Removido em",
+      "reason": "Motivo",
+      "account": "Abrir conta",
+      "sameFleet": "Todos desta frota",
+      "permissions": "Permissões ({count})",
+      "noPermissions": "Nenhuma: esta pessoa ainda não pode fazer nada."
+    },
+    "decide": {
+      "reasonHint": "Pelo menos 5 caracteres. O proprietário da frota pode ver este motivo.",
+      "optionalHint": "Opcional.",
+      "changed": "Este membro mudou entretanto. A página mostra agora o estado atual.",
+      "notApproved": "A frota não está aprovada, por isso os seus membros não podem ser reativados.",
+      "suspend": {
+        "button": "Suspender",
+        "title": "Suspender {name}?",
+        "body": "Não pode trabalhar para esta frota até a DeliGo reativar o acesso. O proprietário da frota não pode anular.",
+        "done": "{name} está suspenso."
+      },
+      "reactivate": {
+        "button": "Reativar",
+        "title": "Reativar {name}?",
+        "body": "Pode voltar a trabalhar para esta frota, com as mesmas permissões.",
+        "done": "{name} está novamente ativo."
+      }
     }
   }
 }

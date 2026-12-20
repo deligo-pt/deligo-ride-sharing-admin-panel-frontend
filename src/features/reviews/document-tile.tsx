@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Eye, FileText, Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { getFileLink } from "@/services/registration-review";
+import { getFilePreviewLink } from "@/services/registration-review";
 import { FileViewerDialog, type ViewerFile } from "./file-viewer";
 
 const looksPdf = (file: ViewerFile) =>
@@ -19,7 +19,8 @@ const looksPdf = (file: ViewerFile) =>
  * picture right away. A private driver file with `autoPreview` shows its
  * picture too, like food: the short-lived link (guide §4.3, ~2 min, used as
  * returned, never kept) is asked for only once the tile scrolls into view, so
- * a page costs one request per *visible* file. Without `autoPreview` (older
+ * a page costs one request per *visible* file. Until the admin confirmed a
+ * code (step-up) it stays locked; opening the file asks for it. Without `autoPreview` (older
  * versions) it stays a lock tile that opens on click.
  */
 export function DocumentTile({
@@ -42,7 +43,7 @@ export function DocumentTile({
   const seen = useOnScreen(box, autoPreview && !!file.fileId && !pdf);
   const link = useQuery({
     queryKey: ["review-file-preview", file.fileId],
-    queryFn: () => getFileLink(file.fileId!),
+    queryFn: () => getFilePreviewLink(file.fileId!),
     enabled: seen,
     // Same rules as the viewer: no keeping, no retry, no refetch.
     gcTime: 0,

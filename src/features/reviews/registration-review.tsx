@@ -31,12 +31,11 @@ import {
 } from "@/services/registration-review";
 import { BlockControl } from "./block-control";
 import { useCompleteAction, useDocumentDecisions, useKycActions } from "./registration-decisions";
-import { RegistrationDocuments } from "./registration-documents";
+import { QualificationsSection } from "./qualifications-section";
+import { RegistrationDocuments, driverDocumentsKey } from "./registration-documents";
 import { registrationQueueKey } from "./registration-queue-card";
 
 export const registrationKey = (id: string) => ["review", "registration", id] as const;
-export const driverDocumentsKey = (driverProfileId: string) =>
-  ["review", "driver-documents", driverProfileId] as const;
 
 /**
  * One driver registration (admin_plan.md R4, guide §3–§4): who, where, the
@@ -99,6 +98,7 @@ export function RegistrationReview({ id }: { id: string }) {
         <DocumentsWithDecisions detail={d} versions={versions} />
       </DetailSection>
       <MissingSection detail={d} />
+      <QualificationsSection driverProfileId={d.driverProfileId} registrationId={r.id} />
       <DetailSection title={t("personal.title")} icon={UserRound}>
         <KeyValueGrid
           items={[
@@ -113,6 +113,12 @@ export function RegistrationReview({ id }: { id: string }) {
             { label: t("personal.nationality"), value: p.nationality },
             { label: t("personal.nif"), value: p.nif },
             { label: t("personal.imt"), value: p.imtDriverRegistrationNumber },
+            { label: t("personal.licenceNumber"), value: p.licenseNumber },
+            { label: t("personal.licenceCategory"), value: p.licenseCategory },
+            {
+              label: t("personal.licenceIssued"),
+              value: p.licenseIssueDate ? format.date(p.licenseIssueDate) : "",
+            },
           ]}
         />
       </DetailSection>
@@ -211,7 +217,10 @@ function DocumentsWithDecisions({
   detail: RegistrationDetail;
   versions: React.ComponentProps<typeof RegistrationDocuments>["versions"];
 }) {
-  const { actions, dialogs } = useDocumentDecisions(detail);
+  const { actions, dialogs } = useDocumentDecisions({
+    driverProfileId: detail.driverProfileId,
+    registrationId: detail.registration.id,
+  });
   return (
     <>
       <RegistrationDocuments detail={detail} versions={versions} actions={actions} />

@@ -121,7 +121,7 @@ export function Timeline({ items, emptyLabel }: { items: TimelineItem[]; emptyLa
           />
           <p className="text-dense font-medium">{item.title}</p>
           <p className="text-caption">
-            <time dateTime={item.at}>{f.dateTime(item.at)}</time>
+            {item.at ? <time dateTime={item.at}>{f.dateTime(item.at)}</time> : "—"}
             {item.by && <> · {t("by", { name: item.by })}</>}
           </p>
           {item.description && (

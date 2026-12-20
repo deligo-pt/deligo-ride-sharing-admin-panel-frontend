@@ -43,6 +43,13 @@ export const DRIVER_DOCUMENT_TYPES = [
   "PROOF_OF_ADDRESS",
   "TAX_ID",
 ] as const;
+/**
+ * Two certificates for ride eligibility only (module 4 plan MA2): same queue
+ * and review route, but never part of KYC or the registration checklist.
+ */
+export const QUALIFICATION_TYPES = ["GROUP_2", "CMTVDE"] as const;
+/** Every type a document record can have. */
+export const RECORD_TYPES = [...DRIVER_DOCUMENT_TYPES, ...QUALIFICATION_TYPES] as const;
 /** `documents[].state` on the registration detail. */
 export const DOCUMENT_STATES = [
   "VERIFIED",
@@ -70,7 +77,7 @@ export type RegistrationMethod = (typeof REGISTRATION_METHODS)[number] | Unknown
 export type KycStatus = (typeof KYC_STATUSES)[number] | Unknown;
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number] | Unknown;
 export type OperatorStatus = (typeof OPERATOR_STATUSES)[number] | Unknown;
-export type DriverDocumentType = (typeof DRIVER_DOCUMENT_TYPES)[number] | Unknown;
+export type DriverDocumentType = (typeof RECORD_TYPES)[number] | Unknown;
 export type DocumentState = (typeof DOCUMENT_STATES)[number] | Unknown;
 export type RecordStatus = (typeof RECORD_STATUSES)[number] | Unknown;
 
@@ -140,6 +147,10 @@ export type RegistrationDetail = {
     nationality: string;
     nif: string;
     imtDriverRegistrationNumber: string;
+    /** Asked of drivers since 19 Dec 2026; empty on older registrations. */
+    licenseNumber: string;
+    licenseCategory: string;
+    licenseIssueDate: string | null;
   };
   address: {
     streetName: string;
@@ -367,6 +378,9 @@ export function registrationDetailOf(v: unknown): RegistrationDetail {
       nationality: str(p.nationality),
       nif: str(p.nif),
       imtDriverRegistrationNumber: str(p.imtDriverRegistrationNumber),
+      licenseNumber: str(p.licenseNumber),
+      licenseCategory: str(p.licenseCategory),
+      licenseIssueDate: strOrNull(p.licenseIssueDate),
     },
     address: {
       streetName: str(a.streetName),
@@ -422,7 +436,7 @@ export function documentRecordOf(
     id: str(r.id),
     driverProfileId: str(r.driverProfileId) || owner?.driverProfileId || "",
     userId: str(r.userId) || owner?.userId || "",
-    type: oneOf(DRIVER_DOCUMENT_TYPES, r.type),
+    type: oneOf(RECORD_TYPES, r.type),
     version: num(r.version, 1),
     status: oneOf(RECORD_STATUSES, r.status),
     isCurrent: bool(r.isCurrent),
@@ -442,6 +456,33 @@ export function documentRecordOf(
     reconciliationReason: strOrNull(r.reconciliationReason),
   };
   return record;
+}
+
+export const isQualification = (type: string) =>
+  (QUALIFICATION_TYPES as readonly string[]).includes(type);
+
+/**
+ * Where one certificate stands, from its versions (the API has no state for
+ * it). A valid current version wins: a newer one waiting for review doesn't
+ * replace it until approved.
+ */
+export function qualificationStateOf(records: DocumentRecord[]): DocumentState {
+  if (!records.length) return "MISSING";
+  const expired = (r: DocumentRecord) => r.isExpired || r.status === "EXPIRED";
+  const current = records.find((r) => r.isCurrent);
+  if (current?.status === "VERIFIED" && !expired(current)) return "VERIFIED";
+  const latest = records.reduce((a, b) => (b.version > a.version ? b : a));
+  if (latest.reconciliationRequired) return "RECONCILIATION_REQUIRED";
+  switch (latest.status) {
+    case "SUBMITTED":
+    case "UNDER_REVIEW":
+      return "PENDING";
+    case "REJECTED":
+    case "RESUBMISSION_REQUIRED":
+      return "REJECTED";
+    default:
+      return expired(latest) || (current && expired(current)) ? "EXPIRED" : "UNKNOWN";
+  }
 }
 
 /** A record that can be approved or rejected now (guide §4.4). */
@@ -638,18 +679,52 @@ export function platformUserOf(v: unknown): PlatformUser {
   };
 }
 
-// ── Vehicles: GET /vehicles (admin_plan.md R14) ────────────────────────────
+// ── Vehicles: GET /vehicles (module 6 plan VA1) ────────────────────────────
 
-/** Approval states seen in the API and its Postman flow (06 - Admin Panel > Vehicle review). */
+/** Every status `?status=` takes (20 Dec 2026). */
 export const VEHICLE_STATUSES = [
   "DRAFT",
   "PENDING_REVIEW",
   "APPROVED",
   "REJECTED",
+  "EXPIRED",
   "SUSPENDED",
   "DEACTIVATED",
 ] as const;
+export const isVehicleStatus = (v: unknown): v is (typeof VEHICLE_STATUSES)[number] =>
+  (VEHICLE_STATUSES as readonly unknown[]).includes(v);
 export type VehicleStatus = (typeof VEHICLE_STATUSES)[number] | Unknown;
+
+export type VehicleFilter = {
+  search?: string;
+  status?: string;
+  /** One fleet's vehicles. */
+  operatorId?: string;
+  page?: number;
+  limit?: number;
+};
+
+/** The four dates DeliGo checks, each also on its own document. */
+export const VEHICLE_DATES = ["registration", "insurance", "inspection", "tvde"] as const;
+export type VehicleDate = (typeof VEHICLE_DATES)[number];
+const ENDS_SOON_MS = 30 * 86_400_000;
+
+export function vehicleDateState(at: string, now: number): "ended" | "soon" | "ok" {
+  const time = Date.parse(at);
+  return time <= now ? "ended" : time <= now + ENDS_SOON_MS ? "soon" : "ok";
+}
+
+/** The date that ends first. `soon` = within 30 days; `now` keeps the render pure. */
+export function nextVehicleEnd(until: PlatformVehicle["until"], now: number) {
+  const first = VEHICLE_DATES.flatMap((what) => {
+    const at = until[what];
+    const time = at ? Date.parse(at) : NaN;
+    return at && Number.isFinite(time) ? [{ what, at, time }] : [];
+  }).sort((a, b) => a.time - b.time)[0];
+  if (!first) return null;
+  const { what, at } = first;
+  return { what, at, state: vehicleDateState(at, now) };
+}
 
 export type PlatformVehicle = {
   id: string;
@@ -662,15 +737,10 @@ export type PlatformVehicle = {
   type: string;
   vehicleClass: string;
   status: VehicleStatus;
-  adminNote: string | null;
-  insuranceUntil: string | null;
-  registrationUntil: string | null;
-  /** Whether the document was sent; its link is not passed to the screens. */
-  hasInsuranceDocument: boolean;
-  hasRegistrationDocument: boolean;
-  photoCount: number;
+  until: Record<VehicleDate, string | null>;
   driver: { profileId: string; userId: string; name: string; email: string } | null;
-  operatorId: string | null;
+  /** The fleet that owns it. `userId` opens its page. */
+  fleet: { id: string; userId: string; name: string } | null;
   createdAt: string;
   updatedAt: string;
   reviewedAt: string | null;
@@ -678,8 +748,13 @@ export type PlatformVehicle = {
 
 export function vehicleOf(v: unknown): PlatformVehicle {
   const raw = obj(v);
-  const dp = raw.driverProfile ? obj(raw.driverProfile) : null;
+  // The driver it is assigned to now; `driverProfile` is the older shape.
+  const assigned = obj(raw.activeAssignment).driverProfile ?? raw.assignedDriver;
+  const dpRaw = assigned ?? raw.driverProfile;
+  const dp = dpRaw ? obj(dpRaw) : null;
   const user = dp?.user ? obj(dp.user) : null;
+  const operator = obj(raw.operator);
+  const fleetId = str(operator.id) || str(raw.tvdeOperatorId);
   const year = num(raw.year, NaN);
   const capacity = num(raw.capacity, NaN);
   return {
@@ -692,13 +767,13 @@ export function vehicleOf(v: unknown): PlatformVehicle {
     capacity: Number.isFinite(capacity) ? capacity : null,
     type: str(raw.vehicleType),
     vehicleClass: str(raw.vehicleClass),
-    status: oneOf(VEHICLE_STATUSES, raw.approvalStatus),
-    adminNote: strOrNull(raw.adminNote),
-    insuranceUntil: strOrNull(raw.insuranceExpiryDate),
-    registrationUntil: strOrNull(raw.registrationExpiryDate),
-    hasInsuranceDocument: !!strOrNull(raw.insuranceDocumentUrl),
-    hasRegistrationDocument: !!strOrNull(raw.registrationDocumentUrl),
-    photoCount: list(raw.photoUrls).length,
+    status: oneOf(VEHICLE_STATUSES, raw.status ?? raw.approvalStatus),
+    until: {
+      registration: strOrNull(raw.registrationExpiryDate),
+      insurance: strOrNull(raw.insuranceExpiryDate),
+      inspection: strOrNull(raw.inspectionExpiryDate),
+      tvde: strOrNull(raw.tvdeRegistrationExpiryDate),
+    },
     driver:
       dp && user
         ? {
@@ -708,9 +783,227 @@ export function vehicleOf(v: unknown): PlatformVehicle {
             email: str(user.email),
           }
         : null,
-    operatorId: strOrNull(raw.tvdeOperatorId),
+    fleet: fleetId
+      ? {
+          id: fleetId,
+          userId: str(operator.userId),
+          name: str(operator.tradingName) || str(operator.legalCompanyName),
+        }
+      : null,
     createdAt: str(raw.createdAt),
     updatedAt: str(raw.updatedAt),
     reviewedAt: strOrNull(raw.reviewedAt),
   };
+}
+
+// ── Account status: PATCH /users/:id/status (doc 03 §3; plan PA0) ───────────
+
+/** The statuses an admin may set. `PENDING_VERIFICATION` is never set by hand. */
+export const STATUS_CHANGES = ["ACTIVE", "SUSPENDED", "DEACTIVATED"] as const;
+export type StatusChange = (typeof STATUS_CHANGES)[number];
+export const STATUS_REASON_MAX = 500;
+
+export type StatusChangeResult = {
+  id: string;
+  email: string;
+  role: UserRole;
+  accountStatus: AccountStatus;
+};
+
+export function statusChangeResultOf(v: unknown): StatusChangeResult {
+  const raw = obj(v);
+  return {
+    id: str(raw.id),
+    email: str(raw.email),
+    role: oneOf(USER_ROLES, raw.role),
+    accountStatus: oneOf(ACCOUNT_STATUSES, raw.status),
+  };
+}
+
+/**
+ * The request body, or the problem with it. Reason is optional, trimmed,
+ * at most 500 characters (an empty reason is left out).
+ */
+export function statusChangeBody(
+  status: string,
+  reason?: string,
+): { status: StatusChange; reason?: string } | "badStatus" | "reasonTooLong" {
+  if (!(STATUS_CHANGES as readonly string[]).includes(status)) return "badStatus";
+  const r = reason?.trim() ?? "";
+  if (r.length > STATUS_REASON_MAX) return "reasonTooLong";
+  return r ? { status: status as StatusChange, reason: r } : { status: status as StatusChange };
+}
+
+const ADMIN_ROLES: readonly UserRole[] = ["ADMIN", "SUPER_ADMIN"];
+
+/**
+ * Which status buttons the panel offers (doc 03, admin guide §3):
+ * - never on your own account (API 403);
+ * - another admin / super admin only for a SUPER_ADMIN (API 403 for ADMIN);
+ * - nothing for a pending account: approval is the review flow, and
+ *   `ACTIVE` on a pending account is a 400;
+ * - no stacking: from SUSPENDED or DEACTIVATED the only way is back to
+ *   ACTIVE. Live 17 Dec 2026: the API "restores the previous status", so a
+ *   deactivated account that is then blocked comes back DEACTIVATED, then
+ *   PENDING, and an operator lost its approval (back to DRAFT);
+ * - `hasBlock` (drivers, operators): Block / Unblock is their suspend, so
+ *   no second Suspend button, and Unblock (not Reactivate) lifts it.
+ * The API still decides (last super admin, permissions); this only hides
+ * buttons that are sure to fail or tangle the history.
+ */
+export function statusChangesFor(
+  target: { id: string; role: UserRole; accountStatus: AccountStatus },
+  viewer: { id: string; isSuperAdmin: boolean },
+  options: { hasBlock?: boolean } = {},
+): StatusChange[] {
+  if (!target.id || target.id === viewer.id) return [];
+  if (target.role === "UNKNOWN") return [];
+  if (ADMIN_ROLES.includes(target.role) && !viewer.isSuperAdmin) return [];
+  switch (target.accountStatus) {
+    case "ACTIVE":
+      return options.hasBlock ? ["DEACTIVATED"] : ["SUSPENDED", "DEACTIVATED"];
+    case "SUSPENDED":
+      return options.hasBlock ? [] : ["ACTIVE"];
+    case "DEACTIVATED":
+      return ["ACTIVE"];
+    default:
+      return [];
+  }
+}
+
+/** Drivers and TVDE operators have Block / Unblock (`/kyc/:id/block-user`). */
+export const hasBlockFor = (role: UserRole) => role === "DRIVER" || role === "TVDE_OPERATOR";
+
+export type StatusErrorKind =
+  | "stepUp" // AUTH_STEP_UP_REQUIRED / _INVALID
+  | "denied" // RBAC_PERMISSION_DENIED: missing admin:* permission
+  | "forbidden" // own account, last super admin, other admin
+  | "conflict" // already in that status, pending account set ACTIVE
+  | "notFound"
+  | "invalid" // 422 bad status / reason / id
+  | "rateLimited"
+  | "network";
+
+/** A failed status change / block → what the screen should say. */
+export function statusErrorKind(error: {
+  code?: string;
+  details?: Record<string, string | number>;
+}): StatusErrorKind {
+  const status = Number(error.details?.status);
+  const apiCode = String(error.details?.apiCode ?? "");
+  if (apiCode.startsWith("AUTH_STEP_UP")) return "stepUp";
+  if (apiCode === "RBAC_PERMISSION_DENIED") return "denied";
+  if (status === 403 || error.code === "FORBIDDEN") return "forbidden";
+  if (status === 400) return "conflict";
+  if (status === 404 || error.code === "NOT_FOUND") return "notFound";
+  if (status === 422 || error.code === "VALIDATION") return "invalid";
+  if (error.code === "RATE_LIMITED") return "rateLimited";
+  return "network";
+}
+
+// ── My account: GET /profile/me (doc 03 admin guide §1; plan PA3) ──────────
+
+/**
+ * The signed-in admin's own account. `profile` is always null for admins and
+ * there is no update route (PATCH /profile/me → 400 PROFILE_UPDATE_FAILED),
+ * so the screen is read-only. `preferredLanguage` comes lowercase here.
+ */
+export type MyProfile = {
+  id: string;
+  email: string;
+  phone: string | null;
+  firstName: string;
+  lastName: string;
+  name: string;
+  role: UserRole;
+  emailVerified: boolean;
+  phoneVerified: boolean;
+  language: "en" | "pt" | null;
+};
+
+export function myProfileOf(v: unknown): MyProfile {
+  const raw = obj(v);
+  const first = str(raw.firstName);
+  const last = str(raw.lastName);
+  const language = str(raw.preferredLanguage).toLowerCase();
+  return {
+    id: str(raw.id),
+    email: str(raw.email),
+    phone: strOrNull(raw.phone),
+    firstName: first,
+    lastName: last,
+    name: fullName(first, last, str(raw.email)),
+    role: oneOf(USER_ROLES, raw.role),
+    emailVerified: bool(raw.isEmailVerified),
+    phoneVerified: bool(raw.isPhoneVerified),
+    language: language === "en" || language === "pt" ? language : null,
+  };
+}
+
+// ── IMT licence renewals (guide 05; plan PA4) ───────────────────────────────
+
+export const LICENCE_RENEWAL_STATUSES = ["PENDING", "APPROVED", "REJECTED", "SUPERSEDED"] as const;
+export type LicenceRenewalStatus = (typeof LICENCE_RENEWAL_STATUSES)[number] | Unknown;
+
+/**
+ * One request from `GET /kyc/operators/licence-renewals` (live 17 Dec 2026):
+ * the dates the operator asks for, plus a short `tvdeOperator` with the
+ * licence it has today. Approving writes the asked dates to the operator.
+ * `documentUrl` is a public `POST /upload` link, or null.
+ */
+export type LicenceRenewal = {
+  id: string;
+  status: LicenceRenewalStatus;
+  issuedAt: string | null;
+  expiresAt: string | null;
+  documentUrl: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  operator: {
+    userId: string;
+    tradingName: string;
+    imtLicenceNumber: string;
+    status: OperatorStatus;
+    currentExpiresAt: string | null;
+  };
+};
+
+export function licenceRenewalOf(v: unknown): LicenceRenewal {
+  const raw = obj(v);
+  const op = obj(raw.tvdeOperator);
+  return {
+    id: str(raw.id),
+    status: oneOf(LICENCE_RENEWAL_STATUSES, raw.status),
+    issuedAt: strOrNull(raw.licenceIssuedAt),
+    expiresAt: strOrNull(raw.licenceExpiresAt),
+    documentUrl: strOrNull(raw.documentUrl),
+    submittedAt: str(raw.submittedAt) || str(raw.createdAt),
+    reviewedAt: strOrNull(raw.reviewedAt),
+    rejectionReason: strOrNull(raw.rejectionReason),
+    operator: {
+      userId: str(op.userId) || str(raw.submittedById),
+      tradingName: str(op.tradingName),
+      imtLicenceNumber: str(op.imtLicenceNumber),
+      status: oneOf(OPERATOR_STATUSES, op.status),
+      currentExpiresAt: strOrNull(op.licenceExpiresAt),
+    },
+  };
+}
+
+/** `{ decision }` or `{ decision, rejectionReason }` (reject: 5–500, required). */
+export function licenceDecisionBody(
+  decision: string,
+  reason?: string,
+):
+  | { decision: "APPROVED" }
+  | { decision: "REJECTED"; rejectionReason: string }
+  | "badDecision"
+  | "tooShort"
+  | "tooLong" {
+  if (decision === "APPROVED") return { decision };
+  if (decision !== "REJECTED") return "badDecision";
+  const problem = reasonProblem(reason ?? "");
+  if (problem) return problem;
+  return { decision, rejectionReason: reason!.trim() };
 }

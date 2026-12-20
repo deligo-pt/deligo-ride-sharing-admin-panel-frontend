@@ -5,9 +5,12 @@ import {
   Building2,
   Car,
   ChartColumn,
+  CircleGauge,
   CreditCard,
+  FileBadge,
   FileCheck2,
   History,
+  Handshake,
   IdCard,
   LayoutDashboard,
   LifeBuoy,
@@ -21,6 +24,7 @@ import {
   Tag,
   TicketPercent,
   UserCheck,
+  UserCog,
   Users,
   Wallet,
 } from "lucide-react";
@@ -71,14 +75,22 @@ export type ModuleKey =
 export type NavKey =
   | ModuleKey
   | "driverRequests"
+  | "driverEligibility"
+  | "driverAssociations"
   | "fleetRequests"
+  | "fleetLicences"
+  | "fleetTeam"
   | "fleetActive"
   | "fleetSuspended"
+  | "fleetDeactivated"
   | "customersActive"
   | "customersBlocked"
+  | "customersDeactivated"
   | "driversActive"
   | "driversSuspended"
+  | "driversDeactivated"
   | "vehiclesPending"
+  | "vehiclesExpired"
   | "vehiclesSuspended"
   | "ridesScheduled"
   | "ridesOngoing"
@@ -86,7 +98,14 @@ export type NavKey =
   | "ridesCancelled";
 
 /** Pages with their own title (`nav.items.<key>`); status links reuse their list's page. */
-export type PageKey = ModuleKey | "driverRequests" | "fleetRequests";
+export type PageKey =
+  | ModuleKey
+  | "driverRequests"
+  | "driverEligibility"
+  | "driverAssociations"
+  | "fleetRequests"
+  | "fleetLicences"
+  | "fleetTeam";
 
 /** Deligo Food's menu groups, in food's order (design_plan.md D.1). */
 export type NavGroupKey =
@@ -114,6 +133,8 @@ export type NavItem = {
   also?: `/${string}`[];
   /** Needs the real API (real sign-in); hidden in the demo. */
   apiOnly?: boolean;
+  /** The API has nothing for it yet: in the demo's menu only, hidden on a real sign-in. */
+  demoOnly?: boolean;
   /** Shows only live API data — no "Sample data" badge on it (admin_plan.md R15, D11). */
   live?: boolean;
   icon: LucideIcon;
@@ -213,7 +234,28 @@ export const NAV: NavGroup[] = [
         phase: "R9",
         keywords: ["tvde", "operator", "operador", "approval", "aprovação", "pedidos", "requests"],
       },
+      {
+        key: "fleetLicences",
+        live: true,
+        module: "fleet",
+        href: "/fleet-managers/licence-renewals",
+        apiOnly: true,
+        icon: FileBadge,
+        phase: "PA4",
+        keywords: ["imt", "licence", "licença", "renewal", "renovação", "expiry"],
+      },
+      {
+        key: "fleetTeam",
+        live: true,
+        module: "fleet",
+        href: "/fleet-managers/team",
+        apiOnly: true,
+        icon: UserCog,
+        phase: "OA3",
+        keywords: ["team", "equipa", "member", "membro", "staff", "permissions", "permissões"],
+      },
       status(fleet, "fleetSuspended", { account: "SUSPENDED" }, ["blocked", "bloqueados"]),
+      status(fleet, "fleetDeactivated", { account: "DEACTIVATED" }, ["closed", "desativados"]),
     ],
   },
   {
@@ -222,7 +264,11 @@ export const NAV: NavGroup[] = [
     items: [
       customers,
       status(customers, "customersActive", { account: "ACTIVE" }, ["ativos", "active"]),
-      status(customers, "customersBlocked", { account: "SUSPENDED" }, ["suspended", "suspensos"]),
+      status(customers, "customersBlocked", { account: "SUSPENDED" }, ["blocked", "bloqueados"]),
+      status(customers, "customersDeactivated", { account: "DEACTIVATED" }, [
+        "closed",
+        "desativados",
+      ]),
     ],
   },
   {
@@ -258,9 +304,33 @@ export const NAV: NavGroup[] = [
         phase: "P24",
         keywords: ["verification", "verificação", "kyc", "documentos"],
       },
+      {
+        key: "driverEligibility",
+        live: true,
+        module: "drivers",
+        href: "/drivers/eligibility",
+        apiOnly: true,
+        icon: CircleGauge,
+        phase: "MA3",
+        keywords: ["eligible", "elegibilidade", "can drive", "pode conduzir", "compliance"],
+      },
+      {
+        key: "driverAssociations",
+        live: true,
+        module: "drivers",
+        href: "/drivers/associations",
+        apiOnly: true,
+        icon: Handshake,
+        phase: "OA1",
+        keywords: ["association", "associação", "contract", "contrato", "fleet", "frota", "link"],
+      },
       status(drivers, "driversSuspended", { account: "SUSPENDED" }, ["blocked", "bloqueados"]),
+      status(drivers, "driversDeactivated", { account: "DEACTIVATED" }, ["closed", "desativados"]),
       {
         key: "live",
+        // To bring it back once the API has drivers' positions: drop `demoOnly`.
+        demoOnly: true,
+        live: true,
         href: "/live",
         icon: MapPinned,
         phase: "P15",
@@ -274,6 +344,7 @@ export const NAV: NavGroup[] = [
     items: [
       vehicles,
       status(vehicles, "vehiclesPending", { status: "PENDING_REVIEW" }, ["approval", "aprovação"]),
+      status(vehicles, "vehiclesExpired", { status: "EXPIRED" }, ["expirados", "seguro"]),
       status(vehicles, "vehiclesSuspended", { status: "SUSPENDED" }, ["blocked", "bloqueados"]),
     ],
   },

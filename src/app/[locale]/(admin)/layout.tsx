@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { RouteGuard } from "@/components/session/permissions";
 import { SessionProvider } from "@/components/session/session-provider";
 import { SessionWatcher } from "@/components/session/session-watcher";
+import { StepUpDialog } from "@/components/session/step-up-dialog";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { RouteProgress } from "@/components/shell/route-progress";
 import { Topbar } from "@/components/shell/topbar";
@@ -49,6 +50,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
           </main>
         </div>
         <SessionWatcher />
+        <StepUpDialog />
       </div>
     </SessionProvider>
   );

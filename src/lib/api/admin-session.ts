@@ -54,6 +54,7 @@ export async function completeSignIn(
   user: ApiUser,
   apiTokens: ApiTokens,
   refreshFromCookie?: string,
+  mfa = false,
 ): Promise<Session> {
   const tokens = fromApiTokens(apiTokens, refreshFromCookie);
   const email = user.email ?? user.phone ?? "";
@@ -64,7 +65,7 @@ export async function completeSignIn(
     email,
     role,
     accountRole: role,
-    mfa: false,
+    mfa,
     signedInAt: new Date().toISOString(),
   };
   const writes = tokenCookies(tokens);

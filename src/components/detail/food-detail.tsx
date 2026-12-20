@@ -126,7 +126,9 @@ export function ActionBar({ children }: { children: React.ReactNode }) {
       className={cn(
         "sticky bottom-0 z-10 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6",
         // Phone: a compact 2-column grid; wider: food's right-aligned row.
-        "grid grid-cols-2 gap-2 *:w-full max-sm:[&_button]:h-8 max-sm:[&_button]:w-full max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs",
+        "grid grid-cols-2 gap-2 *:w-full max-sm:[&_[data-slot=button]]:h-8 max-sm:[&_[data-slot=button]]:w-full max-sm:[&_[data-slot=button]]:px-2 max-sm:[&_[data-slot=button]]:text-xs",
+        // An odd last button takes the whole row.
+        "max-sm:[&>:last-child:nth-child(odd)]:col-span-2",
         "sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 sm:*:w-auto",
       )}
     >

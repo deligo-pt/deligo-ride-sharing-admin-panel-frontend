@@ -1,5 +1,6 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
-import { listAllUsers, listVehicles, type PlatformUser } from "@/services/people";
+import type { VehicleFilter } from "@/lib/api/review-types";
+import { getVehicle, listAllUsers, listVehicles, type PlatformUser } from "@/services/people";
 
 /**
  * The live people lists' queries, in one small file so the menu can preload a
@@ -35,12 +36,24 @@ export const fleetQuery = queryOptions({
     (await listAllUsers()).filter((u) => (FLEET_ROLES as readonly string[]).includes(u.role)),
 });
 
-export const vehiclesQuery = queryOptions({ queryKey: vehiclesKey, queryFn: listVehicles });
+export const VEHICLES_PER_PAGE = 20;
+export const vehiclesQuery = (filter: VehicleFilter) =>
+  queryOptions({
+    queryKey: [...vehiclesKey, "list", filter],
+    queryFn: () => listVehicles(filter),
+  });
+export const vehicleQuery = (id: string) =>
+  queryOptions({ queryKey: [...vehiclesKey, "one", id], queryFn: () => getVehicle(id) });
+
+/** The list, showing one fleet's vehicles. */
+export const vehiclesHref = (operatorId: string) =>
+  `/vehicles?${new URLSearchParams({ operatorId })}` as const;
 
 /** What hovering a menu link preloads, by the link's permission module. */
 export const PRELOAD: Partial<Record<string, (client: QueryClient) => Promise<void>>> = {
   customers: (client) => client.prefetchQuery(customersQuery),
   drivers: (client) => client.prefetchQuery(driversQuery),
   fleet: (client) => client.prefetchQuery(fleetQuery),
-  vehicles: (client) => client.prefetchQuery(vehiclesQuery),
+  vehicles: (client) =>
+    client.prefetchQuery(vehiclesQuery({ search: "", page: 1, limit: VEHICLES_PER_PAGE })),
 };

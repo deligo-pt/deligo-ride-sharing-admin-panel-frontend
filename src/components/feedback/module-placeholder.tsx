@@ -9,13 +9,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PageBanner } from "@/components/page/page-banner";
 
 /** Stand-in for a module until its phase builds it (icon and phase from config/nav.ts). */
-export function ModulePlaceholder({ module }: { module: ModuleKey }) {
+export function ModulePlaceholder({
+  module,
+  banner = true,
+}: {
+  module: ModuleKey;
+  /** false when the page already has its banner (Settings, plan PA3). */
+  banner?: boolean;
+}) {
   const t = useTranslations();
   const item = NAV_ITEMS.find((entry) => entry.key === module);
   if (!item) return null;
   return (
     <div className="flex flex-col gap-5">
-      <PageBanner title={t(`nav.items.${module}`)} />
+      {banner && <PageBanner title={t(`nav.items.${module}`)} />}
       <Card className="border-dashed">
         <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
           <span className="grid size-12 place-items-center rounded-full bg-accent text-accent-foreground">

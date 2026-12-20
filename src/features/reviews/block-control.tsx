@@ -20,7 +20,7 @@ export const isBlocked = (status: AccountStatus) =>
 /**
  * Block / Unblock one driver or fleet manager (admin_plan.md R7, guide §8):
  * `PATCH /kyc/:userId/block-user` ends every session; `unblock-user` restores
- * the previous state and may return a `note` (e.g. sent back to review), shown
+ * the previous state (both need a reason and step-up) and may return a `note` (e.g. sent back to review), shown
  * in the toast. 400 (already blocked / not blocked) and 403 (yourself) come
  * back as the API's sentence inside the dialog. Needs `<module>:suspend`.
  */
@@ -69,8 +69,8 @@ export function BlockControl({
     setProblem(null);
   };
   const mutation = useServiceMutation({
-    mutationFn: (v: { userId: string; name: string; block: boolean }) =>
-      v.block ? blockUser(v.userId) : unblockUser(v.userId),
+    mutationFn: (v: { userId: string; name: string; block: boolean; reason: string }) =>
+      v.block ? blockUser(v.userId, v.reason) : unblockUser(v.userId, v.reason),
     invalidate,
     onSuccess: (result, v) => {
       const message = t(v.block ? "blocked" : "unblocked", { name: v.name });
@@ -82,7 +82,9 @@ export function BlockControl({
     onError: (error) => setProblem(problemOf(error)),
   });
 
-  if (!allowed(module, "suspend")) return null;
+  // A deactivated account is reactivated, never blocked on top (plan PA1:
+  // the API would then restore it to DEACTIVATED, not ACTIVE).
+  if (!allowed(module, "suspend") || accountStatus === "DEACTIVATED") return null;
 
   return (
     <>
@@ -106,7 +108,9 @@ export function BlockControl({
         tone={blocked ? "default" : "warning"}
         pending={mutation.isPending}
         problem={problem}
-        onConfirm={() => mutation.mutate({ userId, name, block: !blocked })}
+        needsReason
+        reasonHint={t("reasonHint")}
+        onConfirm={({ reason }) => mutation.mutate({ userId, name, block: !blocked, reason })}
         onClose={close}
       />
     </>

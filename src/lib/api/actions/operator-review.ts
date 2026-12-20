@@ -2,7 +2,7 @@
 
 import { ServiceError } from "@/lib/service-error";
 import { actionError, type ActionResult } from "../action-result";
-import { adminFetch, adminFetchPage, pageOf, queryOf, seg } from "../admin-request";
+import { adminFetchPage, pageOf, queryOf, seg } from "../admin-request";
 import {
   isoDateOf,
   licenceExpiryResultOf,
@@ -12,6 +12,7 @@ import {
   type OperatorApplicant,
   type Paged,
 } from "../review-types";
+import { adminFetchStepUp } from "../step-up-request";
 
 /**
  * TVDE operator (fleet manager) review, guide §7. Postman
@@ -38,7 +39,9 @@ export async function listOperatorApplicantsAction(
 /** PATCH /kyc/:userId/accept-user → operator APPROVED, account ACTIVE. */
 export async function acceptOperatorAction(userId: string): Promise<ActionResult<null>> {
   try {
-    await adminFetch(`/kyc/${seg(userId)}/accept-user`, { method: "PATCH" });
+    await adminFetchStepUp(`/kyc/${seg(userId)}/accept-user`, "ACCOUNT_SECURITY_CHANGE", {
+      method: "PATCH",
+    });
     return { ok: true, data: null };
   } catch (error) {
     return actionError(error);
@@ -53,7 +56,7 @@ export async function rejectOperatorAction(
   try {
     if (reasonProblem(reason))
       throw new ServiceError("VALIDATION", "Reason must be 5–500 characters", "reason");
-    await adminFetch(`/kyc/${seg(userId)}/reject-user`, {
+    await adminFetchStepUp(`/kyc/${seg(userId)}/reject-user`, "ACCOUNT_SECURITY_CHANGE", {
       method: "PATCH",
       body: { rejectionReason: reason.trim() },
     });
@@ -71,10 +74,14 @@ export async function setOperatorLicenceExpiryAction(
   try {
     const licenceExpiresAt = isoDateOf(day);
     if (!licenceExpiresAt) throw new ServiceError("VALIDATION", "Invalid date", "licenceExpiresAt");
-    const data = await adminFetch<unknown>(`/kyc/operators/${seg(userId)}/licence-expiry`, {
-      method: "PATCH",
-      body: { licenceExpiresAt },
-    });
+    const data = await adminFetchStepUp<unknown>(
+      `/kyc/operators/${seg(userId)}/licence-expiry`,
+      "ACCOUNT_SECURITY_CHANGE",
+      {
+        method: "PATCH",
+        body: { licenceExpiresAt },
+      },
+    );
     return { ok: true, data: licenceExpiryResultOf(data) };
   } catch (error) {
     return actionError(error);

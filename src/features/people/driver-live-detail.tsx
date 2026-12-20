@@ -1,7 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CarFront, ClipboardCheck, FileText, Star, UserRound } from "lucide-react";
+import {
+  CarFront,
+  CircleGauge,
+  ClipboardCheck,
+  FileText,
+  Handshake,
+  Star,
+  UserRound,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
 import { KeyValueGrid } from "@/components/detail/detail-parts";
@@ -12,18 +20,22 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
+import { eligibilityHref } from "@/features/eligibility/queries";
+import { associationsHref } from "@/features/associations/queries";
 import { BlockControl } from "@/features/reviews/block-control";
+import { StatusControl } from "./status-control";
 import { useRegistrationIndex } from "@/features/reviews/pending-documents-card";
 import { registrationHref, registrationQueueKey } from "@/features/reviews/registration-queue-card";
 import { DocumentTile } from "@/features/reviews/document-tile";
-import { toViewerFile } from "@/features/reviews/registration-documents";
-import { driverDocumentsKey, registrationKey } from "@/features/reviews/registration-review";
+import { QualificationsSection } from "@/features/reviews/qualifications-section";
+import { driverDocumentsKey, toViewerFile } from "@/features/reviews/registration-documents";
+import { registrationKey } from "@/features/reviews/registration-review";
 import {
   getRegistration,
   listDriverDocuments,
   type RegistrationDetail,
 } from "@/services/registration-review";
-import { type DocumentRecord } from "@/lib/api/review-types";
+import { isQualification, type DocumentRecord } from "@/lib/api/review-types";
 
 import { driversKey, driversQuery } from "./queries";
 
@@ -97,13 +109,39 @@ export function DriverLiveDetail({ id }: { id: string }) {
         </>
       }
       actions={
-        <BlockControl
-          userId={user.id}
-          name={user.name}
-          accountStatus={user.accountStatus}
-          module="drivers"
-          invalidate={[driversKey, [...registrationQueueKey]]}
-        />
+        <>
+          {d && (
+            <Button asChild variant="outline">
+              <Link href={eligibilityHref(d.profileId)}>
+                <CircleGauge aria-hidden />
+                {t("eligibility")}
+              </Link>
+            </Button>
+          )}
+          {d && (
+            <Button asChild variant="outline">
+              <Link href={associationsHref({ driverProfileId: d.profileId })}>
+                <Handshake aria-hidden />
+                {t("associations")}
+              </Link>
+            </Button>
+          )}
+          <BlockControl
+            userId={user.id}
+            name={user.name}
+            accountStatus={user.accountStatus}
+            module="drivers"
+            invalidate={[driversKey, [...registrationQueueKey]]}
+          />
+          <StatusControl
+            userId={user.id}
+            name={user.name}
+            role={user.role}
+            accountStatus={user.accountStatus}
+            module="drivers"
+            invalidate={[driversKey, [...registrationQueueKey]]}
+          />
+        </>
       }
     >
       {/* Registration first: it is where the work on a driver happens. */}
@@ -153,6 +191,8 @@ export function DriverLiveDetail({ id }: { id: string }) {
       <DetailSection title={t("documents.title")} icon={FileText}>
         <DriverDocuments reg={reg} loading={!!summary && registration.isPending} />
       </DetailSection>
+
+      {d && <QualificationsSection driverProfileId={d.profileId} registrationId={summary?.id} />}
 
       <DetailSection title={t("personal.title")} icon={UserRound}>
         {summary && registration.isPending ? (
@@ -263,7 +303,9 @@ function DriverDocuments({ reg, loading }: { reg?: RegistrationDetail; loading: 
   // Newest version of each type (the list comes newest first per type).
   const newest = new Map<string, DocumentRecord>();
   for (const r of versions.data?.items ?? [])
-    if (!newest.has(r.type) || r.version > newest.get(r.type)!.version) newest.set(r.type, r);
+    // The certificates have their own section.
+    if (!isQualification(r.type))
+      if (!newest.has(r.type) || r.version > newest.get(r.type)!.version) newest.set(r.type, r);
   const states = new Map((reg?.documents ?? []).map((x) => [x.type, x.state]));
   const order = (reg?.documents ?? []).map((x) => x.type).filter((x) => x !== "UNKNOWN");
   const types = [...order, ...[...newest.keys()].filter((x) => !order.includes(x as never))];
@@ -322,6 +364,12 @@ function PersonalAndAddress({ reg }: { reg: RegistrationDetail }) {
           { label: t("personal.nationality"), value: p.nationality },
           { label: t("personal.nif"), value: p.nif },
           { label: t("personal.imt"), value: p.imtDriverRegistrationNumber },
+          { label: t("personal.licenceNumber"), value: p.licenseNumber },
+          { label: t("personal.licenceCategory"), value: p.licenseCategory },
+          {
+            label: t("personal.licenceIssued"),
+            value: p.licenseIssueDate ? format.date(p.licenseIssueDate) : "",
+          },
         ]}
       />
       <div className="flex flex-col gap-3">

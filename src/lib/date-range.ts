@@ -66,3 +66,8 @@ export function fromYmd(ymd: string) {
   const [y = 1970, m = 1, d = 1] = ymd.split("-").map(Number);
   return new Date(y, m - 1, d, 12);
 }
+
+/** "yyyy-MM-dd" → the last moment of that Lisbon day, as a UTC ISO string ("…Z"). For "valid until" dates. */
+export function endOfYmd(ymd: string) {
+  return new Date(endOfDay(lisbonDay(ymd)).getTime()).toISOString();
+}

@@ -2,6 +2,7 @@
 
 import { actionError, type ActionResult } from "../action-result";
 import { adminFetch, adminFetchPage, pageOf, queryOf, seg } from "../admin-request";
+import { adminFetchStepUp } from "../step-up-request";
 import {
   REGISTRATION_METHODS,
   REGISTRATION_STATUSES,
@@ -68,9 +69,13 @@ export async function completeRegistrationAction(
   id: string,
 ): Promise<ActionResult<{ outcome: Outcome; detail: RegistrationDetail }>> {
   try {
-    const data = await adminFetch<unknown>(`/driver-registrations/${seg(id)}/complete`, {
-      method: "PATCH",
-    });
+    const data = await adminFetchStepUp<unknown>(
+      `/driver-registrations/${seg(id)}/complete`,
+      "SENSITIVE_PROFILE_UPDATE",
+      {
+        method: "PATCH",
+      },
+    );
     return { ok: true, data: { outcome: outcomeOf(data), detail: registrationDetailOf(data) } };
   } catch (error) {
     return actionError(error);

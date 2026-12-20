@@ -38,6 +38,7 @@ import { Link } from "@/i18n/navigation";
 import { useClientPaging } from "@/components/page/list-parts";
 import { useFormat } from "@/lib/use-format";
 import {
+  isQualification,
   listPendingDocuments,
   listRegistrations,
   type DocumentRecord,
@@ -119,6 +120,12 @@ export function PendingDocumentsCard() {
       </div>
     );
   };
+  const EligibilityTag = ({ r }: { r: DocumentRecord }) =>
+    isQualification(r.type) ? (
+      <Badge variant="info" className="text-micro h-5">
+        {t("eligibilityTag")}
+      </Badge>
+    ) : null;
   const Expiry = ({ r }: { r: DocumentRecord }) =>
     r.expiresAt ? (
       <span className={new Date(r.expiresAt).getTime() < now ? "text-destructive" : undefined}>
@@ -148,6 +155,13 @@ export function PendingDocumentsCard() {
   );
   const Go = ({ r }: { r: DocumentRecord }) => {
     const reg = driverOf(r);
+    // A certificate can be decided on the driver's page too.
+    if (!reg && !index.isPending && isQualification(r.type) && r.userId)
+      return (
+        <Button size="sm" asChild>
+          <Link href={`/drivers/${r.userId}`}>{t("openDriver")}</Link>
+        </Button>
+      );
     if (!reg)
       return (
         <span className="text-muted-foreground text-xs whitespace-nowrap">
@@ -256,6 +270,7 @@ export function PendingDocumentsCard() {
                         </TableCell>
                         <TableCell>
                           <div className="font-medium">{docName(r)}</div>
+                          <EligibilityTag r={r} />
                           <div className="text-muted-foreground text-xs">
                             {t("version", { version: r.version })}
                           </div>
@@ -289,7 +304,7 @@ export function PendingDocumentsCard() {
                     {driverOf(r) && <StatusBadge kind="registration" value={driverOf(r)!.status} />}
                   </div>
                   <div className="text-sm">
-                    <span className="font-medium">{docName(r)}</span>
+                    <span className="font-medium">{docName(r)}</span> <EligibilityTag r={r} />
                     <span className="text-muted-foreground">
                       {" "}
                       · {t("version", { version: r.version })}

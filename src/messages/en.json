@@ -56,7 +56,7 @@
       "fleetSuspended": "Suspended / Blocked Fleet Managers",
       "customers": "All Customers",
       "customersActive": "Active Customers",
-      "customersBlocked": "Blocked Customers",
+      "customersBlocked": "Suspended Customers",
       "drivers": "All Drivers",
       "driversActive": "Active Drivers",
       "driverRequests": "Pending Approvals",
@@ -82,7 +82,15 @@
       "support": "Support Tickets & SOS",
       "notifications": "Notifications",
       "reports": "Reports",
-      "settings": "Global Settings"
+      "settings": "Global Settings",
+      "fleetDeactivated": "Deactivated Fleet Managers",
+      "customersDeactivated": "Deactivated Customers",
+      "driversDeactivated": "Deactivated Drivers",
+      "fleetLicences": "Licence Renewals",
+      "driverEligibility": "Driver Eligibility",
+      "driverAssociations": "Associations",
+      "fleetTeam": "Team Members",
+      "vehiclesExpired": "Expired Vehicles"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -106,7 +114,11 @@
       "reports": "Reports",
       "admins": "Admin Management",
       "audit": "Activity Logs",
-      "settings": "Global Settings"
+      "settings": "Global Settings",
+      "fleetLicences": "IMT Licence Renewals",
+      "driverEligibility": "Driver Eligibility",
+      "driverAssociations": "Associations",
+      "fleetTeam": "Team Members"
     }
   },
   "shell": {
@@ -138,7 +150,8 @@
     "sampleDataHint": "This page still shows sample data — it isn't connected to the API yet. Customers, drivers, fleet managers, vehicles and documents are live.",
     "searchMenu": "Search menu…",
     "sos": "Emergency SOS — support tickets & safety",
-    "footer": "© {year} <em>Ride Admin</em> Dashboard"
+    "footer": "© {year} <em>Ride Admin</em> Dashboard",
+    "myAccount": "My account"
   },
   "roles": {
     "SUPER_ADMIN": "Super Admin",
@@ -188,10 +201,10 @@
         "expired": "Your session ended. Sign in again to continue where you left off.",
         "reset": "Password changed. Sign in with your new password.",
         "otpExpired": "The code expired. Sign in again to get a new one.",
+        "mfaExpired": "That took too long. Sign in again and enter a new code.",
         "otpLocked": "Too many wrong codes. Sign in again to get a new one.",
         "invited": "Password set. You can sign in now."
-      },
-      "remember": "Keep me signed in for 30 days"
+      }
     },
     "otp": {
       "title": "Check your e-mail",
@@ -205,7 +218,51 @@
       "wrong": "{count, plural, one {Wrong code — # attempt left.} other {Wrong code — # attempts left.}}",
       "incomplete": "Enter all 6 digits.",
       "back": "Use another account",
-      "demoCode": "Demo code: {code}"
+      "demoCode": "Demo code: {code}",
+      "app": {
+        "title": "Enter your 6-digit code",
+        "body": "Open your authenticator app and enter the code for {email}.",
+        "hint": "The code changes every 30 seconds.",
+        "wrong": "That code is wrong or was already used. Enter the next code from your app."
+      },
+      "recovery": {
+        "use": "Use a recovery code",
+        "useApp": "Use the app's code",
+        "title": "Enter a recovery code",
+        "body": "Lost your phone? Enter one of the recovery codes you saved for {email}.",
+        "label": "Recovery code",
+        "hint": "Each recovery code works only once.",
+        "wrong": "That recovery code is wrong or was already used."
+      }
+    },
+    "setup": {
+      "title": "Set up your authenticator app",
+      "body": "You do this once for {email}. After that, each sign-in asks for a code from the app.",
+      "install": "Install Google Authenticator (or a similar app) on your phone.",
+      "scan": "In the app, tap + and scan this QR code.",
+      "qrLabel": "QR code with your key",
+      "manual": "Can't scan it? Choose “Enter a setup key” and type:",
+      "copyKey": "Copy key",
+      "enter": "Enter the 6-digit code the app shows.",
+      "submit": "Turn on and continue",
+      "copied": "Copied.",
+      "copyFailed": "Couldn't copy. Select the text and copy it.",
+      "codesTitle": "Save your recovery codes",
+      "codesBody": "Your authenticator app is on. If you lose your phone, you'll need one of these codes.",
+      "codesOnce": "You only see these codes now. Keep them somewhere safe and don't share them.",
+      "copyCodes": "Copy codes",
+      "download": "Download",
+      "fileTitle": "DeliGo Ride Admin recovery codes for {email}",
+      "codesSaved": "I saved my recovery codes",
+      "continue": "Go to the dashboard"
+    },
+    "stepUp": {
+      "title": "Confirm it's you",
+      "body": "This is a sensitive action. Enter the 6-digit code from your authenticator app to continue.",
+      "hint": "Just used a code? Wait for the next one; each code works once.",
+      "submit": "Confirm",
+      "cancel": "Cancel",
+      "rateLimited": "Too many tries. Try again in {minutes, plural, one {# minute} other {# minutes}}."
     },
     "demo": {
       "title": "Demo accounts",
@@ -213,7 +270,7 @@
       "mfa": "2-step",
       "errorCases": "Error cases",
       "shortSessions": "Sign out after 1 minute of inactivity",
-      "shortSessionsHint": "Shows the session-expired flow quickly (normally 30 minutes)."
+      "shortSessionsHint": "Shows the session-expired flow quickly (normally 15 minutes)."
     },
     "forgot": {
       "metaTitle": "Forgot password",
@@ -519,6 +576,12 @@
       "detailsUnavailable": "Ride details could not be loaded.",
       "openDetails": "Open ride details",
       "noRideAccess": "Your role can't open ride details."
+    },
+    "notReady": {
+      "subtitle": "See where drivers are right now.",
+      "title": "Live tracking isn't available yet",
+      "body": "The map will show real drivers once DeliGo's server can send their positions.",
+      "action": "See all drivers"
     }
   },
   "drivers": {
@@ -1425,13 +1488,32 @@
     "sending": "Sending…",
     "sent": "Invitation sent to {email}.",
     "emailTaken": "An account already uses this e-mail.",
-    "superOnly": "Only a Super Admin can invite another Super Admin.",
+    "superOnly": "Only a Super Admin can invite admins.",
     "emailFailed": "The invitation e-mail could not be sent. Try again later.",
     "required": "Required.",
     "emailInvalid": "Enter a valid e-mail address."
   },
   "audit": {},
-  "settings": {},
+  "settings": {
+    "account": {
+      "pageBody": "Your own admin account and, later, the platform settings.",
+      "title": "My account",
+      "name": "Name",
+      "email": "E-mail",
+      "phone": "Phone",
+      "role": "Role",
+      "language": "Language",
+      "accountId": "Account ID",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "languages": {
+        "en": "English",
+        "pt": "Portuguese"
+      },
+      "readOnly": "These details can't be changed from the panel: DeliGo has no way to edit an admin account yet. Ask a DeliGo developer if something is wrong.",
+      "loadFailed": "Couldn't load your account."
+    }
+  },
   "data": {
     "rowsPerPage": "Rows per page",
     "previousPage": "Previous page",
@@ -1679,6 +1761,7 @@
       "PENDING_REVIEW": "Pending review",
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
       "SUSPENDED": "Suspended",
       "DEACTIVATED": "Deactivated",
       "UNKNOWN": "Unknown"
@@ -1718,6 +1801,13 @@
       "VERIFIED": "Verified",
       "REJECTED": "Rejected",
       "EXPIRED": "Expired",
+      "SUPERSEDED": "Replaced",
+      "UNKNOWN": "Unknown"
+    },
+    "licenceRenewal": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
       "SUPERSEDED": "Replaced",
       "UNKNOWN": "Unknown"
     }
@@ -1788,6 +1878,8 @@
       "DRIVER_SELFIE": "Selfie",
       "PROOF_OF_ADDRESS": "Proof of address",
       "TAX_ID": "Tax ID (NIF)",
+      "GROUP_2": "Group 2 certificate",
+      "CMTVDE": "CMTVDE certificate",
       "UNKNOWN": "Other document"
     },
     "fileRole": {
@@ -1803,7 +1895,8 @@
       "tooShort": "Write at least 5 characters.",
       "tooLong": "Keep it under 500 characters.",
       "note": "Internal note (optional)",
-      "noteHint": "Only admins see this. Up to 500 characters."
+      "noteHint": "Only admins see this. Up to 500 characters.",
+      "optionalLabel": "Reason (optional)"
     },
     "actions": {
       "cancel": "Cancel",
@@ -1830,13 +1923,14 @@
       "pdfTile": "PDF document — click to open"
     },
     "error": {
+      "stepUp": "Not confirmed. Try again and enter the 6-digit code from your app.",
       "conflict": "This changed in the meantime or isn't allowed now. Reload and check.",
       "incomplete": "Not ready yet:",
       "validation": "Check the highlighted fields.",
       "legacy": "This is an older file. Opening the stored copy instead.",
       "notFound": "Not found. It may have been removed.",
       "storage": "Private files are unavailable right now. Try again later.",
-      "rateLimited": "Too many files opened. Wait a minute and try again.",
+      "rateLimited": "Too many tries. Wait a minute and try again.",
       "forbidden": "You don't have permission to do this.",
       "failed": "That didn't work. Try again."
     },
@@ -1986,7 +2080,10 @@
         "imt": "IMT driver registration no.",
         "photo": "Profile photo",
         "accountStatus": "Account",
-        "method": "How they joined"
+        "method": "How they joined",
+        "licenceNumber": "Driving licence no.",
+        "licenceCategory": "Licence category",
+        "licenceIssued": "Licence issued"
       },
       "address": {
         "title": "Address",
@@ -2003,7 +2100,7 @@
         "title": "Checklist",
         "personal": "Personal details complete",
         "address": "Address complete",
-        "documents": "All documents verified",
+        "documents": "All documents sent",
         "yes": "Yes",
         "no": "No"
       },
@@ -2030,7 +2127,8 @@
         "olderVersions": "{count, plural, one {# older version} other {# older versions}}",
         "loadFailed": "Couldn't load the document versions.",
         "expired": "Expired",
-        "file": "{role}"
+        "file": "{role}",
+        "dateMissing": "Missing"
       }
     },
     "decide": {
@@ -2052,7 +2150,9 @@
         "expires": "Expires",
         "note": "Note (optional)",
         "save": "Clear the flag",
-        "reconciled": "{name} reconciled."
+        "reconciled": "{name} reconciled.",
+        "approveCertificateBody": "Check the dates against the file: issued {issued}, expires {expires}. This changes ride eligibility only, never KYC. The driver is notified.",
+        "rejectCertificateBody": "The driver sees your reason and can send a new copy. This changes ride eligibility only, not KYC or the registration."
       },
       "complete": {
         "title": "Complete registration",
@@ -2102,9 +2202,12 @@
       "expired": "Expired",
       "open": "Go to registration",
       "noRegistration": "No registration yet",
-      "navCount": "{count} waiting"
+      "navCount": "{count} waiting",
+      "eligibilityTag": "Ride eligibility",
+      "openDriver": "Open driver"
     },
     "block": {
+      "reasonHint": "5 to 500 characters. Keep it factual: the user may see it.",
       "block": "Block",
       "unblock": "Unblock",
       "blockTitle": "Block {name}?",
@@ -2127,6 +2230,44 @@
       "documents": "Search driver or document",
       "noMatch": "Nothing matches “{q}”.",
       "capped": "Showing the first {shown} of {total}. Search covers these {shown} only."
+    },
+    "renewals": {
+      "pageBody": "IMT licence dates that operators asked to change. Approving writes the new dates to the operator.",
+      "title": "Licence renewal requests",
+      "body": "Oldest first. Open a company to see its account.",
+      "statusLabel": "Status",
+      "refresh": "Refresh",
+      "col": {
+        "company": "Company",
+        "licence": "IMT licence",
+        "asked": "Asked dates",
+        "file": "Certificate",
+        "submitted": "Sent",
+        "status": "Status"
+      },
+      "today": "Now expires {date}",
+      "noToday": "No expiry recorded now",
+      "notGiven": "not given",
+      "openFile": "Open file",
+      "noFile": "No file",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve the licence renewal for {name}?",
+      "approveBody": "The operator's IMT licence becomes: issued {issued}, expires {expires}.",
+      "rejectTitle": "Reject the licence renewal for {name}?",
+      "rejectBody": "The licence dates stay as they are. The operator sees your reason and can send a new request.",
+      "approved": "{name}'s licence is updated.",
+      "rejected": "{name}'s request is rejected.",
+      "emptyPending": "No licence renewals are waiting.",
+      "empty": "No requests with this status.",
+      "loadFailed": "Couldn't load the licence renewals.",
+      "retry": "Try again",
+      "detailTitle": "IMT licence renewal waiting",
+      "detailBody": "Asked dates: issued {issued}, expires {expires}."
+    },
+    "qualifications": {
+      "title": "Qualifications",
+      "hint": "Both certificates are needed before the driver can get a vehicle or receive rides. Your decision here never changes KYC or the registration."
     }
   },
   "people": {
@@ -2213,7 +2354,9 @@
       },
       "address": {
         "title": "Address"
-      }
+      },
+      "eligibility": "Ride eligibility",
+      "associations": "Associations"
     },
     "customers": {
       "title": "Customers",
@@ -2253,8 +2396,7 @@
         "ratingValue": "{rating} out of 5",
         "rides": "Rides",
         "address": "Home address"
-      },
-      "viewOnly": "View only: the API lets admins block drivers and fleet managers, not customers. Changing a customer's account status is planned for later."
+      }
     },
     "fleet": {
       "title": "Fleet Managers",
@@ -2305,82 +2447,707 @@
         "expires": "Licence expiry",
         "noExpiry": "Not recorded"
       },
-      "fleetRole": "Fleet manager accounts can't be blocked from here: the API's block is for drivers and TVDE operators."
+      "fleetRole": "Fleet manager accounts can't be blocked from here: the API's block is for drivers and TVDE operators.",
+      "associations": "Associations",
+      "vehicles": "Vehicles"
     },
     "vehicles": {
       "title": "Vehicles",
       "body": "Every vehicle, live from DeliGo.",
-      "search": "Search plate, make, model or driver",
+      "search": "Search plate, make, model or VIN",
       "status": "Status",
       "any": "All",
       "loadFailed": "Couldn't load the vehicles.",
       "empty": "No vehicles yet.",
       "noMatch": "No vehicle matches these filters.",
-      "count": "{shown} of {total} vehicles",
+      "count": "{total, plural, one {# vehicle} other {# vehicles}}",
       "col": {
         "vehicle": "Vehicle",
         "class": "Class",
         "status": "Status",
-        "owner": "Driver / operator",
-        "insurance": "Insurance until",
-        "registration": "Registration until",
-        "added": "Added"
+        "added": "Added",
+        "fleet": "Fleet",
+        "driver": "Driver",
+        "nextEnd": "Ends first"
       },
-      "operator": "TVDE operator",
       "noOwner": "—",
       "noDate": "Not given",
-      "expired": "Expired"
+      "noDriver": "No driver",
+      "onlyFleet": "Showing vehicles of {name} only.",
+      "onlyOne": "Showing one fleet only.",
+      "showAll": "Show all",
+      "end": {
+        "registration": "Registration",
+        "insurance": "Insurance",
+        "inspection": "Inspection",
+        "tvde": "TVDE registration",
+        "soon": "Ends soon",
+        "ended": "Ended"
+      }
     },
     "vehicle": {
       "back": "Back to vehicles",
       "notFound": "This vehicle was not found.",
       "notFoundBody": "It may have been removed, or the link is wrong.",
       "loadFailed": "Couldn't load this vehicle.",
-      "vehicle": {
-        "title": "Vehicle",
-        "make": "Make and model",
-        "year": "Year",
-        "color": "Colour",
-        "plate": "Plate",
+      "detail": {
+        "vehicle": "Vehicle",
         "type": "Type",
         "class": "Class",
-        "capacity": "Seats",
-        "photos": "Photos",
-        "photosCount": "{count}",
-        "noPhotos": "None"
-      },
-      "owner": {
-        "title": "Driver / operator",
-        "driver": "Driver",
-        "openDriver": "Open driver",
-        "operator": "TVDE operator",
-        "operatorId": "Operator ID",
-        "none": "Not linked to a driver or an operator."
-      },
-      "documents": {
-        "title": "Documents and expiry",
-        "insurance": "Insurance",
-        "registration": "Registration certificate (DUA)",
-        "sent": "Sent",
-        "notSent": "Not sent",
+        "year": "Year",
+        "colour": "Colour",
+        "seats": "Seats",
+        "vin": "VIN",
+        "added": "Added on",
+        "submitted": "Last sent for review",
+        "approved": "Approved on",
+        "registration": "Registration",
+        "number": "Number",
+        "authority": "Issued by",
+        "issued": "Issued on",
         "until": "Valid until",
+        "insurance": "Insurance",
+        "insurer": "Insurer",
+        "policy": "Policy number",
+        "start": "Starts on",
+        "inspection": "Inspection",
+        "inspectionType": "Inspection type",
+        "inspectionDate": "Inspected on",
+        "licences": "IMT and TVDE",
+        "imtNumber": "IMT number",
+        "imtDate": "IMT registration date",
+        "tvdeNumber": "TVDE number",
+        "tvdeDate": "TVDE registration date",
+        "tvdeUntil": "TVDE valid until",
+        "photos": "Photos",
+        "noPhotos": "No photos yet.",
+        "photo": "Photo {n}",
+        "photoFailed": "This photo can't be shown right now.",
+        "history": "History",
+        "noHistory": "Nothing yet.",
+        "showAll": "Show all {total}",
+        "reason": "Reason",
+        "reviewed": "Last reviewed on"
+      },
+      "notes": {
+        "DRAFT": "The fleet hasn't sent this vehicle for review yet.",
+        "REJECTED": "Rejected. The fleet can fix the problem and send it again.",
+        "EXPIRED": "A date or document has ended. The fleet has to renew it.",
+        "SUSPENDED": "Suspended: it can't be used for rides.",
+        "DEACTIVATED": "Deactivated: it is no longer in use."
+      },
+      "who": {
+        "title": "Fleet and driver",
+        "fleet": "Fleet",
+        "driver": "Driver",
+        "noDriver": "Nobody drives this vehicle yet.",
+        "addedBy": "Added by",
+        "reviewedBy": "Last reviewed by"
+      },
+      "side": {
+        "deligo": "DeliGo",
+        "fleet": "Fleet",
+        "system": "the system"
+      },
+      "file": {
+        "open": "Open",
+        "title": "Open {name}?",
+        "body": "This is a private file. Say why you need it.",
+        "hint": "5 to 500 characters. Kept in DeliGo's log.",
+        "confirm": "Open file"
+      },
+      "doc": {
+        "title": "Documents",
+        "missing": "Missing",
         "expired": "Expired",
-        "noDate": "Not given"
+        "number": "Number",
+        "issued": "Issued on",
+        "until": "Valid until",
+        "version": "Version {n}",
+        "earlier": "Earlier versions ({total})",
+        "reason": "Reason",
+        "category": {
+          "VEHICLE_REGISTRATION_CERTIFICATE": "Registration certificate",
+          "INSURANCE_CERTIFICATE": "Insurance certificate",
+          "PERIODIC_INSPECTION_CERTIFICATE": "Inspection certificate",
+          "TVDE_REGISTRATION_EVIDENCE": "TVDE registration proof",
+          "OTHER": "Other document"
+        },
+        "status": {
+          "SUBMITTED": "Waiting for review",
+          "UNDER_REVIEW": "Being reviewed",
+          "VERIFIED": "Verified",
+          "REJECTED": "Rejected",
+          "RESUBMISSION_REQUIRED": "New one asked for",
+          "EXPIRED": "Expired",
+          "SUPERSEDED": "Replaced"
+        }
+      },
+      "event": {
+        "CREATED": "Vehicle added",
+        "UPDATED": "Details changed",
+        "SUBMITTED": "Sent for review",
+        "RESUBMITTED": "Sent for review again",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "SUSPENDED": "Suspended",
+        "REINSTATED": "Reinstated",
+        "DEACTIVATED": "Deactivated",
+        "REACTIVATED": "Brought back for review",
+        "EXPIRED": "Expired",
+        "DOCUMENT_ADDED": "Document added",
+        "DOCUMENT_REPLACED": "Document replaced",
+        "DOCUMENT_UNDER_REVIEW": "Document being reviewed",
+        "DOCUMENT_VERIFIED": "Document verified",
+        "DOCUMENT_REJECTED": "Document rejected",
+        "DOCUMENT_EXPIRED": "Document expired",
+        "DOCUMENT_RESUBMISSION_REQUIRED": "New document needed"
+      },
+      "inspectionType": {
+        "PERIODIC": "Periodic",
+        "EXTRAORDINARY": "Extraordinary",
+        "INITIAL": "Initial",
+        "OTHER": "Other"
       },
       "review": {
-        "title": "Review",
-        "status": "Status",
-        "reviewedAt": "Reviewed",
-        "notReviewed": "Not reviewed yet",
-        "note": "Admin note",
-        "added": "Added",
-        "updated": "Last change",
-        "readOnly": "Read only for now. The API has vehicle review (check documents, approve or reject, suspend, deactivate); it will be added when you ask for it."
+        "waiting": "This vehicle is waiting for your review.",
+        "ready": "All four documents are verified. You can approve this vehicle.",
+        "leftDocuments": "Documents to verify",
+        "leftDates": "Dates that have ended, for the fleet to renew",
+        "start": "Start review",
+        "starting": "Starting…",
+        "started": "Review started. The fleet sees the documents as being reviewed.",
+        "reasonHint": "5 to 500 characters. The fleet sees this.",
+        "document": {
+          "VERIFIED": {
+            "button": "Verify",
+            "title": "Verify {name}?",
+            "body": "Check that the file is readable and its number, dates and plate match the vehicle.",
+            "done": "{name} verified."
+          },
+          "RESUBMISSION_REQUIRED": {
+            "button": "Ask for a new one",
+            "title": "Ask for a new file: {name}?",
+            "body": "The fleet can replace the document straight away. The vehicle stays in review.",
+            "done": "New file asked for: {name}."
+          },
+          "REJECTED": {
+            "button": "Reject",
+            "title": "Reject {name}?",
+            "body": "The fleet has to send another document. The vehicle itself stays in review until you decide.",
+            "done": "{name} rejected."
+          }
+        },
+        "vehicle": {
+          "notYet": "Verify the four documents first.",
+          "APPROVED": {
+            "button": "Approve vehicle",
+            "title": "Approve {name}?",
+            "body": "The fleet can use it for rides from now on.",
+            "done": "Vehicle approved."
+          },
+          "REJECTED": {
+            "button": "Reject vehicle",
+            "title": "Reject {name}?",
+            "body": "The fleet can fix the problem and send it for review again.",
+            "done": "Vehicle rejected."
+          }
+        },
+        "problem": {
+          "changed": "This vehicle has changed in the meantime. Here is how it is now.",
+          "documentEnded": "This document has ended. Ask the fleet for a new one.",
+          "notCompliant": "These documents aren't ready:",
+          "incomplete": "The fleet still has to fill in:",
+          "datesEnded": "Some dates have ended. The fleet has to renew them.",
+          "fleetNotApproved": "The fleet itself isn't approved, so its vehicles can't be approved.",
+          "noFleet": "This vehicle doesn't belong to a fleet, so it can't be approved.",
+          "forbidden": "You don't have permission to do this."
+        }
+      },
+      "field": {
+        "registrationNumber": "Registration number",
+        "registrationAuthority": "Registration issued by",
+        "registrationDate": "Registration issued on",
+        "registrationExpiryDate": "Registration valid until",
+        "insuranceProvider": "Insurer",
+        "insurancePolicyNumber": "Policy number",
+        "insuranceStartDate": "Insurance starts on",
+        "insuranceExpiryDate": "Insurance valid until",
+        "inspectionType": "Inspection type",
+        "inspectionDate": "Inspected on",
+        "inspectionExpiryDate": "Inspection valid until",
+        "tvdeRegistrationExpiryDate": "TVDE valid until"
+      },
+      "status": {
+        "reasonHint": "5 to 500 characters. The fleet sees this.",
+        "noteHint": "You can leave it empty. The fleet sees this.",
+        "effects": "If someone drives this vehicle, they go offline.",
+        "suspend": {
+          "button": "Suspend",
+          "title": "Suspend {name}?",
+          "body": "It can't be used for rides until you reinstate it.",
+          "done": "Vehicle suspended."
+        },
+        "reinstate": {
+          "button": "Reinstate",
+          "title": "Reinstate {name}?",
+          "body": "It is approved again and can be used for rides. Its documents must still be verified and valid.",
+          "done": "Vehicle reinstated. It is approved again."
+        },
+        "deactivate": {
+          "button": "Deactivate",
+          "title": "Deactivate {name}?",
+          "body": "Use this when the vehicle is no longer in service. To bring it back, it has to pass review again.",
+          "done": "Vehicle deactivated."
+        },
+        "reactivate": {
+          "button": "Reactivate",
+          "title": "Reactivate {name}?",
+          "body": "It goes back to review. The fleet can use it once you approve it.",
+          "done": "Vehicle reactivated. It is waiting for review."
+        }
       }
     },
     "liveOnly": {
       "title": "Needs the real sign-in",
       "body": "People pages show live DeliGo data only. Sign in with a real admin account to see them."
+    },
+    "status": {
+      "suspend": "Suspend",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "suspendTitle": "Suspend {name}?",
+      "suspendBody": "They are signed out everywhere right away and can't sign in until reactivated.",
+      "deactivateTitle": "Deactivate {name}?",
+      "deactivateBody": "This closes the account: they are signed out everywhere and can't sign in. You can reactivate it later.",
+      "deactivateWarning": "Use this to close an account. To pause it for a review, use Suspend (or Block for drivers and fleet managers).",
+      "reactivateTitle": "Reactivate {name}?",
+      "reactivateBody": "They can sign in again. A driver goes back online only if KYC and documents allow it; an operator returns to its earlier state.",
+      "reasonHint": "Optional, up to 500 characters. Sent to the user with the account notice.",
+      "suspendDone": "{name} is suspended.",
+      "suspendAfter": "Their sessions were ended.",
+      "deactivateDone": "{name} is deactivated.",
+      "deactivateAfter": "Their sessions were ended.",
+      "reactivateDone": "{name} is reactivated.",
+      "reactivateAfter": "They need to sign in again.",
+      "landedOn": "The account is now: {status}.",
+      "state": {
+        "PENDING_VERIFICATION": "Pending verification",
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended",
+        "DEACTIVATED": "Deactivated",
+        "UNKNOWN": "Unknown"
+      }
+    }
+  },
+  "eligibility": {
+    "body": "Who can take rides right now, and what stops the others. Live from DeliGo.",
+    "search": "Search by name or e-mail",
+    "loadFailed": "Couldn't load driver eligibility.",
+    "empty": "No drivers yet.",
+    "emptyBody": "Drivers appear here once they have an account.",
+    "noMatch": "No drivers match.",
+    "count": "{total, plural, one {# driver} other {# drivers}}",
+    "noReasons": "Nothing is stopping this driver.",
+    "reasonsMissing": "The server gave no reason.",
+    "filter": {
+      "label": "Show",
+      "all": "All"
+    },
+    "verdict": {
+      "yes": "Can drive",
+      "no": "Can't drive",
+      "blocked": "Blocked from rides"
+    },
+    "col": {
+      "driver": "Driver",
+      "verdict": "Rides",
+      "reasons": "What's stopping them",
+      "checked": "Checked"
+    },
+    "reason": {
+      "DRIVER_MANUALLY_BLOCKED": "Blocked from rides by an admin",
+      "DRIVER_ACCOUNT_NOT_ACTIVE": "Driver account not active",
+      "DRIVER_ACCOUNT_SUSPENDED": "Driver account suspended",
+      "DRIVER_DOCUMENT_EXPIRED": "A driver document has expired",
+      "DRIVER_DOCUMENT_EXPIRY_MISSING": "A driver document has no expiry date",
+      "DRIVING_LICENCE_EXPIRED": "Driving licence missing or expired",
+      "OPERATOR_ASSOCIATION_MISSING": "Not linked to a fleet",
+      "OPERATOR_LICENCE_EXPIRY_MISSING": "The fleet's IMT licence has no expiry date",
+      "VEHICLE_DOCUMENT_EXPIRED": "A vehicle document has expired",
+      "VEHICLE_DOCUMENT_EXPIRY_MISSING": "A vehicle document has no expiry date",
+      "VEHICLE_DOCUMENTS_NOT_READY": "Vehicle documents not ready",
+      "VEHICLE_NOT_COMPLIANT": "Vehicle doesn't meet the rules",
+      "COMPLIANCE_RESTRICTION_ACTIVE": "A compliance restriction is active",
+      "USER_NOT_ACTIVE": "User account not active",
+      "USER_ACCOUNT_INACTIVE": "User account not active",
+      "DRIVER_ACCOUNT_INACTIVE": "Driver account not active",
+      "KYC_NOT_APPROVED": "Identity check (KYC) not approved yet",
+      "IDENTITY_DOCUMENT_NOT_VERIFIED": "Identity document not verified",
+      "DRIVER_DOCUMENTS_PENDING": "Documents waiting for review",
+      "DRIVER_OPERATOR_ASSOCIATION_INACTIVE": "Not linked to a fleet",
+      "VEHICLE_ASSIGNMENT_MISSING": "No vehicle assigned",
+      "DRIVER_VEHICLE_ASSIGNMENT_MISSING": "No vehicle assigned",
+      "REGISTRATION_INCOMPLETE": "Registration not complete",
+      "PERSONAL_INFORMATION_MISSING": "Personal information missing",
+      "GROUP_2_QUALIFICATION_INVALID": "Group 2 qualification missing or not valid",
+      "CMTVDE_CERTIFICATE_INVALID": "CMTVDE certificate missing or not valid",
+      "IMT_REGISTRATION_INVALID": "IMT driver registration missing, expired or not checked",
+      "CRIMINAL_RECORD_CHECK_REQUIRED": "Criminal record check needed",
+      "DRIVER_DOCUMENTS_MISSING": "Required documents missing"
+    },
+    "detail": {
+      "back": "Back to driver eligibility",
+      "driver": "Driver",
+      "openDriver": "Open driver",
+      "notFound": "Driver not found",
+      "notFoundBody": "This driver isn't on the eligibility list. They may have been removed.",
+      "loadFailed": "Couldn't load this driver's eligibility.",
+      "partFailed": "Couldn't load this part.",
+      "retry": "Try again",
+      "notRecorded": "Not recorded",
+      "verdict": {
+        "title": "Can they take rides?",
+        "checked": "Checked {date}",
+        "yes": "This driver can take rides now.",
+        "no": "This driver can't take rides until these are solved."
+      },
+      "compliance": {
+        "title": "Compliance",
+        "criminalRecord": "Criminal record",
+        "criminalRecordUntil": "Criminal record valid until",
+        "imt": "IMT registration expires",
+        "status": {
+          "NOT_REQUIRED": "Not required",
+          "PENDING": "Waiting for check",
+          "VALID": "Valid",
+          "EXPIRED": "Expired",
+          "REJECTED": "Rejected"
+        },
+        "edit": "Record check",
+        "withdraw": "Withdraw IMT verification",
+        "withdrawTitle": "Withdraw the IMT verification for {name}?",
+        "withdrawBody": "The recorded expiry date, {date}, is removed. This can stop the driver from taking rides until a new date is recorded.",
+        "withdrawn": "IMT verification withdrawn",
+        "saved": "Compliance saved",
+        "editTitle": "Record the check for {name}",
+        "editBody": "Enter what you saw on the papers. Only what you change is saved.",
+        "choose": "Choose a status",
+        "until": "Valid until",
+        "imtHint": "Leave it empty if you haven't checked it.",
+        "imtHintKeep": "To remove the date, use \"Withdraw IMT verification\" instead.",
+        "imtPast": "This IMT date is in the past, so the registration counts as expired.",
+        "save": "Save",
+        "problem": {
+          "untilMissing": "Choose the date the record is valid until.",
+          "untilPast": "This date has passed. Choose a later one, or set the status to Expired."
+        }
+      },
+      "overrides": {
+        "title": "Admin decisions",
+        "empty": "No blocks or exceptions.",
+        "kind": {
+          "BLOCK": "Blocked from rides",
+          "EXEMPTION": "Exception allowed"
+        },
+        "status": {
+          "ACTIVE": "In force",
+          "REVOKED": "Revoked",
+          "EXPIRED": "Expired"
+        },
+        "reason": "Reason",
+        "added": "Added",
+        "covers": "Applies to",
+        "until": "Ends",
+        "note": "Note",
+        "revoked": "Revoked",
+        "revokeReason": "Why it was revoked",
+        "block": "Block from rides",
+        "exempt": "Allow an exception",
+        "revoke": "Revoke",
+        "reasonHint": "5–500 characters. The driver's fleet can also read this.",
+        "noExemption": "None of the current reasons can be given an exception. They have to be solved.",
+        "blockTitle": "Block {name} from rides?",
+        "blockBody": "They stop getting rides until you revoke this. It is not the account Block, which is on the driver's page.",
+        "exemptTitle": "Allow an exception for {name}?",
+        "exemptBody": "The reasons you choose no longer stop the driver, until you revoke this. Other reasons still count.",
+        "choose": "Ignore these reasons",
+        "revokeBlockTitle": "Revoke the ride block for {name}?",
+        "revokeBlockBody": "The driver can get rides again if nothing else is stopping them.",
+        "revokeExemptTitle": "Revoke the exception for {name}?",
+        "revokeExemptBody": "The reasons it covered count again and can stop the driver from getting rides.",
+        "done": {
+          "BLOCK": "Blocked from rides",
+          "EXEMPTION": "Exception allowed",
+          "REVOKE": "Revoked"
+        }
+      },
+      "history": {
+        "title": "History",
+        "empty": "No changes yet.",
+        "changed": "Eligibility changed"
+      },
+      "audit": {
+        "title": "Activity log",
+        "filter": "Show",
+        "all": "All activity",
+        "empty": "No activity yet.",
+        "noMatch": "No activity of this kind.",
+        "action": {
+          "RECHECKED": "Rechecked",
+          "OVERRIDE_CREATED": "Block or exception added",
+          "OVERRIDE_REVOKED": "Block or exception revoked",
+          "OVERRIDE_EXPIRED": "Block or exception ended",
+          "STATUS_CHANGED": "Status changed",
+          "COMPLIANCE_VERIFIED": "Compliance recorded",
+          "DISPATCH_RESTRICTED": "Stopped from receiving rides",
+          "ELIGIBILITY_RESTORED": "Can receive rides again",
+          "PRE_DISPATCH_REJECTED": "Refused just before a ride",
+          "REDIS_INVALIDATED": "Saved result cleared"
+        }
+      },
+      "recheck": {
+        "button": "Recheck now",
+        "title": "Recheck {name}?",
+        "body": "DeliGo checks the documents, vehicle and fleet again. Nothing else changes.",
+        "note": "Note (optional)",
+        "noteHint": "Saved in the activity log, which the driver's fleet can also read. Up to 500 characters.",
+        "doneYes": "Checked: {name} can drive",
+        "doneNo": "Checked: {name} can't drive"
+      }
+    }
+  },
+  "associations": {
+    "body": "Which driver works for which fleet, with the contract between them. Live from DeliGo.",
+    "search": "Search by driver or fleet",
+    "filter": "Status",
+    "all": "All",
+    "loadFailed": "Couldn't load the associations.",
+    "empty": "No associations yet.",
+    "emptyBody": "They appear here once a fleet invites a driver, or a driver asks to join a fleet.",
+    "noMatch": "No associations match.",
+    "count": "{total, plural, one {# association} other {# associations}}",
+    "onlyFleet": "Showing one fleet only.",
+    "onlyDriver": "Showing one driver only.",
+    "onlyBoth": "Showing one driver in one fleet only.",
+    "showAll": "Show all",
+    "fleetBlocked": "Fleet can't operate",
+    "fleetBlockedHint": "The fleet isn't approved, or its IMT licence is missing or expired.",
+    "col": {
+      "driver": "Driver",
+      "fleet": "Fleet",
+      "status": "Status",
+      "contract": "Contract",
+      "startedBy": "Started by",
+      "changed": "Last change"
+    },
+    "startedBy": {
+      "OPERATOR": "Fleet",
+      "DRIVER": "Driver"
+    },
+    "status": {
+      "INVITED": "Invited",
+      "PENDING": "Pending",
+      "PENDING_ACCEPTANCE": "Waiting for driver",
+      "PENDING_REVIEW": "Waiting for fleet",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "TERMINATION_REQUESTED": "Leaving",
+      "REJECTED": "Rejected",
+      "TERMINATED": "Ended"
+    },
+    "contractStatus": {
+      "NOT_PROVIDED": "No contract",
+      "DRAFT": "Draft",
+      "PENDING_SIGNATURE": "Waiting for signature",
+      "SIGNED": "Signed",
+      "ACTIVE": "In force",
+      "EXPIRED": "Expired",
+      "TERMINATED": "Ended"
+    },
+    "view": "View",
+    "viewOf": "View the association of {name}",
+    "detail": {
+      "back": "Back to associations",
+      "notFound": "Association not found",
+      "notFoundBody": "It may have another address. Open it from the list.",
+      "loadFailed": "Couldn't load this association.",
+      "reason": "Reason",
+      "link": {
+        "title": "Driver and fleet",
+        "city": "Fleet city",
+        "requested": "Requested",
+        "consent": "Driver accepted",
+        "approved": "Fleet confirmed",
+        "activated": "Active since",
+        "allOfDriver": "All of this driver",
+        "allOfFleet": "All of this fleet"
+      },
+      "suspension": {
+        "title": "Suspension",
+        "at": "Suspended"
+      },
+      "rejection": {
+        "title": "Rejection",
+        "at": "Rejected"
+      },
+      "end": {
+        "title": "Ending",
+        "at": "Ended",
+        "reason": "Reason for ending",
+        "requested": "Asked to end it",
+        "requestReason": "Reason for asking",
+        "declined": "Request declined",
+        "declinedReason": "Reason for declining"
+      },
+      "contract": {
+        "title": "Contract",
+        "status": "Status",
+        "type": "Type",
+        "types": {
+          "SERVICE_PROVISION": "Service provision",
+          "EMPLOYMENT": "Employment",
+          "PARTNERSHIP": "Partnership",
+          "OTHER": "Other"
+        },
+        "reference": "Reference",
+        "start": "Start date",
+        "end": "End date",
+        "noEnd": "No end date",
+        "signed": "Signed",
+        "version": "Version",
+        "open": "Open contract",
+        "noFile": "No contract file."
+      },
+      "history": {
+        "title": "History",
+        "empty": "Nothing recorded yet.",
+        "changed": "Changed",
+        "admin": "{name} (DeliGo admin)",
+        "event": {
+          "INVITED": "Fleet invited the driver",
+          "REQUESTED": "Driver asked to join",
+          "NOTIFICATION_SENT": "Invitation delivered",
+          "ACCEPTED": "Driver accepted",
+          "CONFIRMED": "Fleet confirmed",
+          "REJECTED": "Rejected",
+          "CONTRACT_UPDATED": "Contract changed",
+          "SUSPENDED": "Suspended",
+          "REINSTATED": "Reinstated",
+          "TERMINATION_REQUESTED": "Asked to end it",
+          "TERMINATION_DECLINED": "Request to end it declined",
+          "TERMINATED": "Ended",
+          "TERMINATION_REJECTED": "Request to end it declined"
+        }
+      },
+      "decide": {
+        "reasonHint": "At least 5 characters. The fleet and the driver can see this reason.",
+        "effects": "The driver goes offline and loses the vehicle assigned by this fleet.",
+        "changed": "This association has changed in the meantime. The page now shows its current status.",
+        "suspend": {
+          "button": "Suspend",
+          "title": "Suspend {driver} at {fleet}?",
+          "body": "The driver can't take rides for this fleet until it is reinstated. The fleet can reinstate it.",
+          "done": "{driver} is suspended at {fleet}."
+        },
+        "terminate": {
+          "button": "End association",
+          "title": "End the association of {driver} with {fleet}?",
+          "body": "This can't be undone. To work together again, they need a new invitation.",
+          "done": "{driver} no longer works for {fleet}."
+        }
+      }
+    }
+  },
+  "team": {
+    "body": "People who work for a fleet, and what each one may do. Live from DeliGo.",
+    "filter": "Status",
+    "all": "All",
+    "view": "View",
+    "viewOf": "View {name}",
+    "showAll": "Show all",
+    "onlyFleet": "Showing one fleet only.",
+    "loadFailed": "Couldn't load the team members.",
+    "empty": "No team members yet.",
+    "emptyBody": "They appear here once a fleet's owner invites someone.",
+    "noMatch": "No team members match.",
+    "count": "{total, plural, one {# team member} other {# team members}}",
+    "expired": "Invitation expired",
+    "col": {
+      "member": "Team member",
+      "fleet": "Fleet",
+      "status": "Status",
+      "permissions": "Permissions",
+      "since": "Since"
+    },
+    "status": {
+      "INVITED": "Invited",
+      "PENDING_VERIFICATION": "Waiting for verification",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "DEACTIVATED": "Deactivated",
+      "REMOVED": "Removed"
+    },
+    "group": {
+      "drivers": "Drivers",
+      "vehicles": "Vehicles",
+      "assignments": "Vehicle assignments"
+    },
+    "permission": {
+      "DRIVER_VIEW": "See drivers and their eligibility",
+      "DRIVER_INVITE": "Invite drivers and change contracts",
+      "ASSOCIATION_REVIEW": "Confirm or refuse drivers",
+      "ASSOCIATION_SUSPEND": "Suspend drivers",
+      "ASSOCIATION_REINSTATE": "Reinstate drivers",
+      "ASSOCIATION_TERMINATE": "Ask a driver to leave",
+      "ASSOCIATION_TERMINATION_CONFIRM": "Answer a driver's request to leave",
+      "ASSOCIATION_MANAGE": "Manage associations (not in use yet)",
+      "CONTRACT_UPLOAD": "Upload contracts (not in use yet)",
+      "CONTRACT_ACCEPT": "Accept contracts (not in use yet)",
+      "VEHICLE_VIEW": "See vehicles",
+      "VEHICLE_CREATE": "Add vehicles",
+      "VEHICLE_UPDATE": "Change vehicles",
+      "VEHICLE_DOCUMENT_MANAGE": "Manage vehicle documents",
+      "VEHICLE_SUSPEND": "Suspend vehicles",
+      "VEHICLE_DEACTIVATE": "Deactivate vehicles",
+      "ASSIGNMENT_VIEW": "See vehicle assignments",
+      "ASSIGNMENT_CREATE": "Assign vehicles",
+      "ASSIGNMENT_UPDATE": "Change assignments",
+      "ASSIGNMENT_SUSPEND": "Suspend assignments",
+      "ASSIGNMENT_REACTIVATE": "Reactivate assignments",
+      "ASSIGNMENT_TERMINATE": "End assignments"
+    },
+    "sheet": {
+      "noFleet": "Fleet not given",
+      "email": "E-mail",
+      "phone": "Phone",
+      "invited": "Invited",
+      "activated": "Active since",
+      "suspended": "Suspended",
+      "removed": "Removed",
+      "reason": "Reason",
+      "account": "Open account",
+      "sameFleet": "All of this fleet",
+      "permissions": "Permissions ({count})",
+      "noPermissions": "None: this person can't do anything yet."
+    },
+    "decide": {
+      "reasonHint": "At least 5 characters. The fleet's owner can see this reason.",
+      "optionalHint": "Optional.",
+      "changed": "This team member has changed in the meantime. The page now shows the current status.",
+      "notApproved": "The fleet isn't approved, so its team members can't be reactivated.",
+      "suspend": {
+        "button": "Suspend",
+        "title": "Suspend {name}?",
+        "body": "They can't work for this fleet until DeliGo reactivates them. The fleet's owner can't undo it.",
+        "done": "{name} is suspended."
+      },
+      "reactivate": {
+        "button": "Reactivate",
+        "title": "Reactivate {name}?",
+        "body": "They can work for this fleet again, with the same permissions.",
+        "done": "{name} is active again."
+      }
     }
   }
 }

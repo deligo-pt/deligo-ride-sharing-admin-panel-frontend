@@ -1,6 +1,7 @@
 "use client";
 
-import { Building2, UserRound } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Building2, Car, Handshake, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
 import { KeyValueGrid } from "@/components/detail/detail-parts";
@@ -11,9 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
+import { associationsHref, associationsKey } from "@/features/associations/queries";
+import { operatorIdOfUser } from "@/services/associations";
 import { BlockControl } from "@/features/reviews/block-control";
+import { OperatorPendingRenewal } from "@/features/reviews/licence-renewals";
+import { StatusControl } from "./status-control";
 import { operatorHref } from "@/features/reviews/operator-review-page";
 import { operatorQueueKey } from "@/features/reviews/operator-review-card";
+import { vehiclesHref, vehiclesKey } from "./queries";
+import { vehicleFleetOfUser } from "@/services/people";
 import { fleetKey, useFleetAccounts, useWaitingOperators } from "./fleet-data";
 
 /**
@@ -62,17 +69,35 @@ export function FleetLiveDetail({ id }: { id: string }) {
       icon={Building2}
       lines={[roleLabel, user.email, user.phone]}
       badges={<StatusBadge kind="userAccount" value={user.accountStatus} />}
-      notice={!isOperator ? <InlineAlert tone="info">{t("fleetRole")}</InlineAlert> : undefined}
+      notice={
+        !isOperator ? (
+          <InlineAlert tone="info">{t("fleetRole")}</InlineAlert>
+        ) : (
+          <OperatorPendingRenewal userId={user.id} />
+        )
+      }
       actions={
-        isOperator ? (
-          <BlockControl
+        <>
+          {isOperator && <AssociationsLink userId={user.id} />}
+          {isOperator && <VehiclesLink userId={user.id} />}
+          {isOperator && (
+            <BlockControl
+              userId={user.id}
+              name={c?.tradingName || user.name}
+              accountStatus={user.accountStatus}
+              module="fleet"
+              invalidate={[fleetKey, operatorQueueKey]}
+            />
+          )}
+          <StatusControl
             userId={user.id}
             name={c?.tradingName || user.name}
+            role={user.role}
             accountStatus={user.accountStatus}
             module="fleet"
             invalidate={[fleetKey, operatorQueueKey]}
           />
-        ) : undefined
+        </>
       }
     >
       <DetailSection title={t("account.title")} icon={UserRound}>
@@ -127,5 +152,45 @@ export function FleetLiveDetail({ id }: { id: string }) {
         </DetailSection>
       )}
     </DetailPage>
+  );
+}
+
+/** To this fleet's drivers. Hidden while it has none; the whole list when the fleet can't be told apart. */
+function AssociationsLink({ userId }: { userId: string }) {
+  const t = useTranslations("people.fleetManager");
+  const operator = useQuery({
+    queryKey: [...associationsKey, "operator-of", userId],
+    queryFn: async () => ({ id: await operatorIdOfUser(userId) }),
+    staleTime: 60_000,
+  });
+  if (!operator.data || operator.data.id === null) return null;
+  const operatorId = operator.data.id;
+  return (
+    <Button asChild variant="outline">
+      <Link href={operatorId ? associationsHref({ operatorId }) : "/drivers/associations"}>
+        <Handshake aria-hidden />
+        {t("associations")}
+      </Link>
+    </Button>
+  );
+}
+
+/** To this fleet's vehicles. Hidden while it has none; the whole list when the fleet can't be told apart. */
+function VehiclesLink({ userId }: { userId: string }) {
+  const t = useTranslations("people.fleetManager");
+  const operator = useQuery({
+    queryKey: [...vehiclesKey, "operator-of", userId],
+    queryFn: async () => ({ id: await vehicleFleetOfUser(userId) }),
+    staleTime: 60_000,
+  });
+  if (!operator.data || operator.data.id === null) return null;
+  const operatorId = operator.data.id;
+  return (
+    <Button asChild variant="outline">
+      <Link href={operatorId ? vehiclesHref(operatorId) : "/vehicles"}>
+        <Car aria-hidden />
+        {t("vehicles")}
+      </Link>
+    </Button>
   );
 }

@@ -34,9 +34,10 @@ export function ListToolbar({
   hasFilters = false,
   onClear,
 }: {
-  search: string;
-  onSearch: (value: string) => void;
-  placeholder: string;
+  /** Leave the three search props out when the API can't search this list. */
+  search?: string;
+  onSearch?: (value: string) => void;
+  placeholder?: string;
   onRefresh?: () => void;
   refreshing?: boolean;
   filters?: React.ReactNode;
@@ -47,20 +48,22 @@ export function ListToolbar({
   return (
     <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex gap-2">
-        <div className="relative min-w-0 flex-1 sm:w-80 sm:flex-none">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => onSearch(e.target.value)}
-            placeholder={placeholder}
-            aria-label={placeholder}
-            className="pl-9"
-          />
-        </div>
+        {onSearch && (
+          <div className="relative min-w-0 flex-1 sm:w-80 sm:flex-none">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              value={search ?? ""}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder={placeholder}
+              aria-label={placeholder}
+              className="pl-9"
+            />
+          </div>
+        )}
         {onRefresh && (
           <Button variant="outline" onClick={onRefresh} disabled={refreshing}>
             <RotateCw aria-hidden className={cn(refreshing && "animate-spin")} />

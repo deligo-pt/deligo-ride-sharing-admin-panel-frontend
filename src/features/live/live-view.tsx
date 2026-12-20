@@ -11,13 +11,11 @@ import { EmptyState, ErrorState } from "@/components/feedback/states";
 import { InlineAlert } from "@/components/feedback/inline-alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { PageBanner } from "@/components/page/page-banner";
 import { useLiveSnapshot } from "@/hooks/queries/live";
 import { useSlowTick } from "@/lib/use-ticker";
 import { cn } from "@/lib/utils";
-import { Ago } from "./ago";
+import { LiveBanner, LiveSkeleton } from "./live-banner";
 import { LiveDrawer } from "./live-drawer";
 import { LiveList } from "./live-list";
 import { LIVE_GROUPS, inGroup, needsAttention, toItem, type LiveGroup } from "./live-utils";
@@ -83,23 +81,6 @@ function Stat({
         <div className={className}>{body}</div>
       )}
     </Card>
-  );
-}
-
-function LiveSkeleton() {
-  return (
-    <div className="flex flex-col gap-4" aria-busy>
-      <Skeleton className="h-9 w-64" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-[68px]" />
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <Skeleton className="h-[32rem]" />
-        <Skeleton className="h-[32rem]" />
-      </div>
-    </div>
   );
 }
 
@@ -173,7 +154,14 @@ export function LiveView() {
     [state.drivers, snapshot],
   );
 
-  if (query.isPending) return <LiveSkeleton />;
+  // The banner shows at once; only the numbers and the map wait (X7 finding).
+  if (query.isPending)
+    return (
+      <div className="flex flex-col gap-4">
+        <LiveBanner />
+        <LiveSkeleton />
+      </div>
+    );
   if (!snapshot) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
 
   const attentionCount = items.filter(needsAttention).length;
@@ -185,35 +173,7 @@ export function LiveView() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Slim banner: the map needs the room. The "updated" pulse sits on the right. */}
-      <PageBanner
-        compact
-        title={t("title")}
-        subtitle={t("subtitle")}
-        action={
-          <p
-            className="flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white"
-            aria-live="off"
-            data-testid="live-updated"
-          >
-            <span className="relative flex size-2">
-              <span
-                className={cn(
-                  "absolute inline-flex size-full animate-ping rounded-full opacity-60",
-                  query.isError ? "bg-warning" : "bg-white",
-                )}
-              />
-              <span
-                className={cn(
-                  "relative inline-flex size-2 rounded-full",
-                  query.isError ? "bg-warning" : "bg-white",
-                )}
-              />
-            </span>
-            {t("updated")} <Ago iso={snapshot.at} />
-          </p>
-        }
-      />
+      <LiveBanner at={snapshot.at} isError={query.isError} />
 
       {query.isError && <InlineAlert tone="warning">{t("connectionLost")}</InlineAlert>}
 

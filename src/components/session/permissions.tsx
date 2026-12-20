@@ -50,7 +50,8 @@ export function useAllowedNav(): NavGroup[] {
       NAV.map((group) => ({
         ...group,
         items: group.items.filter(
-          (item) => allowed(moduleOf(item), "view") && (!item.apiOnly || isApiAuth()),
+          (item) =>
+            allowed(moduleOf(item), "view") && (isApiAuth() ? !item.demoOnly : !item.apiOnly),
         ),
       })).filter((group) => group.items.length > 0),
     [allowed],

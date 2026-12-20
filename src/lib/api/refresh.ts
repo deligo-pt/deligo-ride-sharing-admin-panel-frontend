@@ -1,6 +1,6 @@
 import { apiFetch } from "./client";
 import { AUTH_PORTAL } from "./config";
-import { fromApiTokens, type ApiTokens, type Tokens } from "./tokens";
+import { fromApiTokens, refreshCookieOf, type ApiTokens, type Tokens } from "./tokens";
 import { isServiceError } from "@/lib/service-error";
 
 /**
@@ -36,17 +36,25 @@ export function refreshTokens(
 
   // `X-Auth-Portal` picks the portal's session (6 Dec 2026); the token goes in
   // the body because the API's own `rt_<portal>` cookie never reaches us.
+  // The new refresh token can come in the body or only as that cookie (19 Dec 2026).
+  let fromCookie: string | undefined;
   const outcome = apiFetch<{ tokens: ApiTokens }>("/auth/refresh", {
     body: { refreshToken, includeRefreshToken: true },
     clientIp,
     portal: AUTH_PORTAL,
-  }).then(
-    (data): RefreshOutcome => ({ kind: "refreshed", tokens: fromApiTokens(data.tokens) }),
-    (error: unknown): RefreshOutcome =>
+    onHeaders: (h) => (fromCookie = refreshCookieOf(h, AUTH_PORTAL)),
+  })
+    .then((data): RefreshOutcome => {
+      // The old token is used up: without a new one the session can't go on.
+      if (!data.tokens.refreshToken && !fromCookie)
+        return { kind: "signed-out", reason: "The API gave no new refresh token" };
+      return { kind: "refreshed", tokens: fromApiTokens(data.tokens, fromCookie) };
+    })
+    .catch((error: unknown): RefreshOutcome =>
       isServiceError(error) && (error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN")
         ? { kind: "signed-out", reason: error.message }
         : { kind: "unavailable" },
-  );
+    );
   recent.set(refreshToken, { at: now, outcome });
   return outcome;
 }
