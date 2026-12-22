@@ -1,24 +1,43 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Ban, ShieldOff, SlidersHorizontal, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { KeyValueGrid } from "@/components/detail/detail-parts";
 import { DetailSection } from "@/components/detail/food-detail";
-import { usePermission } from "@/components/session/permissions";
+import { InlineAlert } from "@/components/feedback/inline-alert";
+import { useSession } from "@/components/session/session-provider";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ReasonDialog, type ReasonValues } from "@/features/reviews/reason-dialog";
-import { useReviewProblem, type ReviewProblem } from "@/features/reviews/review-problem";
+import { Textarea } from "@/components/ui/textarea";
+import { useReviewProblem } from "@/features/reviews/review-problem";
 import { useServiceMutation } from "@/hooks/queries/use-service-mutation";
+import { isServiceError } from "@/lib/service-error";
 import { useFormat } from "@/lib/use-format";
+import { cn } from "@/lib/utils";
 import {
   createOverride,
   exemptionOptions,
   humanizeCode,
+  OVERRIDE_NOTE_MAX,
+  OVERRIDE_REASON_MAX,
+  overrideNoteProblem,
+  overrideReasonProblem,
+  overrideWhenProblem,
   revokeOverride,
   type EligibilityDetail,
   type EligibilityOverride,
@@ -31,14 +50,26 @@ import { eligibilityKey } from "./queries";
 type Change = OverrideInput | { kind: "REVOKE"; override: EligibilityOverride; reason: string };
 type Open = { kind: "BLOCK" | "EXEMPTION" } | { kind: "REVOKE"; override: EligibilityOverride };
 
+/** `status` is the server's `effectiveStatus`: an ACTIVE row past its end already reads EXPIRED. */
 const isActive = (o: EligibilityOverride) => o.status === "ACTIVE";
+/** In force later: added with a start date still ahead. */
+const isLater = (o: EligibilityOverride) =>
+  isActive(o) && !!o.startsAt && Date.parse(o.startsAt) > Date.now();
+
+const apiCode = (error: unknown) =>
+  isServiceError(error) ? String(error.details?.apiCode ?? "") : "";
+
+/** "2026-12-21T14:30" for a datetime field, in the browser's time. */
+const localInput = (ms: number) => {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000);
+  return d.toISOString().slice(0, 16);
+};
 
 /**
- * Admin decisions on top of the rules (module 4 plan MA6): "Block from rides"
- * (not the account Block: that one is on the driver page and ends their
- * sessions), "Allow an exception" for the few reasons the API lets an admin
- * ignore, and Revoke. Blocking needs `drivers:suspend`, exceptions
- * `drivers:approve`; revoking needs the same as adding.
+ * Admin decisions on top of the rules (module 4 plan MA6, module 8 plan EA3):
+ * "Block from rides" (not the account Block: that one is on the driver page),
+ * "Allow an exception" for the few reasons the API lets an admin ignore, and
+ * Revoke. Only a SUPER ADMIN may add or revoke (the API answers 403 to an ADMIN).
  */
 export function OverridesSection({
   id,
@@ -51,28 +82,23 @@ export function OverridesSection({
 }) {
   const t = useTranslations("eligibility.detail.overrides");
   const tRecheck = useTranslations("eligibility.detail.recheck");
-  const allowed = usePermission();
+  const { session } = useSession();
+  const client = useQueryClient();
   const problemOf = useReviewProblem();
-  const label = useReasonLabel();
-  const fieldId = useId();
   const [open, setOpen] = useState<Open | null>(null);
-  const [codes, setCodes] = useState<ExemptionCode[]>([]);
-  const [problem, setProblem] = useState<ReviewProblem | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
-  const canBlock = allowed("drivers", "suspend");
-  const canExempt = allowed("drivers", "approve");
-  const canRevoke = (o: EligibilityOverride) =>
-    isActive(o) && !!o.id && (o.kind === "EXEMPTION" ? canExempt : canBlock);
-  const blocked = data.overrides.some((o) => isActive(o) && o.kind === "BLOCK");
+  const allowed = session.role === "SUPER_ADMIN";
+  const has = (kind: string) => data.overrides.some((o) => isActive(o) && o.kind === kind);
   const options = exemptionOptions(data);
+  const canBlock = allowed && !has("BLOCK");
+  const canExempt = allowed && !has("EXEMPTION") && options.length > 0;
 
   const close = () => {
     setOpen(null);
     setProblem(null);
   };
   const start = (next: Open) => {
-    // A single possible reason is already ticked.
-    setCodes(options.length === 1 ? options : []);
     setProblem(null);
     setOpen(next);
   };
@@ -86,28 +112,35 @@ export function OverridesSection({
       });
       close();
     },
-    onError: (error) => setProblem(problemOf(error)),
+    onError: (error, v) => {
+      // 409: someone else changed it, or it ended on its own. Say so and show the page as it is now.
+      if (isServiceError(error) && error.code === "CONFLICT") {
+        const code = apiCode(error);
+        toast.error(
+          code === "ELIGIBILITY_OVERRIDE_EXPIRED"
+            ? t("refused.expired")
+            : code === "ELIGIBILITY_OVERRIDE_ALREADY_REVOKED"
+              ? t("refused.revoked")
+              : v.kind === "REVOKE"
+                ? t("refused.changed")
+                : t(`refused.exists.${v.kind}`),
+        );
+        void client.invalidateQueries({ queryKey: eligibilityKey });
+        close();
+        return;
+      }
+      setProblem(
+        isServiceError(error) && error.code === "FORBIDDEN"
+          ? t("superOnly")
+          : problemOf(error).message,
+      );
+    },
   });
-  const confirm = ({ reason, note }: ReasonValues) => {
-    if (!open) return;
-    setProblem(null);
-    if (open.kind === "REVOKE") return mutation.mutate({ ...open, reason });
-    const text = { reason, ...(note && { note }) };
-    mutation.mutate(
-      open.kind === "BLOCK"
-        ? { kind: "BLOCK", ...text }
-        : { kind: "EXEMPTION", ...text, reasonCodes: codes },
-    );
-  };
-  const shared = {
-    open: true,
-    needsReason: true,
-    reasonHint: t("reasonHint"),
-    noteText: { label: tRecheck("note"), hint: tRecheck("noteHint") },
+  const dialog = {
+    name,
     pending: mutation.isPending,
     problem,
-    onConfirm: confirm,
-    onClose: close,
+    onClose: () => !mutation.isPending && close(),
   };
 
   return (
@@ -116,7 +149,9 @@ export function OverridesSection({
         <OverrideList
           items={data.overrides}
           action={(o) =>
-            canRevoke(o) && (
+            allowed &&
+            isActive(o) &&
+            !!o.id && (
               <Button
                 size="sm"
                 variant="outline"
@@ -128,15 +163,15 @@ export function OverridesSection({
             )
           }
         />
-        {((canBlock && !blocked) || (canExempt && options.length > 0)) && (
+        {(canBlock || canExempt) && (
           <div className="flex flex-wrap gap-2">
-            {canBlock && !blocked && (
+            {canBlock && (
               <Button size="sm" variant="warning" onClick={() => start({ kind: "BLOCK" })}>
                 <Ban aria-hidden />
                 {t("block")}
               </Button>
             )}
-            {canExempt && options.length > 0 && (
+            {canExempt && (
               <Button size="sm" variant="outline" onClick={() => start({ kind: "EXEMPTION" })}>
                 <ShieldOff aria-hidden />
                 {t("exempt")}
@@ -144,66 +179,283 @@ export function OverridesSection({
             )}
           </div>
         )}
-        {canExempt && !data.eligible && !blocked && options.length === 0 && (
-          <p className="text-xs text-muted-foreground">{t("noExemption")}</p>
-        )}
+        {allowed &&
+          !data.eligible &&
+          !has("BLOCK") &&
+          !has("EXEMPTION") &&
+          options.length === 0 && (
+            <p className="text-xs text-muted-foreground">{t("noExemption")}</p>
+          )}
+        {!allowed && <p className="text-xs text-muted-foreground">{t("superOnly")}</p>}
       </div>
 
-      {open?.kind === "BLOCK" && (
-        <ReasonDialog
-          {...shared}
-          title={t("blockTitle", { name })}
-          description={t("blockBody")}
-          confirmLabel={t("block")}
-          tone="warning"
-          withNote
+      {(open?.kind === "BLOCK" || open?.kind === "EXEMPTION") && (
+        <AddDialog
+          {...dialog}
+          kind={open.kind}
+          options={options}
+          onConfirm={(input) => {
+            setProblem(null);
+            mutation.mutate(input);
+          }}
         />
       )}
-      {open?.kind === "EXEMPTION" && (
-        <ReasonDialog
-          {...shared}
-          title={t("exemptTitle", { name })}
-          description={t("exemptBody")}
-          confirmLabel={t("exempt")}
-          withNote
-          ready={codes.length > 0}
-        >
-          <fieldset className="flex flex-col gap-2.5" disabled={mutation.isPending}>
+      {open?.kind === "REVOKE" && (
+        <RevokeDialog
+          {...dialog}
+          override={open.override}
+          onConfirm={(reason) => {
+            setProblem(null);
+            mutation.mutate({ kind: "REVOKE", override: open.override, reason });
+          }}
+        />
+      )}
+    </DetailSection>
+  );
+}
+
+type DialogProps = {
+  name: string;
+  pending: boolean;
+  problem: string | null;
+  onClose: () => void;
+};
+
+/** A text field with its hint, or what is wrong once something is typed. */
+function TextField({
+  id,
+  label,
+  value,
+  onChange,
+  max,
+  hint,
+  error,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  max: number;
+  hint: string;
+  error: string | null;
+  disabled: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Textarea
+        id={id}
+        rows={2}
+        maxLength={max}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        aria-invalid={!!error || undefined}
+      />
+      <p className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>
+        {error ?? hint}
+      </p>
+    </div>
+  );
+}
+
+/** Block or exception: the reason, an optional note, an optional start and end. */
+function AddDialog({
+  kind,
+  options,
+  name,
+  pending,
+  problem,
+  onClose,
+  onConfirm,
+}: DialogProps & {
+  kind: "BLOCK" | "EXEMPTION";
+  options: ExemptionCode[];
+  onConfirm: (input: OverrideInput) => void;
+}) {
+  const t = useTranslations("eligibility.detail.overrides");
+  const tAll = useTranslations();
+  const label = useReasonLabel();
+  const id = useId();
+  // A single possible reason is already ticked.
+  const [codes, setCodes] = useState<ExemptionCode[]>(options.length === 1 ? options : []);
+  const [reason, setReason] = useState("");
+  const [note, setNote] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [now] = useState(() => Date.now());
+
+  const reasonError = reason ? overrideReasonProblem(reason) : null;
+  const noteError = overrideNoteProblem(note);
+  const when = { startsAt: startsAt || undefined, expiresAt: expiresAt || undefined };
+  const whenError = overrideWhenProblem(when);
+  const ready =
+    !overrideReasonProblem(reason) &&
+    !noteError &&
+    !whenError &&
+    (kind === "BLOCK" || codes.length > 0);
+
+  return (
+    <AlertDialog open onOpenChange={(next) => !next && onClose()}>
+      <AlertDialogContent className="max-h-[90dvh] overflow-y-auto data-[size=default]:sm:max-w-xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {t(kind === "BLOCK" ? "blockTitle" : "exemptTitle", { name })}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {t(kind === "BLOCK" ? "blockBody" : "exemptBody")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        {kind === "EXEMPTION" && (
+          <fieldset className="flex flex-col gap-2.5" disabled={pending}>
             <legend className="mb-2 text-sm font-medium">{t("choose")}</legend>
             {options.map((code) => (
               <div key={code} className="flex items-start gap-2">
                 <Checkbox
-                  id={`${fieldId}-${code}`}
+                  id={`${id}-${code}`}
                   className="mt-0.5"
                   checked={codes.includes(code)}
                   onCheckedChange={(on) =>
-                    setCodes((now) =>
-                      on === true ? [...now, code] : now.filter((c) => c !== code),
+                    setCodes((list) =>
+                      on === true ? [...list, code] : list.filter((c) => c !== code),
                     )
                   }
                 />
-                <Label htmlFor={`${fieldId}-${code}`} className="leading-5 font-normal">
+                <Label htmlFor={`${id}-${code}`} className="leading-5 font-normal">
                   {label({ code, message: "" })}
                 </Label>
               </div>
             ))}
           </fieldset>
-        </ReasonDialog>
-      )}
-      {open?.kind === "REVOKE" && (
-        <ReasonDialog
-          {...shared}
-          title={t(open.override.kind === "EXEMPTION" ? "revokeExemptTitle" : "revokeBlockTitle", {
-            name,
-          })}
-          description={t(
-            open.override.kind === "EXEMPTION" ? "revokeExemptBody" : "revokeBlockBody",
-          )}
-          confirmLabel={t("revoke")}
-          tone={open.override.kind === "EXEMPTION" ? "destructive" : "default"}
+        )}
+
+        <TextField
+          id={`${id}-reason`}
+          label={t("form.reason")}
+          value={reason}
+          onChange={setReason}
+          max={OVERRIDE_REASON_MAX}
+          hint={t("reasonHint")}
+          error={reasonError ? t(`form.reason_${reasonError}`) : null}
+          disabled={pending}
         />
-      )}
-    </DetailSection>
+        <TextField
+          id={`${id}-note`}
+          label={t("form.note")}
+          value={note}
+          onChange={setNote}
+          max={OVERRIDE_NOTE_MAX}
+          hint={t("form.noteHint")}
+          error={noteError ? t(`form.note_${noteError}`) : null}
+          disabled={pending}
+        />
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-start`}>{t("form.startsAt")}</Label>
+            <Input
+              id={`${id}-start`}
+              type="datetime-local"
+              value={startsAt}
+              onChange={(e) => setStartsAt(e.target.value)}
+              disabled={pending}
+            />
+            <p className="text-xs text-muted-foreground">{t("form.startsHint")}</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-end`}>{t("form.expiresAt")}</Label>
+            <Input
+              id={`${id}-end`}
+              type="datetime-local"
+              min={startsAt || localInput(now)}
+              value={expiresAt}
+              onChange={(e) => setExpiresAt(e.target.value)}
+              disabled={pending}
+              aria-invalid={!!whenError || undefined}
+            />
+            <p className={cn("text-xs", whenError ? "text-destructive" : "text-muted-foreground")}>
+              {whenError === "order"
+                ? t(startsAt ? "form.endBeforeStart" : "form.endPast")
+                : whenError
+                  ? t("form.badDate")
+                  : t(kind === "BLOCK" ? "form.endsHintBlock" : "form.endsHint")}
+            </p>
+          </div>
+        </div>
+
+        {problem && <InlineAlert tone="danger">{problem}</InlineAlert>}
+
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>{tAll("common.cancel")}</AlertDialogCancel>
+          <Button
+            variant={kind === "BLOCK" ? "warning" : "default"}
+            disabled={pending || !ready}
+            onClick={() =>
+              onConfirm(
+                kind === "BLOCK"
+                  ? { kind, reason, note, ...when }
+                  : { kind, reason, note, reasonCodes: codes, ...when },
+              )
+            }
+          >
+            {pending ? tAll("dialogs.working") : t(kind === "BLOCK" ? "block" : "exempt")}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function RevokeDialog({
+  override,
+  name,
+  pending,
+  problem,
+  onClose,
+  onConfirm,
+}: DialogProps & { override: EligibilityOverride; onConfirm: (reason: string) => void }) {
+  const t = useTranslations("eligibility.detail.overrides");
+  const tAll = useTranslations();
+  const id = useId();
+  const [reason, setReason] = useState("");
+  const exemption = override.kind === "EXEMPTION";
+  const error = reason ? overrideReasonProblem(reason) : null;
+  return (
+    <AlertDialog open onOpenChange={(next) => !next && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {t(exemption ? "revokeExemptTitle" : "revokeBlockTitle", { name })}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {t(exemption ? "revokeExemptBody" : "revokeBlockBody")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <TextField
+          id={`${id}-reason`}
+          label={t("form.reason")}
+          value={reason}
+          onChange={setReason}
+          max={OVERRIDE_REASON_MAX}
+          hint={t("reasonHint")}
+          error={error ? t(`form.reason_${error}`) : null}
+          disabled={pending}
+        />
+        {problem && <InlineAlert tone="danger">{problem}</InlineAlert>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>{tAll("common.cancel")}</AlertDialogCancel>
+          <Button
+            variant={exemption ? "destructive" : "default"}
+            disabled={pending || !!overrideReasonProblem(reason)}
+            onClick={() => onConfirm(reason)}
+          >
+            {pending ? tAll("dialogs.working") : t("revoke")}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -224,9 +476,14 @@ function OverrideList({
   const kind = (o: EligibilityOverride) =>
     o.kind === "BLOCK" || o.kind === "EXEMPTION" ? t(`kind.${o.kind}`) : humanizeCode(o.kind);
   const status = (o: EligibilityOverride) =>
-    o.status === "ACTIVE" || o.status === "REVOKED" || o.status === "EXPIRED"
-      ? t(`status.${o.status}`)
-      : humanizeCode(o.status);
+    isLater(o)
+      ? t("status.LATER")
+      : o.status === "ACTIVE" || o.status === "REVOKED" || o.status === "EXPIRED"
+        ? t(`status.${o.status}`)
+        : humanizeCode(o.status);
+  // A start more than a minute after it was added was chosen, so it is worth showing.
+  const chosenStart = (o: EligibilityOverride) =>
+    !!o.startsAt && (!o.createdAt || Date.parse(o.startsAt) - Date.parse(o.createdAt) > 60_000);
   const sorted = [...items].sort((a, b) => Number(isActive(b)) - Number(isActive(a)));
   return (
     <ul className="flex flex-col gap-3">
@@ -250,6 +507,9 @@ function OverrideList({
                       value: o.reasonCodes.map((code) => label({ code, message: "" })).join(", "),
                     },
                   ]
+                : []),
+              ...(chosenStart(o)
+                ? [{ label: t("starts"), value: format.dateTime(o.startsAt ?? "") }]
                 : []),
               ...(o.expiresAt ? [{ label: t("until"), value: format.dateTime(o.expiresAt) }] : []),
               ...(o.note ? [{ label: t("note"), value: o.note }] : []),

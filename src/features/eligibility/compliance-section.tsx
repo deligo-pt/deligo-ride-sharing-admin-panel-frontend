@@ -114,7 +114,7 @@ export function ComplianceSection({
     <DetailSection title={t("title")} icon={ShieldCheck}>
       <div className="flex flex-col gap-4">
         <KeyValueGrid
-          columns={3}
+          columns={2}
           items={[
             {
               label: t("criminalRecord"),
@@ -123,6 +123,12 @@ export function ComplianceSection({
               ) : (
                 tDetail("notRecorded")
               ),
+            },
+            {
+              label: t("criminalRecordChecked"),
+              value: c.criminalRecordCheckedAt
+                ? format.dateTime(c.criminalRecordCheckedAt)
+                : tDetail("notRecorded"),
             },
             { label: t("criminalRecordUntil"), value: date(c.criminalRecordValidUntil) },
             { label: t("imt"), value: date(c.imtRegistrationExpiresAt) },

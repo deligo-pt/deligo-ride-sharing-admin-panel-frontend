@@ -10,7 +10,11 @@ import {
   eligibilityAuditOf,
   eligibilityDetailOf,
   eligibilityHistoryOf,
+  eligibilityQueryOf,
   isAuditAction,
+  isHistoryTrigger,
+  overrideReasonProblem,
+  recheckNoteProblem,
   overrideBody,
   type ComplianceInput,
   type DriverEligibility,
@@ -21,10 +25,10 @@ import {
   type EligibilityPage,
   type OverrideInput,
 } from "../eligibility-types";
-import { NOTE_MAX, reasonProblem, type Paged } from "../review-types";
+import { NOTE_MAX, type Paged } from "../review-types";
 
 /**
- * `GET /admin/driver-eligibility?eligible=&search=&page=&limit=` (≤ 100).
+ * `GET /admin/driver-eligibility?status=&reasonCode=&scope=&kycStatus=&isAvailable=&qualified=&operatorId=&eligible=&search=&page=&limit=` (≤ 100).
  * Postman "06 - Admin Panel > Part 9 - Admin Driver Eligibility Management >
  * Admin - list Driver eligibility" / "Admin - filter ineligible Drivers".
  */
@@ -33,8 +37,7 @@ export async function listDriverEligibilityAction(
 ): Promise<ActionResult<EligibilityPage>> {
   try {
     const q = queryOf({
-      eligible: typeof filter.eligible === "boolean" ? filter.eligible : undefined,
-      search: filter.search?.trim().slice(0, 100) || undefined,
+      ...eligibilityQueryOf(filter ?? {}),
       ...pageOf(filter.page, filter.limit, 20),
     });
     return {
@@ -61,13 +64,17 @@ export async function getDriverEligibilityAction(
   }
 }
 
-/** `GET …/:id/history` ("Admin - read eligibility history"): a row each time the verdict changed. */
+/** `GET …/:id/history?trigger=` ("Admin - read eligibility history"): a row each time the verdict changed. */
 export async function listEligibilityHistoryAction(
   driverProfileId: string,
-  args: PageArgs = {},
+  args: PageArgs & { trigger?: string } = {},
 ): Promise<ActionResult<Paged<EligibilityHistoryEntry>>> {
   try {
-    const path = `${base(driverProfileId)}/history${queryOf(pageOf(args.page, args.limit, 10))}`;
+    const query = queryOf({
+      trigger: isHistoryTrigger(args.trigger) ? args.trigger : undefined,
+      ...pageOf(args.page, args.limit, 10),
+    });
+    const path = `${base(driverProfileId)}/history${query}`;
     return { ok: true, data: await adminFetchPage(path, "history", eligibilityHistoryOf) };
   } catch (error) {
     return actionError(error);
@@ -104,8 +111,8 @@ export async function recheckEligibilityAction(
 ): Promise<ActionResult<DriverEligibility>> {
   try {
     const text = typeof note === "string" ? note.trim() : "";
-    if (text.length > NOTE_MAX)
-      throw new ServiceError("VALIDATION", "Note must be up to 500 characters", "note");
+    if (recheckNoteProblem(text))
+      throw new ServiceError("VALIDATION", "Note must be 3 to 2000 characters", "note");
     const data = await adminFetch(`${base(driverProfileId)}/recheck`, {
       method: "POST",
       body: text ? { note: text } : {},
@@ -169,8 +176,8 @@ export async function revokeOverrideAction(
 ): Promise<ActionResult<DriverEligibility>> {
   try {
     const text = typeof reason === "string" ? reason.trim() : "";
-    if (reasonProblem(text))
-      throw new ServiceError("VALIDATION", "Reason must be 5–500 characters", "reason");
+    if (overrideReasonProblem(text))
+      throw new ServiceError("VALIDATION", "Reason must be 3–1000 characters", "reason");
     const data = await adminFetch(`${base(driverProfileId)}/overrides/${seg(overrideId)}/revoke`, {
       method: "PATCH",
       body: { reason: text },

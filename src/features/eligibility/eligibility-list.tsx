@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CircleCheck, Clock, ListX, UserRound } from "lucide-react";
+import { CircleCheck, Clock, ListX, UserRound, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { parseAsString, useQueryState } from "nuqs";
 import { Pagination } from "@/components/data/pagination";
 import { EmptyState, ErrorState } from "@/components/feedback/states";
 import { ListCard, ListToolbar, TableRowsSkeleton } from "@/components/page/list-parts";
 import { PageBanner } from "@/components/page/page-banner";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -29,16 +31,64 @@ import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
 import { useSettled } from "@/lib/use-settled";
 import { cn } from "@/lib/utils";
-import { listDriverEligibility, type DriverEligibility } from "@/services/eligibility";
-import { Reasons, VerdictBadge } from "./eligibility-parts";
+import { uuidOr } from "@/services/assignments";
+import {
+  CANONICAL_REASONS,
+  ELIGIBILITY_STATUSES,
+  FILTER_SCOPES,
+  isEligibilityStatus,
+  isFilterScope,
+  isKycStatus,
+  KYC_STATUSES,
+  listDriverEligibility,
+  type DriverEligibility,
+} from "@/services/eligibility";
+import { Reasons, useReasonLabel, VerdictBadge } from "./eligibility-parts";
 import { eligibilityHref, eligibilityKey } from "./queries";
 
 const ALL = "ALL";
 const SIZES = [20, 50, 100] as const;
 
+const yesNo = (v: string) => (v === "true" ? true : v === "false" ? false : undefined);
+
+/** One filter box: "Label: value", "All" first. */
+function FilterSelect({
+  label,
+  all,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  all: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger className="w-full min-w-0 justify-start bg-card" aria-label={label}>
+        <span className="shrink-0 text-muted-foreground">{label}:</span>
+        <span className="min-w-0 flex-1 truncate text-left">
+          <SelectValue />
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL}>{all}</SelectItem>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 /**
- * Who can take rides now (module 4 plan MA3). Search, filter and pages run at
- * the API. Rows open the driver's eligibility page (MA4).
+ * Who can take rides now (module 4 plan MA3, module 8 plan EA1). Search,
+ * filters and pages run at the API; every filter is in the URL. `?operatorId=`
+ * (from a fleet's page) shows one fleet. Rows open the driver's page (MA4).
  */
 export function EligibilityList() {
   const t = useTranslations("eligibility");
@@ -48,12 +98,43 @@ export function EligibilityList() {
   const search = useSettled(typed.trim());
   const [page, setPage] = useState(1);
   const [size, setSize] = useState<number>(SIZES[0]);
-  const [verdict, setVerdict] = useUrlFilter("eligible", ALL, () => setPage(1));
-  const eligible = verdict === "true" ? true : verdict === "false" ? false : undefined;
+  const tStatus = useTranslations("eligibility.verdict");
+  const tKyc = useTranslations("status.driverVerification");
+  const reasonLabel = useReasonLabel();
+  const reset = () => setPage(1);
+  const [statusPick, setStatus] = useUrlFilter("status", ALL, reset);
+  const [reasonPick, setReason] = useUrlFilter("reason", ALL, reset);
+  const [areaPick, setArea] = useUrlFilter("area", ALL, reset);
+  const [kycPick, setKyc] = useUrlFilter("kyc", ALL, reset);
+  const [onlinePick, setOnline] = useUrlFilter("online", ALL, reset);
+  const [qualifiedPick, setQualified] = useUrlFilter("qualified", ALL, reset);
+  const [fleetPick, setFleet] = useQueryState(
+    "operatorId",
+    parseAsString.withOptions({ history: "replace", scroll: false }),
+  );
+  // A hand-typed URL can hold anything: only values the API takes are used.
+  const filter = {
+    search,
+    status: isEligibilityStatus(statusPick) ? statusPick : undefined,
+    reasonCode: (CANONICAL_REASONS as readonly string[]).includes(reasonPick)
+      ? reasonPick
+      : undefined,
+    scope: isFilterScope(areaPick) ? areaPick : undefined,
+    kycStatus: isKycStatus(kycPick) ? kycPick : undefined,
+    online: yesNo(onlinePick),
+    qualified: yesNo(qualifiedPick),
+    operatorId: uuidOr(fleetPick ?? ""),
+    page,
+    limit: size,
+  };
+  const reasonOptions = CANONICAL_REASONS.map((code) => ({
+    value: code,
+    label: reasonLabel({ code, message: "" }),
+  })).sort((a, b) => a.label.localeCompare(b.label));
 
   const query = useQuery({
-    queryKey: [...eligibilityKey, "list", { search, eligible, page, size }],
-    queryFn: () => listDriverEligibility({ search, eligible, page, limit: size }),
+    queryKey: [...eligibilityKey, "list", filter],
+    queryFn: () => listDriverEligibility(filter),
     placeholderData: keepPreviousData,
   });
   const data = query.data;
@@ -66,12 +147,20 @@ export function EligibilityList() {
   const account = (r: DriverEligibility) =>
     accounts.data?.find((u) => u.driver?.profileId === r.driverProfileId);
 
-  const filtering = !!typed || eligible !== undefined;
-  const clear = () => {
-    setTyped("");
-    setVerdict(ALL);
+  const filtering =
+    !!typed ||
+    [statusPick, reasonPick, areaPick, kycPick, onlinePick, qualifiedPick].some((v) => v !== ALL) ||
+    !!filter.operatorId;
+  const showAllFleets = () => {
+    void setFleet(null);
     setPage(1);
   };
+  const clear = () => {
+    setTyped("");
+    for (const set of [setStatus, setReason, setArea, setKyc, setOnline, setQualified]) set(ALL);
+    showAllFleets();
+  };
+  const fleetName = rows.find((r) => r.fleet.id === filter.operatorId)?.fleet.name;
 
   const Driver = ({ r }: { r: DriverEligibility }) => {
     const a = account(r);
@@ -112,20 +201,67 @@ export function EligibilityList() {
         refreshing={query.isFetching}
         hasFilters={filtering}
         onClear={clear}
-        filters={
-          <Select value={eligible === undefined ? ALL : verdict} onValueChange={setVerdict}>
-            <SelectTrigger className="w-full sm:w-52" aria-label={t("filter.label")}>
-              <span className="text-muted-foreground">{t("filter.label")}:</span>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{t("filter.all")}</SelectItem>
-              <SelectItem value="true">{t("verdict.yes")}</SelectItem>
-              <SelectItem value="false">{t("verdict.no")}</SelectItem>
-            </SelectContent>
-          </Select>
-        }
       />
+      {/* Six filters: their own row, an even grid that wraps by screen size. */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+        <FilterSelect
+          label={t("filters.status")}
+          all={t("filters.all")}
+          value={filter.status ?? ALL}
+          onChange={setStatus}
+          options={ELIGIBILITY_STATUSES.map((v) => ({ value: v, label: tStatus(v) }))}
+        />
+        <FilterSelect
+          label={t("filters.reason")}
+          all={t("filters.all")}
+          value={filter.reasonCode ?? ALL}
+          onChange={setReason}
+          options={reasonOptions}
+        />
+        <FilterSelect
+          label={t("filters.area")}
+          all={t("filters.all")}
+          value={filter.scope ?? ALL}
+          onChange={setArea}
+          options={FILTER_SCOPES.map((v) => ({ value: v, label: t(`scope.${v}`) }))}
+        />
+        <FilterSelect
+          label={t("filters.kyc")}
+          all={t("filters.all")}
+          value={filter.kycStatus ?? ALL}
+          onChange={setKyc}
+          options={KYC_STATUSES.map((v) => ({ value: v, label: tKyc(v) }))}
+        />
+        <FilterSelect
+          label={t("filters.online")}
+          all={t("filters.all")}
+          value={filter.online === undefined ? ALL : String(filter.online)}
+          onChange={setOnline}
+          options={[
+            { value: "true", label: t("filters.onlineYes") },
+            { value: "false", label: t("filters.onlineNo") },
+          ]}
+        />
+        <FilterSelect
+          label={t("filters.qualified")}
+          all={t("filters.all")}
+          value={filter.qualified === undefined ? ALL : String(filter.qualified)}
+          onChange={setQualified}
+          options={[
+            { value: "true", label: t("filters.yes") },
+            { value: "false", label: t("filters.no") },
+          ]}
+        />
+      </div>
+      {filter.operatorId && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{fleetName ? t("onlyFleetNamed", { name: fleetName }) : t("onlyFleet")}</span>
+          <Button variant="outline" size="sm" onClick={showAllFleets}>
+            <X aria-hidden />
+            {t("showAll")}
+          </Button>
+        </div>
+      )}
       <ListCard
         caption={data ? t("count", { total: data.total }) : undefined}
         footer={

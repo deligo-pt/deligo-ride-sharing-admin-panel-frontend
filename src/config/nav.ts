@@ -14,6 +14,7 @@ import {
   IdCard,
   LayoutDashboard,
   LifeBuoy,
+  Link2,
   MapPinned,
   Megaphone,
   Percent,
@@ -92,6 +93,7 @@ export type NavKey =
   | "vehiclesPending"
   | "vehiclesExpired"
   | "vehiclesSuspended"
+  | "vehicleAssignments"
   | "ridesScheduled"
   | "ridesOngoing"
   | "ridesCompleted"
@@ -105,7 +107,8 @@ export type PageKey =
   | "driverAssociations"
   | "fleetRequests"
   | "fleetLicences"
-  | "fleetTeam";
+  | "fleetTeam"
+  | "vehicleAssignments";
 
 /** Deligo Food's menu groups, in food's order (design_plan.md D.1). */
 export type NavGroupKey =
@@ -346,6 +349,16 @@ export const NAV: NavGroup[] = [
       status(vehicles, "vehiclesPending", { status: "PENDING_REVIEW" }, ["approval", "aprovação"]),
       status(vehicles, "vehiclesExpired", { status: "EXPIRED" }, ["expirados", "seguro"]),
       status(vehicles, "vehiclesSuspended", { status: "SUSPENDED" }, ["blocked", "bloqueados"]),
+      {
+        key: "vehicleAssignments",
+        live: true,
+        module: "vehicles",
+        href: "/vehicles/assignments",
+        apiOnly: true,
+        icon: Link2,
+        phase: "AA1",
+        keywords: ["assignment", "atribuição", "driver", "motorista", "pair", "par"],
+      },
     ],
   },
   {

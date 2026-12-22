@@ -22,6 +22,7 @@ import { DetailSkeleton, EmptyState, ErrorState, NoAccess } from "@/components/f
 import { usePermission } from "@/components/session/permissions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OpenAssignmentLink } from "@/features/assignments/open-assignment-link";
 import { Link } from "@/i18n/navigation";
 import { vehicleDateState } from "@/lib/api/review-types";
 import { inReview, statusActionsFor } from "@/lib/api/vehicle-review";
@@ -267,11 +268,20 @@ function PeopleSection({ v }: { v: VehicleDetail }) {
             value: !v.driver ? (
               t("noDriver")
             ) : v.driver.userId ? (
-              <Link href={`/drivers/${encodeURIComponent(v.driver.userId)}`} className={linkClass}>
-                {v.driver.name}
-              </Link>
+              <span className="flex flex-col items-start gap-0.5">
+                <Link
+                  href={`/drivers/${encodeURIComponent(v.driver.userId)}`}
+                  className={linkClass}
+                >
+                  {v.driver.name}
+                </Link>
+                <OpenAssignmentLink vehicleId={v.id} />
+              </span>
             ) : (
-              v.driver.name
+              <span className="flex flex-col items-start gap-0.5">
+                {v.driver.name}
+                <OpenAssignmentLink vehicleId={v.id} />
+              </span>
             ),
           },
           { label: t("addedBy"), value: v.createdBy },

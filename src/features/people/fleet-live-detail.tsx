@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Car, Handshake, UserRound } from "lucide-react";
+import { Building2, Car, CircleGauge, Handshake, Link2, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/badges/status-badge";
 import { KeyValueGrid } from "@/components/detail/detail-parts";
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
+import { assignmentsHref } from "@/features/assignments/queries";
+import { eligibilityListHref } from "@/features/eligibility/queries";
 import { associationsHref, associationsKey } from "@/features/associations/queries";
 import { operatorIdOfUser } from "@/services/associations";
 import { BlockControl } from "@/features/reviews/block-control";
@@ -80,6 +82,8 @@ export function FleetLiveDetail({ id }: { id: string }) {
         <>
           {isOperator && <AssociationsLink userId={user.id} />}
           {isOperator && <VehiclesLink userId={user.id} />}
+          {isOperator && <AssignmentsLink userId={user.id} />}
+          {isOperator && <EligibilityLink userId={user.id} />}
           {isOperator && (
             <BlockControl
               userId={user.id}
@@ -170,6 +174,44 @@ function AssociationsLink({ userId }: { userId: string }) {
       <Link href={operatorId ? associationsHref({ operatorId }) : "/drivers/associations"}>
         <Handshake aria-hidden />
         {t("associations")}
+      </Link>
+    </Button>
+  );
+}
+
+/** To this fleet's assignments. The fleet is found as for its drivers (same cache). */
+function AssignmentsLink({ userId }: { userId: string }) {
+  const t = useTranslations("people.fleetManager");
+  const operator = useQuery({
+    queryKey: [...associationsKey, "operator-of", userId],
+    queryFn: async () => ({ id: await operatorIdOfUser(userId) }),
+    staleTime: 60_000,
+  });
+  if (!operator.data?.id) return null;
+  return (
+    <Button asChild variant="outline">
+      <Link href={assignmentsHref({ operatorId: operator.data.id })}>
+        <Link2 aria-hidden />
+        {t("assignments")}
+      </Link>
+    </Button>
+  );
+}
+
+/** To this fleet's drivers on Driver Eligibility (module 8 plan EA1). Hidden while the fleet is unknown. */
+function EligibilityLink({ userId }: { userId: string }) {
+  const t = useTranslations("people.fleetManager");
+  const operator = useQuery({
+    queryKey: [...associationsKey, "operator-of", userId],
+    queryFn: async () => ({ id: await operatorIdOfUser(userId) }),
+    staleTime: 60_000,
+  });
+  if (!operator.data?.id) return null;
+  return (
+    <Button asChild variant="outline">
+      <Link href={eligibilityListHref(operator.data.id)}>
+        <CircleGauge aria-hidden />
+        {t("eligibility")}
       </Link>
     </Button>
   );

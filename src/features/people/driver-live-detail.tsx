@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   FileText,
   Handshake,
+  Link2,
   Star,
   UserRound,
 } from "lucide-react";
@@ -18,6 +19,8 @@ import { DetailSkeleton, EmptyState, ErrorState } from "@/components/feedback/st
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { assignmentsHref } from "@/features/assignments/queries";
+import { OpenAssignmentLink } from "@/features/assignments/open-assignment-link";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/lib/use-format";
 import { eligibilityHref } from "@/features/eligibility/queries";
@@ -123,6 +126,14 @@ export function DriverLiveDetail({ id }: { id: string }) {
               <Link href={associationsHref({ driverProfileId: d.profileId })}>
                 <Handshake aria-hidden />
                 {t("associations")}
+              </Link>
+            </Button>
+          )}
+          {d && (
+            <Button asChild variant="outline">
+              <Link href={assignmentsHref({ driverProfileId: d.profileId })}>
+                <Link2 aria-hidden />
+                {t("assignments")}
               </Link>
             </Button>
           )}
@@ -243,7 +254,11 @@ export function DriverLiveDetail({ id }: { id: string }) {
         </DetailSection>
       )}
       {d && (
-        <DetailSection title={t("vehicle.title")} icon={CarFront}>
+        <DetailSection
+          title={t("vehicle.title")}
+          icon={CarFront}
+          aside={<OpenAssignmentLink driverProfileId={d.profileId} />}
+        >
           {!d.vehicle ? (
             <p className="text-muted-foreground text-sm">{t("vehicle.none")}</p>
           ) : (

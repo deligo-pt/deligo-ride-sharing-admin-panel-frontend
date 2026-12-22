@@ -90,7 +90,8 @@
       "driverEligibility": "Elegibilidade de Motoristas",
       "driverAssociations": "Associações",
       "fleetTeam": "Membros da Equipa",
-      "vehiclesExpired": "Veículos Expirados"
+      "vehiclesExpired": "Veículos Expirados",
+      "vehicleAssignments": "Atribuições de Veículos"
     },
     "items": {
       "dashboard": "Painel",
@@ -118,7 +119,8 @@
       "fleetLicences": "Renovações de Licença IMT",
       "driverEligibility": "Elegibilidade de Motoristas",
       "driverAssociations": "Associações",
-      "fleetTeam": "Membros da Equipa"
+      "fleetTeam": "Membros da Equipa",
+      "vehicleAssignments": "Atribuições de Veículos"
     }
   },
   "shell": {
@@ -2356,7 +2358,8 @@
         "title": "Morada"
       },
       "eligibility": "Elegibilidade para viagens",
-      "associations": "Associações"
+      "associations": "Associações",
+      "assignments": "Atribuições"
     },
     "customers": {
       "title": "Clientes",
@@ -2449,7 +2452,9 @@
       },
       "fleetRole": "As contas de gestor de frota não podem ser bloqueadas aqui: o bloqueio da API é para motoristas e operadores TVDE.",
       "associations": "Associações",
-      "vehicles": "Veículos"
+      "vehicles": "Veículos",
+      "assignments": "Atribuições",
+      "eligibility": "Elegibilidade dos motoristas"
     },
     "vehicles": {
       "title": "Veículos",
@@ -2750,14 +2755,11 @@
     "count": "{total, plural, one {# motorista} other {# motoristas}}",
     "noReasons": "Nada impede este motorista.",
     "reasonsMissing": "O servidor não indicou o motivo.",
-    "filter": {
-      "label": "Mostrar",
-      "all": "Todos"
-    },
     "verdict": {
-      "yes": "Pode conduzir",
-      "no": "Não pode conduzir",
-      "blocked": "Bloqueado para viagens"
+      "ELIGIBLE": "Elegível",
+      "ELIGIBILITY_REVIEW": "Em revisão",
+      "NOT_ELIGIBLE": "Não elegível",
+      "TEMPORARILY_BLOCKED": "Bloqueado temporariamente"
     },
     "col": {
       "driver": "Motorista",
@@ -2794,7 +2796,17 @@
       "CMTVDE_CERTIFICATE_INVALID": "Certificado CMTVDE em falta ou inválido",
       "IMT_REGISTRATION_INVALID": "Registo IMT do motorista em falta, expirado ou por verificar",
       "CRIMINAL_RECORD_CHECK_REQUIRED": "É necessária a verificação do registo criminal",
-      "DRIVER_DOCUMENTS_MISSING": "Faltam documentos obrigatórios"
+      "DRIVER_DOCUMENTS_MISSING": "Faltam documentos obrigatórios",
+      "OPERATOR_NOT_APPROVED": "A frota não está aprovada",
+      "OPERATOR_LICENCE_EXPIRED": "A licença IMT da frota expirou",
+      "OPERATOR_SUSPENDED": "A frota está suspensa",
+      "CONTRACT_MISSING": "Sem contrato com a frota",
+      "CONTRACT_EXPIRED": "O contrato com a frota terminou",
+      "VEHICLE_NOT_APPROVED": "O veículo atribuído não está aprovado",
+      "VEHICLE_INSURANCE_EXPIRED": "O seguro do veículo expirou",
+      "VEHICLE_INSPECTION_EXPIRED": "A inspeção do veículo expirou",
+      "DRIVER_VEHICLE_ASSIGNMENT_INVALID": "A atribuição do veículo não pode ser usada agora",
+      "ELIGIBILITY_DATA_UNAVAILABLE": "Não foi possível verificar agora"
     },
     "detail": {
       "back": "Voltar à elegibilidade de motoristas",
@@ -2808,9 +2820,10 @@
       "notRecorded": "Não registado",
       "verdict": {
         "title": "Pode fazer viagens?",
-        "checked": "Verificado a {date}",
         "yes": "Este motorista pode fazer viagens agora.",
-        "no": "Este motorista não pode fazer viagens até isto estar resolvido."
+        "no": "Este motorista não pode fazer viagens até isto estar resolvido.",
+        "review": "Este motorista ainda não pode fazer viagens: os pontos abaixo precisam de revisão.",
+        "blocked": "Este motorista está temporariamente bloqueado para viagens."
       },
       "compliance": {
         "title": "Conformidade",
@@ -2841,7 +2854,8 @@
         "problem": {
           "untilMissing": "Escolha a data até à qual o registo é válido.",
           "untilPast": "Esta data já passou. Escolha uma posterior ou mude o estado para Expirado."
-        }
+        },
+        "criminalRecordChecked": "Registo criminal verificado em"
       },
       "overrides": {
         "title": "Decisões dos administradores",
@@ -2853,7 +2867,8 @@
         "status": {
           "ACTIVE": "Em vigor",
           "REVOKED": "Revogado",
-          "EXPIRED": "Expirado"
+          "EXPIRED": "Expirado",
+          "LATER": "Começa mais tarde"
         },
         "reason": "Motivo",
         "added": "Adicionado",
@@ -2865,12 +2880,12 @@
         "block": "Bloquear para viagens",
         "exempt": "Permitir uma exceção",
         "revoke": "Revogar",
-        "reasonHint": "5–500 caracteres. A frota do motorista também pode ler.",
+        "reasonHint": "De 3 a 1000 caracteres. A frota do motorista também pode ler isto.",
         "noExemption": "Nenhum dos motivos atuais permite uma exceção. Têm de ser resolvidos.",
         "blockTitle": "Bloquear {name} para viagens?",
-        "blockBody": "Deixa de receber viagens até revogar esta decisão. Não é o bloqueio da conta, que está na página do motorista.",
+        "blockBody": "Deixa de receber viagens até terminar ou até revogar esta decisão. Não é o bloqueio da conta, que está na página do motorista.",
         "exemptTitle": "Permitir uma exceção para {name}?",
-        "exemptBody": "Os motivos que escolher deixam de impedir o motorista, até revogar esta decisão. Os outros motivos continuam a contar.",
+        "exemptBody": "Os motivos que escolher deixam de impedir o motorista até terminar ou até revogar esta decisão. Os outros motivos continuam a contar.",
         "choose": "Ignorar estes motivos",
         "revokeBlockTitle": "Revogar o bloqueio de viagens de {name}?",
         "revokeBlockBody": "O motorista volta a receber viagens se nada mais o impedir.",
@@ -2880,12 +2895,43 @@
           "BLOCK": "Bloqueado para viagens",
           "EXEMPTION": "Exceção permitida",
           "REVOKE": "Revogado"
+        },
+        "superOnly": "Só um super administrador pode adicionar ou revogar bloqueios e exceções.",
+        "starts": "Começa",
+        "refused": {
+          "expired": "Isto já tinha terminado na data de fim. A página mostra agora o estado atual.",
+          "revoked": "Alguém já revogou isto. A página mostra agora o estado atual.",
+          "changed": "Isto acabou de ser alterado. A página mostra agora o estado atual.",
+          "exists": {
+            "BLOCK": "Este motorista já tem um bloqueio em vigor. A página mostra-o agora.",
+            "EXEMPTION": "Este motorista já tem uma exceção em vigor. Revogue-a primeiro para adicionar outra."
+          }
+        },
+        "form": {
+          "reason": "Motivo",
+          "reason_short": "Escreva pelo menos 3 caracteres.",
+          "reason_long": "Use no máximo 1000 caracteres.",
+          "note": "Nota interna (opcional)",
+          "noteHint": "Guardada no registo de atividade. De 3 a 2000 caracteres.",
+          "note_short": "Escreva pelo menos 3 caracteres, ou deixe vazio.",
+          "note_long": "Use no máximo 2000 caracteres.",
+          "startsAt": "Começa (opcional)",
+          "startsHint": "Vazio: começa agora.",
+          "expiresAt": "Termina (opcional)",
+          "endsHintBlock": "Vazio: dura até o revogar.",
+          "endsHint": "Vazio: dura até a revogar.",
+          "endPast": "Escolha um fim no futuro.",
+          "endBeforeStart": "O fim tem de ser depois do início.",
+          "badDate": "Esta data não é válida."
         }
       },
       "history": {
         "title": "Histórico",
         "empty": "Ainda sem alterações.",
-        "changed": "Elegibilidade alterada"
+        "changed": "Elegibilidade alterada",
+        "filter": "Causa",
+        "all": "Todas as causas",
+        "noMatch": "Sem alterações com esta causa."
       },
       "audit": {
         "title": "Registo de atividade",
@@ -2904,17 +2950,98 @@
           "ELIGIBILITY_RESTORED": "Pode voltar a receber viagens",
           "PRE_DISPATCH_REJECTED": "Recusado antes de uma viagem",
           "REDIS_INVALIDATED": "Resultado guardado limpo"
-        }
+        },
+        "tabAll": "Toda a atividade",
+        "tabDispatch": "Atividade de despacho",
+        "bySystem": "sistema",
+        "ride": "Viagem {id}",
+        "notOnline": "O motorista não fica disponível automaticamente: volta a ficar disponível na aplicação do motorista.",
+        "dispatchEmpty": "Ainda sem eventos de despacho.",
+        "dispatchBody": "Eventos automáticos quando a DeliGo impede ou permite viagens a este motorista."
       },
       "recheck": {
         "button": "Verificar agora",
         "title": "Verificar {name} novamente?",
         "body": "A DeliGo volta a verificar os documentos, o veículo e a frota. Nada mais muda.",
         "note": "Nota (opcional)",
-        "noteHint": "Fica no registo de atividade, que a frota do motorista também pode ler. Até 500 caracteres.",
+        "noteHint": "Guardada no registo de atividade, que a frota do motorista também pode ler. De 3 a 2000 caracteres.",
         "doneYes": "Verificado: {name} pode conduzir",
-        "doneNo": "Verificado: {name} não pode conduzir"
-      }
+        "doneNo": "Verificado: {name} não pode conduzir",
+        "noteShort": "Escreva pelo menos 3 caracteres, ou deixe vazio."
+      },
+      "facts": {
+        "now": "Pode fazer viagens agora",
+        "qualified": "Cumpre as regras",
+        "online": "Na aplicação",
+        "checked": "Verificado",
+        "yes": "Sim",
+        "no": "Não",
+        "online_on": "Ligado",
+        "online_off": "Desligado"
+      },
+      "applied": {
+        "block": "Bloqueio em vigor",
+        "exemption": "Exceção em vigor para: {codes}",
+        "reason": "Motivo: {reason}",
+        "until": "Termina a {date}",
+        "noEndBlock": "Sem data de fim: dura até um administrador o terminar.",
+        "noEnd": "Sem data de fim."
+      },
+      "otherArea": "Outros",
+      "warnings": "Não impede viagens"
+    },
+    "weight": {
+      "TEMPORARY": "Bloqueio temporário",
+      "BLOCKING": "Impede viagens",
+      "REVIEW": "Em revisão"
+    },
+    "scope": {
+      "ACCOUNT": "Conta",
+      "REGISTRATION": "Registo",
+      "QUALIFICATION": "Cartas e certificados",
+      "DOCUMENTS": "Documentos",
+      "OPERATOR": "Frota",
+      "CONTRACT": "Contrato",
+      "ASSOCIATION": "Ligação a uma frota",
+      "VEHICLE": "Veículo",
+      "ASSIGNMENT": "Atribuição de veículo",
+      "COMPLIANCE": "Conformidade"
+    },
+    "filters": {
+      "all": "Todos",
+      "status": "Estado",
+      "reason": "Motivo",
+      "area": "Área",
+      "kyc": "Verificação de identidade",
+      "online": "Na aplicação",
+      "onlineYes": "Ligado",
+      "onlineNo": "Desligado",
+      "qualified": "Cumpre as regras",
+      "yes": "Sim",
+      "no": "Não"
+    },
+    "onlyFleet": "A mostrar os motoristas de uma frota.",
+    "onlyFleetNamed": "A mostrar os motoristas de {name}.",
+    "showAll": "Mostrar todos",
+    "trigger": {
+      "ASSIGNMENT_CHANGE": "Atribuição de veículo alterada",
+      "VEHICLE_CHANGE": "Veículo alterado",
+      "ASSOCIATION_CHANGE": "Ligação à frota alterada",
+      "CONTRACT_CHANGE": "Contrato alterado",
+      "OPERATOR_CHANGE": "Frota alterada",
+      "DOCUMENT_REVIEW": "Documento revisto",
+      "KYC_REVIEW": "Verificação de identidade revista",
+      "REGISTRATION_CHANGE": "Registo alterado",
+      "USER_STATUS_CHANGE": "Estado da conta alterado",
+      "OVERRIDE_CHANGE": "Bloqueio ou exceção da DeliGo",
+      "EXPIRY_SWEEP": "Algo expirou",
+      "MANUAL_CHECK": "Nova verificação",
+      "AVAILABILITY_REQUEST": "Motorista tentou ficar disponível",
+      "DISPATCH_DISCOVERY": "Procura de motorista",
+      "SCHEDULED_DISPATCH": "Viagem agendada",
+      "DISPATCH_CHECK": "Verificação antes de uma viagem",
+      "RIDE_ACCEPTANCE": "Viagem aceite",
+      "RIDE_CLOSED": "Viagem terminada"
     }
   },
   "associations": {
@@ -3149,5 +3276,114 @@
         "done": "{name} está novamente ativo."
       }
     }
+  },
+  "assignments": {
+    "body": "Que motorista conduz que veículo, em todas as frotas. As frotas gerem as suas atribuições; aqui só pode consultar.",
+    "search": "Pesquisar motorista, matrícula, marca ou modelo",
+    "filter": "Estado",
+    "all": "Qualquer estado",
+    "count": "{total, plural, one {# atribuição} other {# atribuições}}",
+    "loadFailed": "Não foi possível carregar as atribuições.",
+    "noMatch": "Nenhuma atribuição corresponde a estes filtros.",
+    "empty": "Ainda sem atribuições",
+    "emptyBody": "Aparecem aqui quando uma frota dá um veículo a um dos seus motoristas.",
+    "showAll": "Mostrar todas",
+    "only": {
+      "fleet": "A mostrar as atribuições de uma frota.",
+      "driver": "A mostrar as atribuições de um motorista.",
+      "vehicle": "A mostrar as atribuições de um veículo."
+    },
+    "onlyFleetNamed": "A mostrar as atribuições de {name}.",
+    "onlyDriverNamed": "A mostrar as atribuições de {name}.",
+    "onlyVehicleNamed": "A mostrar as atribuições de {plate}.",
+    "more": "(+{n})",
+    "cantDrive": "Não pode fazer viagens",
+    "warning": "Requer atenção",
+    "col": {
+      "driver": "Motorista",
+      "vehicle": "Veículo",
+      "fleet": "Frota",
+      "status": "Estado",
+      "problem": "Problema",
+      "since": "Desde"
+    },
+    "status": {
+      "ACTIVE": "Ativa",
+      "SUSPENDED": "Suspensa",
+      "TERMINATED": "Terminada",
+      "REPLACED": "Substituída",
+      "PENDING": "Pendente"
+    },
+    "since": {
+      "assigned": "Atribuída",
+      "suspended": "Suspensa",
+      "ended": "Terminada"
+    },
+    "problem": {
+      "VEHICLE_NOT_APPROVED": "O veículo não está aprovado pela DeliGo.",
+      "VEHICLE_SUSPENDED": "O veículo está suspenso.",
+      "VEHICLE_INSURANCE_EXPIRED": "O seguro do veículo terminou.",
+      "VEHICLE_INSPECTION_EXPIRED": "A inspeção do veículo terminou.",
+      "DRIVER_DOCUMENT_EXPIRED": "Um dos documentos do motorista terminou.",
+      "DRIVER_IMT_REGISTRATION_EXPIRED": "O registo IMT do motorista terminou, ou a DeliGo ainda não verificou a data de fim.",
+      "DRIVER_GROUP_2_INVALID": "O certificado do Grupo 2 do motorista falta, não está verificado ou terminou.",
+      "DRIVER_CMTVDE_INVALID": "O certificado CMTVDE do motorista falta, não está verificado ou terminou.",
+      "CRIMINAL_RECORD_CHECK_REQUIRED": "O registo criminal do motorista falta, está pendente, foi recusado ou terminou.",
+      "OPERATOR_MISSING": "A atribuição não tem frota.",
+      "OPERATOR_ASSOCIATION_SUSPENDED": "A ligação do motorista à frota está suspensa.",
+      "OPERATOR_ASSOCIATION_TERMINATION_REQUESTED": "Foi pedido o fim da ligação do motorista à frota."
+    },
+    "detail": {
+      "back": "Voltar às atribuições",
+      "title": "Atribuição",
+      "notFound": "Atribuição não encontrada",
+      "notFoundBody": "Não existe, ou a ligação está errada.",
+      "readOnly": "A frota gere esta atribuição: o admin da DeliGo só pode consultar.",
+      "note": {
+        "SUSPENDED": "A frota suspendeu esta atribuição: o motorista não pode fazer viagens com este veículo. Ambos continuam reservados até a frota a reativar ou terminar.",
+        "TERMINATED": "Esta atribuição terminou. O motorista e o veículo estão livres para uma nova.",
+        "REPLACED": "Esta atribuição foi substituída por uma mais recente, com outro motorista ou veículo."
+      },
+      "reason": "Motivo",
+      "problems": "Este motorista não pode fazer viagens com este veículo neste momento:",
+      "warnings": "Requer atenção:",
+      "openVehicle": "Abrir o veículo",
+      "openEligibility": "Abrir a elegibilidade do motorista",
+      "openLink": "Abrir a ligação do motorista",
+      "pair": "Motorista e veículo",
+      "email": "E-mail",
+      "plate": "Matrícula",
+      "year": "Ano",
+      "licence": "Carta de condução",
+      "assignment": "Atribuição",
+      "assignedOn": "Atribuída em",
+      "assignedBy": "Atribuída por",
+      "suspendedOn": "Suspensa em",
+      "suspendedBy": "Suspensa por",
+      "endedOn": "Terminada em",
+      "endedBy": "Terminada por",
+      "notes": "Notas",
+      "previous": "Ver a atribuição que substituiu",
+      "next": "Ver a atribuição que a substituiu",
+      "history": "Histórico",
+      "noHistory": "Ainda sem histórico.",
+      "system": "pelo sistema",
+      "side": {
+        "fleet": "Frota",
+        "deligo": "DeliGo",
+        "system": "sistema"
+      },
+      "event": {
+        "CREATED": "Veículo atribuído",
+        "CREATED_CHANGE": "Atribuída, em substituição de uma anterior",
+        "REPLACED": "Substituída por uma mais recente",
+        "SUSPENDED": "Suspensa",
+        "REACTIVATED": "Reativada",
+        "TERMINATED": "Terminada"
+      }
+    },
+    "view": "Ver",
+    "viewOf": "Ver a atribuição de {name}",
+    "openAssignment": "Abrir a atribuição"
   }
 }

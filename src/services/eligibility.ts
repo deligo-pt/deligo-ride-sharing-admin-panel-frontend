@@ -16,14 +16,22 @@ export const listDriverEligibility = async (filter: EligibilityFilter) =>
 export const getDriverEligibility = async (driverProfileId: string) =>
   unwrap(await (await actions()).getDriverEligibilityAction(driverProfileId));
 
-export const listEligibilityHistory = async (driverProfileId: string, page: number) =>
-  unwrap(await (await actions()).listEligibilityHistoryAction(driverProfileId, { page }));
+export const listEligibilityHistory = async (
+  driverProfileId: string,
+  page: number,
+  trigger?: string,
+) =>
+  unwrap(await (await actions()).listEligibilityHistoryAction(driverProfileId, { page, trigger }));
 
 export const listEligibilityAudit = async (
   driverProfileId: string,
   page: number,
   action?: string,
-) => unwrap(await (await actions()).listEligibilityAuditAction(driverProfileId, { page, action }));
+  limit?: number,
+) =>
+  unwrap(
+    await (await actions()).listEligibilityAuditAction(driverProfileId, { page, action, limit }),
+  );
 
 export const recheckEligibility = async (driverProfileId: string, note?: string) =>
   unwrap(await (await actions()).recheckEligibilityAction(driverProfileId, note));

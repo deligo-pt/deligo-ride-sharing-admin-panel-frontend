@@ -90,7 +90,8 @@
       "driverEligibility": "Driver Eligibility",
       "driverAssociations": "Associations",
       "fleetTeam": "Team Members",
-      "vehiclesExpired": "Expired Vehicles"
+      "vehiclesExpired": "Expired Vehicles",
+      "vehicleAssignments": "Vehicle Assignments"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -118,7 +119,8 @@
       "fleetLicences": "IMT Licence Renewals",
       "driverEligibility": "Driver Eligibility",
       "driverAssociations": "Associations",
-      "fleetTeam": "Team Members"
+      "fleetTeam": "Team Members",
+      "vehicleAssignments": "Vehicle Assignments"
     }
   },
   "shell": {
@@ -2356,7 +2358,8 @@
         "title": "Address"
       },
       "eligibility": "Ride eligibility",
-      "associations": "Associations"
+      "associations": "Associations",
+      "assignments": "Assignments"
     },
     "customers": {
       "title": "Customers",
@@ -2449,7 +2452,9 @@
       },
       "fleetRole": "Fleet manager accounts can't be blocked from here: the API's block is for drivers and TVDE operators.",
       "associations": "Associations",
-      "vehicles": "Vehicles"
+      "vehicles": "Vehicles",
+      "assignments": "Assignments",
+      "eligibility": "Driver eligibility"
     },
     "vehicles": {
       "title": "Vehicles",
@@ -2750,14 +2755,11 @@
     "count": "{total, plural, one {# driver} other {# drivers}}",
     "noReasons": "Nothing is stopping this driver.",
     "reasonsMissing": "The server gave no reason.",
-    "filter": {
-      "label": "Show",
-      "all": "All"
-    },
     "verdict": {
-      "yes": "Can drive",
-      "no": "Can't drive",
-      "blocked": "Blocked from rides"
+      "ELIGIBLE": "Eligible",
+      "ELIGIBILITY_REVIEW": "Needs review",
+      "NOT_ELIGIBLE": "Not eligible",
+      "TEMPORARILY_BLOCKED": "Temporarily blocked"
     },
     "col": {
       "driver": "Driver",
@@ -2794,7 +2796,17 @@
       "CMTVDE_CERTIFICATE_INVALID": "CMTVDE certificate missing or not valid",
       "IMT_REGISTRATION_INVALID": "IMT driver registration missing, expired or not checked",
       "CRIMINAL_RECORD_CHECK_REQUIRED": "Criminal record check needed",
-      "DRIVER_DOCUMENTS_MISSING": "Required documents missing"
+      "DRIVER_DOCUMENTS_MISSING": "Required documents missing",
+      "OPERATOR_NOT_APPROVED": "The fleet isn't approved",
+      "OPERATOR_LICENCE_EXPIRED": "The fleet's IMT licence has expired",
+      "OPERATOR_SUSPENDED": "The fleet is suspended",
+      "CONTRACT_MISSING": "No contract with the fleet",
+      "CONTRACT_EXPIRED": "The contract with the fleet has ended",
+      "VEHICLE_NOT_APPROVED": "The assigned vehicle isn't approved",
+      "VEHICLE_INSURANCE_EXPIRED": "The vehicle's insurance has expired",
+      "VEHICLE_INSPECTION_EXPIRED": "The vehicle's inspection has expired",
+      "DRIVER_VEHICLE_ASSIGNMENT_INVALID": "The vehicle assignment can't be used now",
+      "ELIGIBILITY_DATA_UNAVAILABLE": "Couldn't be checked right now"
     },
     "detail": {
       "back": "Back to driver eligibility",
@@ -2808,9 +2820,10 @@
       "notRecorded": "Not recorded",
       "verdict": {
         "title": "Can they take rides?",
-        "checked": "Checked {date}",
         "yes": "This driver can take rides now.",
-        "no": "This driver can't take rides until these are solved."
+        "no": "This driver can't take rides until these are solved.",
+        "review": "This driver can't take rides yet: the points below need a review.",
+        "blocked": "This driver is temporarily blocked from rides."
       },
       "compliance": {
         "title": "Compliance",
@@ -2841,7 +2854,8 @@
         "problem": {
           "untilMissing": "Choose the date the record is valid until.",
           "untilPast": "This date has passed. Choose a later one, or set the status to Expired."
-        }
+        },
+        "criminalRecordChecked": "Criminal record checked"
       },
       "overrides": {
         "title": "Admin decisions",
@@ -2853,7 +2867,8 @@
         "status": {
           "ACTIVE": "In force",
           "REVOKED": "Revoked",
-          "EXPIRED": "Expired"
+          "EXPIRED": "Expired",
+          "LATER": "Starts later"
         },
         "reason": "Reason",
         "added": "Added",
@@ -2865,12 +2880,12 @@
         "block": "Block from rides",
         "exempt": "Allow an exception",
         "revoke": "Revoke",
-        "reasonHint": "5–500 characters. The driver's fleet can also read this.",
+        "reasonHint": "3–1000 characters. The driver's fleet can also read this.",
         "noExemption": "None of the current reasons can be given an exception. They have to be solved.",
         "blockTitle": "Block {name} from rides?",
-        "blockBody": "They stop getting rides until you revoke this. It is not the account Block, which is on the driver's page.",
+        "blockBody": "They stop getting rides until it ends or you revoke it. It is not the account Block, which is on the driver's page.",
         "exemptTitle": "Allow an exception for {name}?",
-        "exemptBody": "The reasons you choose no longer stop the driver, until you revoke this. Other reasons still count.",
+        "exemptBody": "The reasons you choose no longer stop the driver until it ends or you revoke it. Other reasons still count.",
         "choose": "Ignore these reasons",
         "revokeBlockTitle": "Revoke the ride block for {name}?",
         "revokeBlockBody": "The driver can get rides again if nothing else is stopping them.",
@@ -2880,12 +2895,43 @@
           "BLOCK": "Blocked from rides",
           "EXEMPTION": "Exception allowed",
           "REVOKE": "Revoked"
+        },
+        "superOnly": "Only a super admin can add or revoke blocks and exceptions.",
+        "starts": "Starts",
+        "refused": {
+          "expired": "This had already ended on its end date. The page now shows it as it is.",
+          "revoked": "Someone already revoked this. The page now shows it as it is.",
+          "changed": "This was changed just now. The page now shows it as it is.",
+          "exists": {
+            "BLOCK": "This driver already has a ride block in force. The page now shows it.",
+            "EXEMPTION": "This driver already has an exception in force. Revoke it first to add another."
+          }
+        },
+        "form": {
+          "reason": "Reason",
+          "reason_short": "Write at least 3 characters.",
+          "reason_long": "Keep it to 1000 characters.",
+          "note": "Internal note (optional)",
+          "noteHint": "Saved in the activity log. 3 to 2000 characters.",
+          "note_short": "Write at least 3 characters, or leave it empty.",
+          "note_long": "Keep it to 2000 characters.",
+          "startsAt": "Starts (optional)",
+          "startsHint": "Empty: starts now.",
+          "expiresAt": "Ends (optional)",
+          "endsHintBlock": "Empty: lasts until you revoke it.",
+          "endsHint": "Empty: lasts until you revoke it.",
+          "endPast": "Choose an end in the future.",
+          "endBeforeStart": "The end must be after the start.",
+          "badDate": "This date isn't valid."
         }
       },
       "history": {
         "title": "History",
         "empty": "No changes yet.",
-        "changed": "Eligibility changed"
+        "changed": "Eligibility changed",
+        "filter": "Cause",
+        "all": "All causes",
+        "noMatch": "No changes with this cause."
       },
       "audit": {
         "title": "Activity log",
@@ -2904,17 +2950,98 @@
           "ELIGIBILITY_RESTORED": "Can receive rides again",
           "PRE_DISPATCH_REJECTED": "Refused just before a ride",
           "REDIS_INVALIDATED": "Saved result cleared"
-        }
+        },
+        "tabAll": "All activity",
+        "tabDispatch": "Dispatch activity",
+        "bySystem": "the system",
+        "ride": "Ride {id}",
+        "notOnline": "The driver isn't put online automatically: they go online again in the driver app.",
+        "dispatchEmpty": "No dispatch events yet.",
+        "dispatchBody": "Automatic events when DeliGo stops or allows rides for this driver."
       },
       "recheck": {
         "button": "Recheck now",
         "title": "Recheck {name}?",
         "body": "DeliGo checks the documents, vehicle and fleet again. Nothing else changes.",
         "note": "Note (optional)",
-        "noteHint": "Saved in the activity log, which the driver's fleet can also read. Up to 500 characters.",
+        "noteHint": "Saved in the activity log, which the driver's fleet can also read. 3 to 2000 characters.",
         "doneYes": "Checked: {name} can drive",
-        "doneNo": "Checked: {name} can't drive"
-      }
+        "doneNo": "Checked: {name} can't drive",
+        "noteShort": "Write at least 3 characters, or leave it empty."
+      },
+      "facts": {
+        "now": "Can take rides now",
+        "qualified": "Meets the rules",
+        "online": "In the app",
+        "checked": "Checked",
+        "yes": "Yes",
+        "no": "No",
+        "online_on": "Online",
+        "online_off": "Offline"
+      },
+      "applied": {
+        "block": "Block in force",
+        "exemption": "Exception in force for: {codes}",
+        "reason": "Reason: {reason}",
+        "until": "Ends {date}",
+        "noEndBlock": "No end date: it lasts until an admin ends it.",
+        "noEnd": "No end date."
+      },
+      "otherArea": "Other",
+      "warnings": "Doesn't stop rides"
+    },
+    "weight": {
+      "TEMPORARY": "Temporary block",
+      "BLOCKING": "Stops rides",
+      "REVIEW": "Needs review"
+    },
+    "scope": {
+      "ACCOUNT": "Account",
+      "REGISTRATION": "Registration",
+      "QUALIFICATION": "Licences and certificates",
+      "DOCUMENTS": "Documents",
+      "OPERATOR": "Fleet",
+      "CONTRACT": "Contract",
+      "ASSOCIATION": "Link to a fleet",
+      "VEHICLE": "Vehicle",
+      "ASSIGNMENT": "Vehicle assignment",
+      "COMPLIANCE": "Compliance"
+    },
+    "filters": {
+      "all": "All",
+      "status": "Status",
+      "reason": "Reason",
+      "area": "Area",
+      "kyc": "Identity check",
+      "online": "In the app",
+      "onlineYes": "Online",
+      "onlineNo": "Offline",
+      "qualified": "Meets the rules",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "onlyFleet": "Showing one fleet's drivers.",
+    "onlyFleetNamed": "Showing the drivers of {name}.",
+    "showAll": "Show all",
+    "trigger": {
+      "ASSIGNMENT_CHANGE": "Vehicle assignment changed",
+      "VEHICLE_CHANGE": "Vehicle changed",
+      "ASSOCIATION_CHANGE": "Link to the fleet changed",
+      "CONTRACT_CHANGE": "Contract changed",
+      "OPERATOR_CHANGE": "Fleet changed",
+      "DOCUMENT_REVIEW": "Document reviewed",
+      "KYC_REVIEW": "Identity check reviewed",
+      "REGISTRATION_CHANGE": "Registration changed",
+      "USER_STATUS_CHANGE": "Account status changed",
+      "OVERRIDE_CHANGE": "DeliGo block or exception",
+      "EXPIRY_SWEEP": "Something expired",
+      "MANUAL_CHECK": "Recheck",
+      "AVAILABILITY_REQUEST": "Driver tried to go online",
+      "DISPATCH_DISCOVERY": "Search for a driver",
+      "SCHEDULED_DISPATCH": "Scheduled ride",
+      "DISPATCH_CHECK": "Check before a ride",
+      "RIDE_ACCEPTANCE": "Ride accepted",
+      "RIDE_CLOSED": "Ride ended"
     }
   },
   "associations": {
@@ -3149,5 +3276,114 @@
         "done": "{name} is active again."
       }
     }
+  },
+  "assignments": {
+    "body": "Which driver drives which vehicle, in every fleet. Fleets manage their own assignments; here you can only look.",
+    "search": "Search driver, plate, make or model",
+    "filter": "Status",
+    "all": "Any status",
+    "count": "{total, plural, one {# assignment} other {# assignments}}",
+    "loadFailed": "Couldn't load the assignments.",
+    "noMatch": "No assignment matches these filters.",
+    "empty": "No assignments yet",
+    "emptyBody": "They show here once a fleet gives one of its drivers a vehicle.",
+    "showAll": "Show all",
+    "only": {
+      "fleet": "Showing one fleet's assignments.",
+      "driver": "Showing one driver's assignments.",
+      "vehicle": "Showing one vehicle's assignments."
+    },
+    "onlyFleetNamed": "Showing the assignments of {name}.",
+    "onlyDriverNamed": "Showing the assignments of {name}.",
+    "onlyVehicleNamed": "Showing the assignments of {plate}.",
+    "more": "(+{n} more)",
+    "cantDrive": "Can't take rides",
+    "warning": "Needs attention",
+    "col": {
+      "driver": "Driver",
+      "vehicle": "Vehicle",
+      "fleet": "Fleet",
+      "status": "Status",
+      "problem": "Problem",
+      "since": "Since"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "TERMINATED": "Ended",
+      "REPLACED": "Replaced",
+      "PENDING": "Pending"
+    },
+    "since": {
+      "assigned": "Assigned",
+      "suspended": "Suspended",
+      "ended": "Ended"
+    },
+    "problem": {
+      "VEHICLE_NOT_APPROVED": "The vehicle isn't approved by DeliGo.",
+      "VEHICLE_SUSPENDED": "The vehicle is suspended.",
+      "VEHICLE_INSURANCE_EXPIRED": "The vehicle's insurance has ended.",
+      "VEHICLE_INSPECTION_EXPIRED": "The vehicle's inspection has ended.",
+      "DRIVER_DOCUMENT_EXPIRED": "One of the driver's documents has ended.",
+      "DRIVER_IMT_REGISTRATION_EXPIRED": "The driver's IMT registration has ended, or DeliGo hasn't checked its end date.",
+      "DRIVER_GROUP_2_INVALID": "The driver's Group 2 certificate is missing, unchecked or ended.",
+      "DRIVER_CMTVDE_INVALID": "The driver's CMTVDE certificate is missing, unchecked or ended.",
+      "CRIMINAL_RECORD_CHECK_REQUIRED": "The driver's criminal record check is missing, pending, refused or ended.",
+      "OPERATOR_MISSING": "The assignment has no fleet.",
+      "OPERATOR_ASSOCIATION_SUSPENDED": "The driver's link with the fleet is suspended.",
+      "OPERATOR_ASSOCIATION_TERMINATION_REQUESTED": "Someone asked to end the driver's link with the fleet."
+    },
+    "detail": {
+      "back": "Back to assignments",
+      "title": "Assignment",
+      "notFound": "Assignment not found",
+      "notFoundBody": "It doesn't exist, or the link is wrong.",
+      "readOnly": "The fleet manages this assignment: DeliGo's admin can only look.",
+      "note": {
+        "SUSPENDED": "The fleet suspended this assignment: the driver can't take rides with this vehicle. Both stay reserved until the fleet reactivates or ends it.",
+        "TERMINATED": "This assignment has ended. The driver and the vehicle are free for a new one.",
+        "REPLACED": "This assignment was replaced by a newer one, with another driver or vehicle."
+      },
+      "reason": "Reason",
+      "problems": "This driver can't take rides with this vehicle now:",
+      "warnings": "Needs attention:",
+      "openVehicle": "Open the vehicle",
+      "openEligibility": "Open the driver's eligibility",
+      "openLink": "Open the driver's link",
+      "pair": "Driver and vehicle",
+      "email": "E-mail",
+      "plate": "Plate",
+      "year": "Year",
+      "licence": "Driving licence",
+      "assignment": "Assignment",
+      "assignedOn": "Assigned on",
+      "assignedBy": "Assigned by",
+      "suspendedOn": "Suspended on",
+      "suspendedBy": "Suspended by",
+      "endedOn": "Ended on",
+      "endedBy": "Ended by",
+      "notes": "Notes",
+      "previous": "See the assignment it replaced",
+      "next": "See the assignment that replaced it",
+      "history": "History",
+      "noHistory": "No history yet.",
+      "system": "by the system",
+      "side": {
+        "fleet": "Fleet",
+        "deligo": "DeliGo",
+        "system": "system"
+      },
+      "event": {
+        "CREATED": "Vehicle assigned",
+        "CREATED_CHANGE": "Assigned, replacing an earlier assignment",
+        "REPLACED": "Replaced by a newer assignment",
+        "SUSPENDED": "Suspended",
+        "REACTIVATED": "Reactivated",
+        "TERMINATED": "Ended"
+      }
+    },
+    "view": "View",
+    "viewOf": "View the assignment of {name}",
+    "openAssignment": "Open the assignment"
   }
 }

@@ -599,6 +599,118 @@ check(unwrap({ ok: true, data: 5 }) === 5, "unwrap ok");
   );
 }
 
+// ── assignments (module 7 plan AA1) ──────────────────────────────────────
+{
+  const A = await import("../src/lib/api/assignment-types.ts");
+  const row = (extra = {}) => ({
+    id: "s1",
+    status: "ACTIVE",
+    operatorId: "o1",
+    driverProfileId: "p1",
+    vehicleId: "v1",
+    assignedAt: "2026-12-20T09:00:00Z",
+    activatedAt: "2026-12-20T09:01:00Z",
+    driver: {
+      driverProfileId: "p1",
+      userId: "u1",
+      firstName: "Ana",
+      lastName: "Silva",
+      email: "a@x.pt",
+    },
+    vehicle: { id: "v1", brand: "Renault", model: "Clio", licensePlate: "ZT-02-ST", year: 2023 },
+    operator: { id: "o1", userId: "u2", tradingName: null, legalCompanyName: "Urban Lda" },
+    isOperationallyValid: true,
+    invalidityReasons: [],
+    ...extra,
+  });
+  const a = A.assignmentOf(row());
+  check(
+    a.driver.userId === "u1" &&
+      a.driver.name === "Ana Silva" &&
+      a.vehicle.plate === "ZT-02-ST" &&
+      a.fleet.name === "Urban Lda" &&
+      a.fleet.userId === "u2" &&
+      a.assignedAt === "2026-12-20T09:01:00Z",
+    "assignments: row with driver, vehicle and fleet",
+  );
+  const bad = A.assignmentOf(
+    row({
+      isOperationallyValid: false,
+      invalidityReasons: [
+        { code: "VEHICLE_SUSPENDED", message: "x" },
+        { code: "ASSIGNMENT_SUSPENDED", message: "x" },
+      ],
+    }),
+  );
+  const ended = A.assignmentOf(
+    row({
+      status: "TERMINATED",
+      terminatedAt: "2026-12-21T10:00:00Z",
+      isOperationallyValid: false,
+      invalidityReasons: [{ code: "ASSIGNMENT_TERMINATED" }],
+    }),
+  );
+  const warn = A.assignmentOf(
+    row({
+      invalidityReasons: [{ code: "OPERATOR_ASSOCIATION_TERMINATION_REQUESTED", message: "x" }],
+    }),
+  );
+  check(
+    bad.problems.map((p) => p.code).join() === "VEHICLE_SUSPENDED" &&
+      ended.problems.length === 0 &&
+      A.sinceOf(ended) === "2026-12-21T10:00:00Z" &&
+      warn.problems.length === 0 &&
+      warn.warnings.length === 1 &&
+      A.assignmentOf(null).id === "" &&
+      !A.isAssignmentStatus("PENDING"),
+    "assignments: problems only for an active pair, warnings apart, ended date",
+  );
+  const d = A.assignmentDetailOf({
+    assignment: row({
+      status: "REPLACED",
+      terminatedAt: "2026-12-21T10:00:00Z",
+      terminationReason: "Other car",
+      terminatedBy: { email: "owner@x.pt" },
+      assignedBy: { firstName: "Rui", lastName: "Costa" },
+      replacedByAssignment: { id: "s2", assignedAt: "2026-12-21T10:00:00Z" },
+      history: [
+        {
+          id: "h1",
+          action: "CREATED",
+          actorRole: "TVDE_OPERATOR",
+          createdAt: "2026-12-20T09:00:00Z",
+        },
+        {
+          id: "h2",
+          action: "REPLACED",
+          actorRole: "FLEET_MANAGER",
+          reason: "Other car",
+          createdAt: "2026-12-21T10:00:00Z",
+          actor: { email: "fm@x.pt" },
+        },
+        { id: "h3", action: "TERMINATED", actorRole: "SYSTEM", createdAt: "2026-12-20T11:00:00Z" },
+      ],
+    }),
+  });
+  check(
+    d.ending.reason === "Other car" &&
+      d.ending.by === "owner@x.pt" &&
+      d.assignedBy === "Rui Costa" &&
+      d.next.id === "s2" &&
+      d.previous === null &&
+      d.suspension === null &&
+      d.fleet.name === "Urban Lda" &&
+      d.history.map((h) => h.id).join() === "h2,h3,h1" &&
+      d.history[0].side === "fleet" &&
+      d.history[1].side === "system" &&
+      A.problemPlace("VEHICLE_SUSPENDED") === "vehicle" &&
+      A.problemPlace("OPERATOR_ASSOCIATION_SUSPENDED") === "link" &&
+      A.problemPlace("CRIMINAL_RECORD_CHECK_REQUIRED") === "driver" &&
+      A.problemPlace("OPERATOR_MISSING") === "other",
+    "assignment page: reason, who, chain, history newest first, where problems sit",
+  );
+}
+
 // ── associations (module 5 plan OA1) ──────────────────────────────────────
 {
   const A = await import("../src/lib/api/association-types.ts");
@@ -762,9 +874,9 @@ check(unwrap({ ok: true, data: 5 }) === 5, "unwrap ok");
     compliance: { criminalRecordStatus: "VALID", imtRegistrationExpiresAt: null },
   });
   check(
-    one.reasons.map((r) => r.code).join() === "DRIVER_DOCUMENT_EXPIRED,DRIVING_LICENCE_EXPIRED" &&
+    one.reasons.map((r) => r.code).join() === "DRIVING_LICENCE_EXPIRED,DRIVER_DOCUMENT_EXPIRED" &&
       E.exemptionOptions(one).join() === "DRIVER_DOCUMENT_EXPIRED",
-    "eligibility detail: both lists merged without doubles",
+    "eligibility detail: the full list (canonicalReasons); exemption choices from every list",
   );
   // The live answer for the test driver (19 Dec 2026): five problems, four of them in both lists.
   const twice = E.eligibilityDetailOf({
@@ -794,8 +906,119 @@ check(unwrap({ ok: true, data: 5 }) === 5, "unwrap ok");
     },
   });
   check(
-    twice.reasons.length === 12 && twice.reasons.every((r) => E.isKnownReason(r.code)),
+    twice.reasons.length === 11 && twice.reasons.every((r) => E.isKnownReason(r.code)),
     "eligibility detail: live reasons once each, all translated",
+  );
+  // Module 8 plan EA1: live list row of 21 Dec 2026 under a BLOCK (trimmed).
+  const blocked = E.driverEligibilityOf({
+    driverProfileId: "p1",
+    operatorId: "8e2d1639-2dee-45e5-a093-377e8d7b31ac",
+    operatorName: "Md Samin Israk Test Fleet",
+    isAvailable: false,
+    status: "TEMPORARILY_BLOCKED",
+    eligible: false,
+    qualified: false,
+    canonicalReasons: [
+      { code: "PERSONAL_INFORMATION_MISSING", scope: "REGISTRATION", severity: "REVIEW" },
+      { code: "DRIVER_VEHICLE_ASSIGNMENT_MISSING", scope: "ASSIGNMENT", severity: "BLOCKING" },
+      { code: "COMPLIANCE_RESTRICTION_ACTIVE", scope: "COMPLIANCE", severity: "TEMPORARY" },
+    ],
+    reasons: [{ code: "VEHICLE_ASSIGNMENT_MISSING" }, { code: "DRIVER_MANUALLY_BLOCKED" }],
+    warnings: [],
+    appliedOverrides: [
+      { id: "o1", kind: "BLOCK", reasonCodes: [], reason: "Hold", expiresAt: null },
+    ],
+  });
+  check(
+    blocked.reasons.map((r) => r.severity).join() === "TEMPORARY,BLOCKING,REVIEW" &&
+      blocked.qualified === false &&
+      blocked.online === false &&
+      blocked.fleet.name === "Md Samin Israk Test Fleet" &&
+      blocked.applied[0].kind === "BLOCK" &&
+      blocked.reasons.every((r) => E.isKnownReason(r.code)) &&
+      E.driverEligibilityOf({ reasonCodes: ["X"] }).qualified === null &&
+      !E.isEligibilityStatus("SOMETHING_NEW"),
+    "eligibility: new verdict read, heaviest reason first, fleet, block applied",
+  );
+  const sent = E.eligibilityQueryOf({
+    status: "NOT_ELIGIBLE",
+    reasonCode: "DRIVER_VEHICLE_ASSIGNMENT_MISSING",
+    scope: "ASSIGNMENT",
+    kycStatus: "APPROVED",
+    online: false,
+    qualified: true,
+    operatorId: "8e2d1639-2dee-45e5-a093-377e8d7b31ac",
+    search: " ana ",
+  });
+  const junk = E.eligibilityQueryOf({
+    status: "NOPE",
+    reasonCode: "has space",
+    scope: "REGISTRATION",
+    kycStatus: "PENDING",
+    operatorId: "bad",
+    search: "a".repeat(200),
+  });
+  check(
+    JSON.stringify(sent) ===
+      JSON.stringify({
+        status: "NOT_ELIGIBLE",
+        reasonCode: "DRIVER_VEHICLE_ASSIGNMENT_MISSING",
+        scope: "ASSIGNMENT",
+        kycStatus: "APPROVED",
+        isAvailable: false,
+        qualified: true,
+        operatorId: "8e2d1639-2dee-45e5-a093-377e8d7b31ac",
+        search: "ana",
+      }) &&
+      Object.keys(junk).join() === "search" &&
+      junk.search.length === 120 &&
+      E.CANONICAL_REASONS.length === 23 &&
+      E.CANONICAL_REASONS.every((c) => E.isKnownReason(c)),
+    "eligibility filters: sent under the server's names; refused values left out",
+  );
+  // Module 8 plan EA2: live history / audit rows of 21 Dec 2026 (trimmed).
+  const step = E.eligibilityHistoryOf({
+    id: "h1",
+    previousStatus: "NOT_ELIGIBLE",
+    status: "ELIGIBILITY_REVIEW",
+    eligible: false,
+    trigger: "ASSIGNMENT_CHANGE",
+    reasons: [{ code: "PERSONAL_INFORMATION_MISSING", scope: "REGISTRATION", severity: "REVIEW" }],
+    createdAt: "2026-12-21T10:00:00Z",
+  });
+  const sys = E.eligibilityAuditOf({
+    action: "STATUS_CHANGED",
+    actorRole: "SYSTEM",
+    actor: null,
+    reason: "Eligibility status changed from unknown to NOT_ELIGIBLE",
+    metadata: { status: "NOT_ELIGIBLE", previousStatus: "unknown", trigger: "MANUAL_CHECK" },
+  });
+  const refused = E.eligibilityAuditOf({
+    action: "PRE_DISPATCH_REJECTED",
+    actorRole: "SYSTEM",
+    metadata: { rideId: "r-123" },
+  });
+  check(
+    step.previousStatus === "NOT_ELIGIBLE" &&
+      step.trigger === "ASSIGNMENT_CHANGE" &&
+      step.reasons[0].severity === "REVIEW" &&
+      sys.system &&
+      sys.from === "" &&
+      sys.to === "NOT_ELIGIBLE" &&
+      sys.trigger === "MANUAL_CHECK" &&
+      refused.rideId === "r-123" &&
+      E.isHistoryTrigger("EXPIRY_SWEEP") &&
+      E.DISPATCH_ACTIONS.every((a) => E.isAuditAction(a)),
+    "eligibility history/audit: from → to, cause, system, ride",
+  );
+  check(
+    E.recheckNoteProblem("") === null &&
+      E.recheckNoteProblem(" ab ") === "short" &&
+      E.recheckNoteProblem("abc") === null &&
+      E.recheckNoteProblem("a".repeat(2001)) === "long" &&
+      E.eligibilityDetailOf({ compliance: { criminalRecordCheckedAt: "2026-12-01T00:00:00Z" } })
+        .compliance.criminalRecordCheckedAt !== null,
+    "eligibility: recheck note 3–2000; criminal record checked date",
   );
   check(
     E.mergeReasons(
@@ -892,6 +1115,32 @@ check(unwrap({ ok: true, data: 5 }) === 5, "unwrap ok");
       exempt(undefined) === "reasonCodes" &&
       exempt(["DRIVER_DOCUMENT_EXPIRED", "DRIVER_MANUALLY_BLOCKED"]) === "reasonCodes",
     "override: bad input refused",
+  );
+  // Module 8 plan EA3: reason 3–1000, note 3–2000, optional start and end.
+  const noon = Date.parse("2026-12-21T12:00:00Z");
+  const dated = E.overrideBody({
+    kind: "BLOCK",
+    reason: "Hold",
+    startsAt: "2099-01-01T09:00:00Z",
+    expiresAt: "2099-01-02T09:00:00Z",
+  });
+  check(
+    typeof dated === "object" &&
+      dated.startsAt === "2099-01-01T09:00:00.000Z" &&
+      dated.expiresAt === "2099-01-02T09:00:00.000Z" &&
+      E.overrideBody({ kind: "BLOCK", reason: "abc" }) !== "reason" &&
+      E.overrideBody({ kind: "BLOCK", reason: "x".repeat(1001) }) === "reason" &&
+      E.overrideBody({ kind: "BLOCK", reason: "Hold", note: "ab" }) === "note" &&
+      E.overrideBody({ kind: "BLOCK", reason: "Hold", expiresAt: "2000-01-01T00:00:00Z" }) ===
+        "dates" &&
+      E.overrideWhenProblem({ startsAt: "2099-01-02T00:00Z", expiresAt: "2099-01-01T00:00Z" }) ===
+        "order" &&
+      E.overrideWhenProblem({ expiresAt: "2026-12-21T11:00:00Z" }, noon) === "order" &&
+      E.overrideWhenProblem({ startsAt: "nope" }) === "startsAt" &&
+      E.overrideWhenProblem({}, noon) === null &&
+      E.eligibilityOverrideOf({ status: "ACTIVE", effectiveStatus: "EXPIRED", startsAt: "x" })
+        .status === "EXPIRED",
+    "override: dates, limits, effectiveStatus wins",
   );
 }
 
